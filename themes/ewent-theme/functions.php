@@ -3,7 +3,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'EWENT_THEME_VERSION', '0.7.60' );
+define( 'EWENT_THEME_VERSION', '0.7.61' );
 
 add_action( 'after_setup_theme', function () {
 	add_theme_support( 'title-tag' );
@@ -11,11 +11,22 @@ add_action( 'after_setup_theme', function () {
 	add_theme_support( 'html5', array( 'search-form', 'style', 'script' ) );
 } );
 
+/** Google-Analytics-Mess-ID (Einstellung im Admin). Leer = kein Tracking, kein Banner. */
+function ewent_ga_id() {
+	$id = strtoupper( trim( (string) get_option( 'ewent_ga_id', '' ) ) );
+	return preg_match( '/^G-[A-Z0-9]{6,}$/', $id ) ? $id : '';
+}
+
 add_action( 'wp_enqueue_scripts', function () {
 	$u = get_template_directory_uri() . '/assets/';
 	wp_enqueue_style( 'ewent', $u . 'ewent.css', array(), EWENT_THEME_VERSION );
 	wp_enqueue_script( 'ewent', $u . 'ewent.js', array(), EWENT_THEME_VERSION, true );
 	wp_add_inline_script( 'ewent', 'window.EWENT=' . wp_json_encode( ewent_theme_data() ) . ';', 'before' );
+	$ga = ewent_ga_id();
+	if ( $ga ) {
+		wp_enqueue_script( 'ewent-consent', $u . 'consent.js', array(), EWENT_THEME_VERSION, true );
+		wp_add_inline_script( 'ewent-consent', 'window.EWENT_GA=' . wp_json_encode( $ga ) . ';window.EWENT_PRIV=' . wp_json_encode( ewent_page_url( 'datenschutz' ) ) . ';', 'before' );
+	}
 	if ( is_singular( 'ewent_event' ) ) {
 		wp_enqueue_script( 'ewent-single', $u . 'single.js', array(), EWENT_THEME_VERSION, true );
 	}

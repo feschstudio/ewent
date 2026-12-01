@@ -15,6 +15,14 @@ add_action( 'admin_init', function () {
 		},
 		'default'           => 'instant',
 	) );
+	register_setting( 'ewent_settings', 'ewent_ga_id', array(
+		'type'              => 'string',
+		'sanitize_callback' => function ( $v ) {
+			$v = strtoupper( trim( (string) $v ) );
+			return preg_match( '/^G-[A-Z0-9]{6,}$/', $v ) ? $v : '';
+		},
+		'default'           => '',
+	) );
 	register_setting( 'ewent_settings', 'ewent_notify_email', array(
 		'type'              => 'string',
 		'sanitize_callback' => 'sanitize_email',
@@ -43,6 +51,11 @@ function ewent_settings_page() {
 					<th><label for="ewent_notify_email">Benachrichtigungen an</label></th>
 					<td><input type="email" id="ewent_notify_email" name="ewent_notify_email" class="regular-text" value="<?php echo esc_attr( get_option( 'ewent_notify_email', 'info@ewent.at' ) ); ?>">
 					<p class="description">Neue Events und Übernahme-Anfragen werden hierher gemeldet.</p></td>
+				</tr>
+				<tr>
+					<th><label for="ewent_ga_id">Google-Analytics-Mess-ID</label></th>
+					<td><input type="text" id="ewent_ga_id" name="ewent_ga_id" class="regular-text" placeholder="G-XXXXXXXXXX" value="<?php echo esc_attr( get_option( 'ewent_ga_id', '' ) ); ?>">
+					<p class="description">Leer lassen = kein Tracking und kein Hinweis-Banner. Mit ID erscheint ein Banner, gemessen wird erst nach Zustimmung.</p></td>
 				</tr>
 				<tr>
 					<th><label for="ewent_notify_mode">Wann?</label></th>
