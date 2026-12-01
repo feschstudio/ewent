@@ -218,7 +218,16 @@ function ewent_rest_submit( WP_REST_Request $r ) {
 	if ( apply_filters( 'ewent_autopublish', true ) && ! $links && ( $ts_ok || $known ) && has_post_thumbnail( $id ) ) {
 		$live = ! is_wp_error( wp_update_post( array( 'ID' => $id, 'post_status' => 'publish' ), true ) );
 	}
-	ewent_queue_notice( ( $live ? 'LIVE      ' : 'PRÜFEN    ' ) . $title . ' · ' . $mail . ' · ' . admin_url( 'post.php?post=' . $id . '&action=edit' ) );
+	$edit = admin_url( 'post.php?post=' . $id . '&action=edit' );
+	if ( 'daily' === get_option( 'ewent_notify_mode', 'instant' ) ) {
+		ewent_queue_notice( ( $live ? 'LIVE      ' : 'PRÜFEN    ' ) . $title . ' · ' . $mail . ' · ' . $edit );
+	} else {
+		wp_mail(
+			ewent_notify_email(),
+			( $live ? 'Neues Event ist live: ' : 'Neues Event zur Prüfung: ' ) . $title,
+			"Es wurde ein neues Event eingereicht.\n\nTitel: {$title}\nVeranstalter: " . ( $p['org'] ?? '' ) . "\nE-Mail: {$mail}\nStatus: " . ( $live ? 'live' : 'ausstehend, wartet auf deine Freigabe' ) . "\n\n" . ( $live ? 'Ansehen: ' . get_permalink( $id ) . "\n" : '' ) . 'Bearbeiten: ' . $edit
+		);
+	}
 	return rest_ensure_response( array( 'ok' => true, 'live' => $live ) );
 }
 

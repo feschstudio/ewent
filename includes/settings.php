@@ -8,6 +8,13 @@ add_action( 'admin_menu', function () {
 } );
 
 add_action( 'admin_init', function () {
+	register_setting( 'ewent_settings', 'ewent_notify_mode', array(
+		'type'              => 'string',
+		'sanitize_callback' => function ( $v ) {
+			return 'daily' === $v ? 'daily' : 'instant';
+		},
+		'default'           => 'instant',
+	) );
 	register_setting( 'ewent_settings', 'ewent_notify_email', array(
 		'type'              => 'string',
 		'sanitize_callback' => 'sanitize_email',
@@ -36,6 +43,13 @@ function ewent_settings_page() {
 					<th><label for="ewent_notify_email">Benachrichtigungen an</label></th>
 					<td><input type="email" id="ewent_notify_email" name="ewent_notify_email" class="regular-text" value="<?php echo esc_attr( get_option( 'ewent_notify_email', 'info@ewent.at' ) ); ?>">
 					<p class="description">Neue Events und Übernahme-Anfragen werden hierher gemeldet.</p></td>
+				</tr>
+				<tr>
+					<th><label for="ewent_notify_mode">Wann?</label></th>
+					<td><select id="ewent_notify_mode" name="ewent_notify_mode">
+						<option value="instant" <?php selected( get_option( 'ewent_notify_mode', 'instant' ), 'instant' ); ?>>Sofort bei jedem neuen Event</option>
+						<option value="daily" <?php selected( get_option( 'ewent_notify_mode', 'instant' ), 'daily' ); ?>>Einmal täglich als Zusammenfassung</option>
+					</select></td>
 				</tr>
 			</table>
 			<?php submit_button(); ?>
