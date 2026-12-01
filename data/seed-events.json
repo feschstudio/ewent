@@ -775,12 +775,13 @@
     "16:30"
    ]
   ],
-  "place": "Wösendorf in der Wachau",
+  "place": "Marktplatz Wösendorf",
   "town": "Spitz",
   "cat": "Markt",
   "price": "Preis offen",
-  "org": "Landjugend Wösendorf",
-  "desc": "Glühwein und Punsch bei der Landjugend, gemütlicher Adventabend im Ort."
+  "org": "Landjugend Weißenkirchen",
+  "desc": "Glühwein und Punsch am Marktplatz Wösendorf, veranstaltet von der Landjugend Weißenkirchen.",
+  "update": true
  },
  {
   "title": "Weingut Pasching-Klinglhuber Adventwochenende",
@@ -798,12 +799,13 @@
     "12:00"
    ]
   ],
-  "place": "Weingut Pasching-Klinglhuber",
+  "place": "Weingut Pasching-Klinglhuber, Walterstraße 42",
   "town": "Langenlois",
   "cat": "Wein",
   "price": "Preis offen",
   "org": "Weingut Pasching-Klinglhuber",
-  "desc": "Advent am Weingut: Wein, Punsch und Schmankerl ab Mittag."
+  "desc": "Wei(h)nachten am Weinhauerhof: Wein, Punsch und Schmankerl ab Mittag, am 5., 6. und 8. Dezember.",
+  "update": true
  },
  {
   "title": "Glühweinstand des USV Langenlois",
@@ -819,14 +821,27 @@
    [
     "2026-12-09",
     "18:00"
+   ],
+   [
+    "2026-12-10",
+    "18:00"
+   ],
+   [
+    "2026-12-11",
+    "18:00"
+   ],
+   [
+    "2026-12-12",
+    "18:00"
    ]
   ],
-  "place": "Langenlois",
+  "place": "Stadtzentrum, Holzplatz",
   "town": "Langenlois",
   "cat": "Markt",
   "price": "Preis offen",
   "org": "USV Langenlois",
-  "desc": "Glühweinstand des Sportvereins an drei Abenden."
+  "desc": "Glühweinstand des Sportvereins im Stadtzentrum, von 7. bis 12. Dezember.",
+  "update": true
  },
  {
   "title": "Stadtkapelle Langenlois & Orchester Kunterbunt",
@@ -836,27 +851,61 @@
     "18:30"
    ]
   ],
-  "place": "Holzplatz Langenlois",
+  "place": "Saal der Gartenbauschule Langenlois",
   "town": "Langenlois",
   "cat": "Musik",
   "price": "Preis offen",
   "org": "Stadtkapelle Langenlois",
-  "desc": "Adventliches Musizieren von Stadtkapelle und Orchester Kunterbunt am Holzplatz."
+  "desc": "Adventliches Konzert: Stadtkapelle Langenlois und das Orchester Kunterbunt musizieren gemeinsam im Saal der Gartenbauschule.",
+  "update": true
  },
  {
   "title": "Spitzer Adventfensterkalender",
   "dates": [
    [
+    "2026-12-02",
+    "17:00"
+   ],
+   [
+    "2026-12-03",
+    "17:00"
+   ],
+   [
+    "2026-12-08",
+    "17:00"
+   ],
+   [
+    "2026-12-09",
+    "17:00"
+   ],
+   [
+    "2026-12-12",
+    "17:00"
+   ],
+   [
+    "2026-12-17",
+    "17:00"
+   ],
+   [
+    "2026-12-19",
+    "17:00"
+   ],
+   [
+    "2026-12-22",
+    "17:00"
+   ],
+   [
     "2026-12-23",
     "17:00"
    ]
   ],
-  "place": "Spitz",
+  "place": "Wechselnde Orte in Spitz",
   "town": "Spitz",
   "cat": "Familie",
   "price": "Eintritt frei",
   "org": "Spitz",
-  "desc": "Das letzte Fenster des Spitzer Adventkalenders wird geöffnet."
+  "desc": "Jeden Termin öffnet ein anderes Fenster: 2.12. Laglers Weinberghof, 3.12. Weingut Nothnagl, 8.12. Gasthof Ruine Hinterhaus, 9.12. Weingut Gebetsberger, 12.12. FF Spitz, 17.12. Donauschlössel, 19.12. Gasthof Ruine Hinterhaus, 22.12. Weingut Schneeweis, 23.12. Stierschneider's Weinhotel Wachau.",
+  "update": true
  },
  {
   "title": "Weihnachtsfeier in der Galerie W No 3",
@@ -866,12 +915,13 @@
     "16:00"
    ]
   ],
-  "place": "Galerie W No 3",
+  "place": "Galerie W No 3, Wegscheid 3",
   "town": "Krems",
   "cat": "Kultur",
   "price": "Preis offen",
   "org": "Galerie W No 3",
-  "desc": "Kleine Weihnachtsfeier in der Galerie in Krems."
+  "desc": "Weihnachtsfeier in der Galerie W No 3 in Krems, ab 16 Uhr bis in den Abend.",
+  "update": true
  },
  {
   "title": "Silvesterlauf Krems",
@@ -887,5 +937,643 @@
   "price": "Preis offen",
   "org": "Veranstalter Silvesterlauf Krems",
   "desc": "Sportlich ins neue Jahr: der Kremser Silvesterlauf."
+ },
+ {
+  "title": "Advent im Nastl Garten – Take Over 2.0",
+  "dates": [
+   [
+    "2026-12-03",
+    "16:00"
+   ],
+   [
+    "2026-12-04",
+    "14:00"
+   ]
+  ],
+  "place": "Nastl Heuriger, Gartenzeile 17",
+  "town": "Langenlois",
+  "cat": "Markt",
+  "price": "Gratis",
+  "org": "Weingut Christian Nastl",
+  "desc": "Adventstimmung im Heurigengarten. Am Freitag kommt um 15 Uhr der Nikolaus vorbei."
+ },
+ {
+  "title": "Wachauer Adventmarkt in der Dominikanerkirche",
+  "dates": [
+   [
+    "2026-12-04",
+    "10:00"
+   ],
+   [
+    "2026-12-05",
+    "10:00"
+   ],
+   [
+    "2026-12-06",
+    "10:00"
+   ],
+   [
+    "2026-12-11",
+    "10:00"
+   ],
+   [
+    "2026-12-12",
+    "10:00"
+   ],
+   [
+    "2026-12-13",
+    "10:00"
+   ]
+  ],
+  "place": "Dominikanerkirche, Körnermarkt 14",
+  "town": "Krems",
+  "cat": "Markt",
+  "price": "Preis offen",
+  "org": "Kremser Adventzauber",
+  "desc": "Adventbrauchtum und Kunsthandwerk in der Dominikanerkirche, jeweils Freitag bis Sonntag von 10 bis 18 Uhr."
+ },
+ {
+  "title": "Krampusshow und Nikolaus am Pfarrplatz",
+  "dates": [
+   [
+    "2026-12-06",
+    "17:00"
+   ]
+  ],
+  "place": "Pfarrplatz",
+  "town": "Krems",
+  "cat": "Familie",
+  "price": "Preis offen",
+  "org": "Kremser Adventzauber",
+  "desc": "Von 17 bis 18 Uhr kommt der Nikolaus, danach folgt die Krampusshow mit dem Dämonenpass Kamptal und den Wachauer Doana Deifeln."
+ },
+ {
+  "title": "40. Wachauer Adventsingen",
+  "dates": [
+   [
+    "2026-12-13",
+    "15:00"
+   ]
+  ],
+  "place": "Dom der Wachau, Pfarrplatz 5",
+  "town": "Krems",
+  "cat": "Musik",
+  "price": "Preis offen",
+  "org": "Wachauer Adventsingen",
+  "desc": "Das Jubiläums-Adventsingen im Dom der Wachau, ein Nachmittag voller vorweihnachtlicher Musik."
+ },
+ {
+  "title": "Hollywood Night",
+  "dates": [
+   [
+    "2026-12-18",
+    "19:00"
+   ]
+  ],
+  "place": "Stadtsaal Krems",
+  "town": "Krems",
+  "cat": "Musik",
+  "price": "Preis offen",
+  "org": "Stadtsaal Krems",
+  "desc": "Ein Abend mit großer Filmmusik im Stadtsaal Krems."
+ },
+ {
+  "title": "Adventmarkt im Schlüsselamt",
+  "dates": [
+   [
+    "2026-12-01",
+    "09:30"
+   ],
+   [
+    "2026-12-02",
+    "09:30"
+   ],
+   [
+    "2026-12-03",
+    "09:30"
+   ],
+   [
+    "2026-12-04",
+    "09:30"
+   ],
+   [
+    "2026-12-05",
+    "09:30"
+   ],
+   [
+    "2026-12-06",
+    "11:00"
+   ],
+   [
+    "2026-12-07",
+    "09:30"
+   ],
+   [
+    "2026-12-08",
+    "09:30"
+   ],
+   [
+    "2026-12-09",
+    "09:30"
+   ],
+   [
+    "2026-12-10",
+    "09:30"
+   ],
+   [
+    "2026-12-11",
+    "09:30"
+   ],
+   [
+    "2026-12-12",
+    "09:30"
+   ],
+   [
+    "2026-12-13",
+    "11:00"
+   ],
+   [
+    "2026-12-14",
+    "09:30"
+   ],
+   [
+    "2026-12-15",
+    "09:30"
+   ],
+   [
+    "2026-12-16",
+    "09:30"
+   ],
+   [
+    "2026-12-17",
+    "09:30"
+   ],
+   [
+    "2026-12-18",
+    "09:30"
+   ],
+   [
+    "2026-12-19",
+    "09:30"
+   ],
+   [
+    "2026-12-20",
+    "11:00"
+   ],
+   [
+    "2026-12-21",
+    "09:30"
+   ],
+   [
+    "2026-12-22",
+    "09:30"
+   ],
+   [
+    "2026-12-23",
+    "09:30"
+   ]
+  ],
+  "place": "Schlüsselamt, Dominikanerplatz 11",
+  "town": "Krems",
+  "cat": "Markt",
+  "price": "Preis offen",
+  "org": "Schlüsselamt Krems",
+  "desc": "Advent- und Geschenkemarkt im historischen Schlüsselamt, täglich bis 23. Dezember."
+ },
+ {
+  "title": "Adventzauber in den Kittenberger Erlebnisgärten",
+  "dates": [
+   [
+    "2026-12-01",
+    "11:30"
+   ],
+   [
+    "2026-12-02",
+    "11:30"
+   ],
+   [
+    "2026-12-03",
+    "11:30"
+   ],
+   [
+    "2026-12-04",
+    "11:30"
+   ],
+   [
+    "2026-12-05",
+    "11:30"
+   ],
+   [
+    "2026-12-06",
+    "11:30"
+   ],
+   [
+    "2026-12-07",
+    "11:30"
+   ],
+   [
+    "2026-12-08",
+    "11:30"
+   ],
+   [
+    "2026-12-09",
+    "11:30"
+   ],
+   [
+    "2026-12-10",
+    "11:30"
+   ],
+   [
+    "2026-12-11",
+    "11:30"
+   ],
+   [
+    "2026-12-12",
+    "11:30"
+   ],
+   [
+    "2026-12-13",
+    "11:30"
+   ],
+   [
+    "2026-12-14",
+    "11:30"
+   ],
+   [
+    "2026-12-15",
+    "11:30"
+   ],
+   [
+    "2026-12-16",
+    "11:30"
+   ],
+   [
+    "2026-12-17",
+    "11:30"
+   ],
+   [
+    "2026-12-18",
+    "11:30"
+   ],
+   [
+    "2026-12-19",
+    "11:30"
+   ],
+   [
+    "2026-12-20",
+    "11:30"
+   ],
+   [
+    "2026-12-21",
+    "11:30"
+   ],
+   [
+    "2026-12-22",
+    "11:30"
+   ],
+   [
+    "2026-12-23",
+    "11:30"
+   ],
+   [
+    "2026-12-26",
+    "11:30"
+   ],
+   [
+    "2026-12-27",
+    "11:30"
+   ],
+   [
+    "2026-12-28",
+    "11:30"
+   ],
+   [
+    "2026-12-29",
+    "11:30"
+   ],
+   [
+    "2026-12-30",
+    "11:30"
+   ],
+   [
+    "2027-01-02",
+    "11:30"
+   ],
+   [
+    "2027-01-03",
+    "11:30"
+   ],
+   [
+    "2027-01-04",
+    "11:30"
+   ],
+   [
+    "2027-01-05",
+    "11:30"
+   ],
+   [
+    "2027-01-06",
+    "11:30"
+   ]
+  ],
+  "place": "Kittenberger Erlebnisgärten, Laabergstraße 15",
+  "town": "Schiltern",
+  "cat": "Familie",
+  "price": "Preis offen",
+  "org": "Kittenberger Erlebnisgärten",
+  "desc": "Winterliche Gartenwelt mit Lichtern und Adventstimmung, täglich ab 11:30 Uhr. Geschlossen am 24., 25. und 31. Dezember sowie am 1. Jänner."
+ },
+ {
+  "title": "Nikolaus und Christkind in den Kittenberger Erlebnisgärten",
+  "dates": [
+   [
+    "2026-12-05",
+    "15:00"
+   ],
+   [
+    "2026-12-23",
+    "15:00"
+   ]
+  ],
+  "place": "Kittenberger Erlebnisgärten, Laabergstraße 15",
+  "town": "Schiltern",
+  "cat": "Familie",
+  "price": "Preis offen",
+  "org": "Kittenberger Erlebnisgärten",
+  "desc": "Am 5. Dezember besucht der Nikolaus die Gärten, am 23. Dezember das Christkind, jeweils um 15 Uhr."
+ },
+ {
+  "title": "Die Jungen Tenöre",
+  "dates": [
+   [
+    "2027-01-06",
+    "16:00"
+   ]
+  ],
+  "place": "Kittenberger Erlebnisgärten, Laabergstraße 15",
+  "town": "Schiltern",
+  "cat": "Musik",
+  "price": "Preis offen",
+  "org": "Kittenberger Erlebnisgärten",
+  "desc": "Konzert der Jungen Tenöre zum Dreikönigstag in den Erlebnisgärten."
+ },
+ {
+  "title": "Weihnachtsoratorium in Grafenegg",
+  "dates": [
+   [
+    "2026-12-05",
+    "18:30"
+   ],
+   [
+    "2026-12-06",
+    "18:30"
+   ]
+  ],
+  "place": "Auditorium Grafenegg",
+  "town": "Grafenegg",
+  "cat": "Musik",
+  "price": "Preis offen",
+  "org": "Grafenegg",
+  "desc": "Bachs Weihnachtsoratorium mit dem Tonkünstler-Orchester unter Giovanni Antonini und dem Arnold Schoenberg Chor."
+ },
+ {
+  "title": "Silvesterkonzert Grafenegg",
+  "dates": [
+   [
+    "2026-12-31",
+    "18:30"
+   ]
+  ],
+  "place": "Auditorium Grafenegg",
+  "town": "Grafenegg",
+  "cat": "Musik",
+  "price": "Preis offen",
+  "org": "Grafenegg",
+  "desc": "Das Tonkünstler-Orchester unter Sascha Goetzel mit der Sopranistin Sophie Mitterhuber zum Jahreswechsel."
+ },
+ {
+  "title": "Adventkonzert im Stift Dürnstein",
+  "dates": [
+   [
+    "2026-12-12",
+    "18:00"
+   ]
+  ],
+  "place": "Stift Dürnstein",
+  "town": "Dürnstein",
+  "cat": "Musik",
+  "price": "Preis offen",
+  "org": "Stift Dürnstein",
+  "desc": "Adventliches Konzert im Stift Dürnstein."
+ },
+ {
+  "title": "Adventkonzert der Liedertafel Langenlois in Gobelsburg",
+  "dates": [
+   [
+    "2026-12-06",
+    "16:00"
+   ]
+  ],
+  "place": "Pfarrkirche Gobelsburg",
+  "town": "Gobelsburg",
+  "cat": "Musik",
+  "price": "Preis offen",
+  "org": "Liedertafel Langenlois",
+  "desc": "Die Liedertafel Langenlois singt zum Advent in der Pfarrkirche Gobelsburg."
+ },
+ {
+  "title": "Adventkonzert der Liedertafel Langenlois",
+  "dates": [
+   [
+    "2026-12-13",
+    "16:00"
+   ]
+  ],
+  "place": "Pfarrkirche Langenlois",
+  "town": "Langenlois",
+  "cat": "Musik",
+  "price": "Freiwillige Spende",
+  "org": "Liedertafel Langenlois",
+  "desc": "Zweites Adventkonzert der Liedertafel, diesmal in der Pfarrkirche Langenlois."
+ },
+ {
+  "title": "The Timbertones und d'Spieltruchn",
+  "dates": [
+   [
+    "2026-12-06",
+    "17:00"
+   ]
+  ],
+  "place": "Nikolauskirche Langenlois",
+  "town": "Langenlois",
+  "cat": "Musik",
+  "price": "Preis offen",
+  "org": "Langenlois",
+  "desc": "Adventmusik in der Nikolauskirche mit The Timbertones und d'Spieltruchn."
+ },
+ {
+  "title": "Adventkonzert in der Stadtpfarrkirche Langenlois",
+  "dates": [
+   [
+    "2026-12-08",
+    "16:00"
+   ]
+  ],
+  "place": "Stadtpfarrkirche, Kirchenplatz 4",
+  "town": "Langenlois",
+  "cat": "Musik",
+  "price": "Freiwillige Spende",
+  "org": "Pfarre Langenlois",
+  "desc": "Die Liveband FOR YOU mit Peter Fraberger, Petra Brandl, Franz Josef Hofbauer, Raphaela Fischer und Romy Mayer, Moderation Günther Brandl."
+ },
+ {
+  "title": "Advent in der Haindorfer Kapelle",
+  "dates": [
+   [
+    "2026-12-18",
+    "19:00"
+   ]
+  ],
+  "place": "Haindorfer Kapelle",
+  "town": "Langenlois",
+  "cat": "Musik",
+  "price": "Preis offen",
+  "org": "Petra und Günther Brandl",
+  "desc": "Adventabend mit Petra und Günther Brandl in der Haindorfer Kapelle."
+ },
+ {
+  "title": "Genussmarkt Winter-Edition",
+  "dates": [
+   [
+    "2026-12-19",
+    "11:00"
+   ]
+  ],
+  "place": "Stadtzentrum, Holzplatz",
+  "town": "Langenlois",
+  "cat": "Kulinarik",
+  "price": "Preis offen",
+  "org": "Langenlois",
+  "desc": "Regionale Produzenten und Genuss im Stadtzentrum, von 11 bis 16 Uhr."
+ },
+ {
+  "title": "Zöbinger Dorfadvent",
+  "dates": [
+   [
+    "2026-12-06",
+    "10:00"
+   ]
+  ],
+  "place": "Festhalle Zöbing",
+  "town": "Zöbing",
+  "cat": "Markt",
+  "price": "Preis offen",
+  "org": "Zöbing",
+  "desc": "Dorfadvent in der Festhalle Zöbing, von 10 bis 16 Uhr."
+ },
+ {
+  "title": "Glühweinstand der FF Schiltern",
+  "dates": [
+   [
+    "2026-12-05",
+    "16:00"
+   ]
+  ],
+  "place": "Feuerwehrhaus Schiltern",
+  "town": "Schiltern",
+  "cat": "Markt",
+  "price": "Preis offen",
+  "org": "FF Schiltern",
+  "desc": "Glühwein und Punsch beim Feuerwehrhaus."
+ },
+ {
+  "title": "Glühweinstand des USV Schiltern",
+  "dates": [
+   [
+    "2026-12-07",
+    "16:00"
+   ]
+  ],
+  "place": "Kellergasse Schiltern",
+  "town": "Schiltern",
+  "cat": "Markt",
+  "price": "Preis offen",
+  "org": "USV Schiltern",
+  "desc": "Glühweinstand in der Kellergasse."
+ },
+ {
+  "title": "Glühweinstand des ÖKB Schiltern",
+  "dates": [
+   [
+    "2026-12-12",
+    "16:00"
+   ]
+  ],
+  "place": "Hof des Pfarrhauses Schiltern",
+  "town": "Schiltern",
+  "cat": "Markt",
+  "price": "Preis offen",
+  "org": "ÖKB Schiltern",
+  "desc": "Glühweinstand im Hof des Pfarrhauses."
+ },
+ {
+  "title": "RuGuS-Glühweinstand",
+  "dates": [
+   [
+    "2026-12-19",
+    "16:00"
+   ]
+  ],
+  "place": "Schloss Schiltern",
+  "town": "Schiltern",
+  "cat": "Markt",
+  "price": "Preis offen",
+  "org": "RuGuS",
+  "desc": "Glühwein und Punsch am Schloss Schiltern."
+ },
+ {
+  "title": "Pepperls Weihnacht – Karl Schwillinsky",
+  "dates": [
+   [
+    "2026-12-23",
+    "14:00"
+   ]
+  ],
+  "place": "Josefpark Langenlois",
+  "town": "Langenlois",
+  "cat": "Familie",
+  "price": "Preis offen",
+  "org": "Langenlois",
+  "desc": "Weihnachtliches Programm für Kinder mit Karl Schwillinsky im Josefpark."
+ },
+ {
+  "title": "Glühweinstand zum Jahresausklang in Reith",
+  "dates": [
+   [
+    "2026-12-27",
+    "16:00"
+   ]
+  ],
+  "place": "FF-Haus Reith",
+  "town": "Reith",
+  "cat": "Markt",
+  "price": "Preis offen",
+  "org": "FF Reith",
+  "desc": "Glühwein zum Jahresausklang beim Feuerwehrhaus."
+ },
+ {
+  "title": "Silvesterausschank der SPÖ Langenlois",
+  "dates": [
+   [
+    "2026-12-31",
+    "10:00"
+   ]
+  ],
+  "place": "Stadtzentrum, Holzplatz",
+  "town": "Langenlois",
+  "cat": "Markt",
+  "price": "Preis offen",
+  "org": "SPÖ Langenlois",
+  "desc": "Silvesterausschank am Holzplatz, von 10 bis 18 Uhr."
  }
 ]

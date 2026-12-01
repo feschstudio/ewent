@@ -3,7 +3,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-/** Grundbefüllung: legt die mitgelieferten Events an, überspringt vorhandene (gleicher Titel). */
+/** Grundbefüllung: legt die mitgelieferten Events an. Vorhandene (gleicher Titel) werden übersprungen, außer der Eintrag hat "update": true, dann werden Daten und Felder aktualisiert. */
 function ewent_run_seed() {
 	$file = EWENT_DIR . 'data/seed-events.json';
 	if ( ! file_exists( $file ) ) {
@@ -23,18 +23,25 @@ function ewent_run_seed() {
 			'posts_per_page' => 1,
 			'fields'         => 'ids',
 		) );
-		if ( $exists ) {
+		if ( $exists && empty( $r['update'] ) ) {
 			$old++;
 			continue;
 		}
-		$id = wp_insert_post( array(
-			'post_type'    => 'ewent_event',
-			'post_status'  => 'publish',
-			'post_title'   => $r['title'],
-			'post_content' => $r['desc'],
-		) );
-		if ( ! $id || is_wp_error( $id ) ) {
-			continue;
+		if ( $exists ) {
+			$id = (int) $exists[0];
+			wp_update_post( array( 'ID' => $id, 'post_content' => $r['desc'] ) );
+			$old++;
+		} else {
+			$id = wp_insert_post( array(
+				'post_type'    => 'ewent_event',
+				'post_status'  => 'publish',
+				'post_title'   => $r['title'],
+				'post_content' => $r['desc'],
+			) );
+			if ( ! $id || is_wp_error( $id ) ) {
+				continue;
+			}
+			$new++;
 		}
 		ewent_set_dates( $id, $r['dates'] );
 		update_post_meta( $id, '_ew_place', $r['place'] );
@@ -45,9 +52,10 @@ function ewent_run_seed() {
 		if ( ! empty( $r['credit'] ) ) {
 			update_post_meta( $id, '_ew_credit', $r['credit'] );
 		}
-		update_post_meta( $id, '_ew_tier', 'free' );
+		if ( ! get_post_meta( $id, '_ew_tier', true ) ) {
+			update_post_meta( $id, '_ew_tier', 'free' );
+		}
 		update_post_meta( $id, '_ew_manual', '1' );
-		$new++;
 	}
 	return array( $new, $old );
 }
