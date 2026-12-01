@@ -10,7 +10,7 @@
 :root{
   --paper:#F6F3E8; --ink:#1E2A22; --accent:#2F5D46; --accent-dark:#244A38; --accent-soft:#E4EAD9;
   --line:#DCD8C6; --card:#FFFFFF; --muted:#5E6A60;
-  --r:30px; --r-sm:20px; --gutter:22px;
+  --r:30px; --r-in:21px; --r-sm:20px; --gutter:22px;
   --font:'DM Sans',system-ui,sans-serif; --serif:'Bricolage Grotesque','DM Sans',system-ui,sans-serif; --butter:#D9A92E; --mono:'Space Mono',ui-monospace,monospace; --script:'Pacifico',cursive;
   color-scheme:light;
 }
@@ -227,7 +227,7 @@ input[type=date].in::-webkit-date-and-time-value,input[type=time].in::-webkit-da
 .flinks .btn{min-height:48px;padding:0 10px;font-size:14px}
 .list{gap:12px}
 .list .ev{display:grid;grid-template-columns:112px 1fr;gap:14px;align-items:center;padding:8px}
-.list .ev .pic{aspect-ratio:1;border-radius:20px}
+.list .ev .pic{aspect-ratio:1;border-radius:var(--r-in)}
 .list .ev .chipdate{display:none}
 .list .ev .chipbadge{right:auto;left:6px;top:6px;padding:4px 8px;font-size:9px;letter-spacing:.08em}
 .list .ev .txt{padding:0 6px 0 0;min-width:0}
@@ -241,14 +241,14 @@ input[type=date].in::-webkit-date-and-time-value,input[type=time].in::-webkit-da
 .list .ev .ad{display:block;width:fit-content;margin:5px 0 0}
 .day{margin:30px 0 12px}
 .ev{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:8px 8px 16px}
-.ev .pic{border-radius:24px}
+.ev .pic{border-radius:var(--r-in)}
 .ev .txt{padding:14px 10px 0}
 .ev h3{font-family:var(--serif);font-size:21px;letter-spacing:-.02em;margin:0 0 6px}
 .ev .meta .sub{font-size:14px}
 .day strong{font-family:var(--serif);font-size:20px;letter-spacing:-.02em}
 .section-head .label{font-family:var(--font);font-size:14px;letter-spacing:0;text-transform:none;color:var(--muted)}
 .sk{border-radius:var(--r);background:var(--card);border:1px solid var(--line);padding:8px 8px 16px;margin:0 0 20px}
-.sk i{display:block;border-radius:24px;aspect-ratio:4/3;background:linear-gradient(90deg,#EDE8D6 25%,#F6F3E8 50%,#EDE8D6 75%);background-size:200% 100%;animation:shim 1.2s linear infinite}
+.sk i{display:block;border-radius:var(--r-in);aspect-ratio:4/3;background:linear-gradient(90deg,#EDE8D6 25%,#F6F3E8 50%,#EDE8D6 75%);background-size:200% 100%;animation:shim 1.2s linear infinite}
 .sk b{display:block;height:16px;border-radius:8px;background:#EDE8D6;margin:16px 10px 0;width:60%}
 .sk b+b{width:40%;margin-top:10px;height:12px}
 @keyframes shim{to{background-position:-200% 0}}
@@ -410,7 +410,7 @@ select.ain{width:92px}
   .dgrp,.list.cols{display:contents}
   .dgrp .day{display:none}
   .list .ev{display:block;padding:8px 8px 16px}
-  .list .ev .pic{aspect-ratio:16/10;border-radius:24px}
+  .list .ev .pic{aspect-ratio:16/10;border-radius:var(--r-in)}
   .list .ev .chipdate{display:block;left:14px;top:14px;padding:8px 14px;font-size:11px;letter-spacing:.12em}
   .list .ev .chipbadge,.list .ev.hl .chipbadge{display:block;left:auto;right:14px;top:14px;padding:8px 14px;font-size:11px;letter-spacing:.12em}
   .list .ev .txt{padding:14px 10px 0}
@@ -462,7 +462,7 @@ select.in,textarea.in{width:100%;font:inherit}
 /* Mehrtägig: kompakte Karten, damit sie nicht wie Highlights wirken */
 .snap.sm{gap:12px}
 .snap.sm .ev{width:62%;max-width:230px}
-.snap.sm .ev .pic{aspect-ratio:16/10;border-radius:16px}
+.snap.sm .ev .pic{aspect-ratio:16/10;border-radius:var(--r-in)}
 .snap.sm .ev .txt{padding:10px 4px 0}
 .snap.sm .ev h3{font-size:16px;margin:0 0 4px;line-height:1.2}
 .snap.sm .ev .meta{font-size:13px}
@@ -488,7 +488,7 @@ select.in,textarea.in{width:100%;font:inherit}
   .dgrp .day{display:block}
   .list.cols{display:grid;grid-template-columns:1fr}
   .list .ev{display:grid;grid-template-columns:112px 1fr;gap:14px;align-items:center;padding:8px}
-  .list .ev .pic{aspect-ratio:1;border-radius:20px}
+  .list .ev .pic{aspect-ratio:1;border-radius:var(--r-in)}
   .list .ev .chipdate{display:none}
   .list .ev .chipbadge,.list .ev.hl .chipbadge{display:block;left:6px;right:auto;top:6px;padding:4px 8px;font-size:9px;letter-spacing:.08em}
   .list .ev.hl .chipbadge{display:none}
