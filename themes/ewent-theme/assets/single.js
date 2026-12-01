@@ -3,7 +3,7 @@
   function flash(b,txt){var o=b.textContent;if(b.classList.contains('shareic')){b.classList.add('ok');setTimeout(function(){b.classList.remove('ok')},1400);return}b.textContent=txt;setTimeout(function(){b.textContent=o},1600)}
   document.querySelectorAll('[data-share]').forEach(function(b){b.onclick=function(){
     var url=location.href.split('#')[0];
-    if(navigator.share){navigator.share({title:D.title,url:url}).catch(function(){});return}
+    if(navigator.share){navigator.share({url:url}).catch(function(){});return}
     try{navigator.clipboard.writeText(D.title+' '+url)}catch(x){}
     flash(b,'Kopiert');
   }});
