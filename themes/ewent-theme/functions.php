@@ -3,7 +3,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'EWENT_THEME_VERSION', '0.7.57' );
+define( 'EWENT_THEME_VERSION', '0.7.58' );
 
 add_action( 'after_setup_theme', function () {
 	add_theme_support( 'title-tag' );
@@ -132,7 +132,7 @@ add_action( 'after_switch_theme', function () {
 
 /** Wochenempfehlung: eine Zeile pro Tipp, "Event-Titel | kurzer Satz". */
 function ewent_top_titles() {
-	$raw = trim( (string) get_option( 'ewent_top', "Kremser Adventzauber\nPetsch Moser\nSchick Sisters\nWachauer Advent" ) );
+	$raw = trim( (string) get_option( 'ewent_top', "Kremser Adventzauber\nGrafenegger Advent\nSchick Sisters\nWachauer Advent" ) );
 	return array_values( array_filter( array_map( 'trim', preg_split( '/\r?\n/', $raw ) ) ) );
 }
 
