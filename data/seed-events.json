@@ -724,5 +724,168 @@
   "price": "Eintritt frei",
   "org": "Unternehmerfrühstück Krems & Umgebung",
   "desc": "Lockeres Netzwerktreffen für Selbstständige bei Kaffee und Frühstück. Frühstück und Getränke vor Ort selbst bezahlen."
+ },
+ {
+  "title": "The Christmas Gospel",
+  "dates": [
+   [
+    "2026-12-10",
+    "19:30"
+   ]
+  ],
+  "place": "Dom der Wachau, Pfarrplatz 5",
+  "town": "Krems",
+  "cat": "Musik",
+  "price": "Preis offen",
+  "org": "Eventim / Veranstalter",
+  "desc": "Weihnachtskonzert mit Gospel-Klängen im Kremser Dom der Wachau."
+ },
+ {
+  "title": "50. Grafenegger Advent",
+  "dates": [
+   [
+    "2026-12-05",
+    "10:00"
+   ],
+   [
+    "2026-12-06",
+    "10:00"
+   ],
+   [
+    "2026-12-07",
+    "10:00"
+   ],
+   [
+    "2026-12-08",
+    "10:00"
+   ]
+  ],
+  "place": "Schloss Grafenegg",
+  "town": "Grafenegg",
+  "cat": "Markt",
+  "price": "ab € 9",
+  "org": "Grafenegg Kulturbetriebsgesellschaft",
+  "desc": "Der traditionsreiche Adventmarkt zum 50. Mal: Kunsthandwerk, Musik, Kulinarik und Kinderprogramm, täglich 10–19 Uhr."
+ },
+ {
+  "title": "Glühweinstand der Landjugend Wösendorf",
+  "dates": [
+   [
+    "2026-12-04",
+    "16:30"
+   ]
+  ],
+  "place": "Wösendorf in der Wachau",
+  "town": "Spitz",
+  "cat": "Markt",
+  "price": "Preis offen",
+  "org": "Landjugend Wösendorf",
+  "desc": "Glühwein und Punsch bei der Landjugend, gemütlicher Adventabend im Ort."
+ },
+ {
+  "title": "Weingut Pasching-Klinglhuber Adventwochenende",
+  "dates": [
+   [
+    "2026-12-05",
+    "12:00"
+   ],
+   [
+    "2026-12-06",
+    "12:00"
+   ],
+   [
+    "2026-12-08",
+    "12:00"
+   ]
+  ],
+  "place": "Weingut Pasching-Klinglhuber",
+  "town": "Langenlois",
+  "cat": "Wein",
+  "price": "Preis offen",
+  "org": "Weingut Pasching-Klinglhuber",
+  "desc": "Advent am Weingut: Wein, Punsch und Schmankerl ab Mittag."
+ },
+ {
+  "title": "Glühweinstand des USV Langenlois",
+  "dates": [
+   [
+    "2026-12-07",
+    "18:00"
+   ],
+   [
+    "2026-12-08",
+    "18:00"
+   ],
+   [
+    "2026-12-09",
+    "18:00"
+   ]
+  ],
+  "place": "Langenlois",
+  "town": "Langenlois",
+  "cat": "Markt",
+  "price": "Preis offen",
+  "org": "USV Langenlois",
+  "desc": "Glühweinstand des Sportvereins an drei Abenden."
+ },
+ {
+  "title": "Stadtkapelle Langenlois & Orchester Kunterbunt",
+  "dates": [
+   [
+    "2026-12-05",
+    "18:30"
+   ]
+  ],
+  "place": "Holzplatz Langenlois",
+  "town": "Langenlois",
+  "cat": "Musik",
+  "price": "Preis offen",
+  "org": "Stadtkapelle Langenlois",
+  "desc": "Adventliches Musizieren von Stadtkapelle und Orchester Kunterbunt am Holzplatz."
+ },
+ {
+  "title": "Spitzer Adventfensterkalender",
+  "dates": [
+   [
+    "2026-12-23",
+    "17:00"
+   ]
+  ],
+  "place": "Spitz",
+  "town": "Spitz",
+  "cat": "Familie",
+  "price": "Eintritt frei",
+  "org": "Spitz",
+  "desc": "Das letzte Fenster des Spitzer Adventkalenders wird geöffnet."
+ },
+ {
+  "title": "Weihnachtsfeier in der Galerie W No 3",
+  "dates": [
+   [
+    "2026-12-23",
+    "16:00"
+   ]
+  ],
+  "place": "Galerie W No 3",
+  "town": "Krems",
+  "cat": "Kultur",
+  "price": "Preis offen",
+  "org": "Galerie W No 3",
+  "desc": "Kleine Weihnachtsfeier in der Galerie in Krems."
+ },
+ {
+  "title": "Silvesterlauf Krems",
+  "dates": [
+   [
+    "2026-12-31",
+    "13:00"
+   ]
+  ],
+  "place": "Krems",
+  "town": "Krems",
+  "cat": "Sport",
+  "price": "Preis offen",
+  "org": "Veranstalter Silvesterlauf Krems",
+  "desc": "Sportlich ins neue Jahr: der Kremser Silvesterlauf."
  }
 ]
