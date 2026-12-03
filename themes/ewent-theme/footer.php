@@ -6,7 +6,7 @@ $h    = $home ? '' : esc_url( home_url( '/' ) );
 <footer>
   <div class="wrap foot">
     <div class="ftop">
-      <div class="fbrand"><div class="brand"><div class="wm" aria-label="ewent.">ewent<i>.</i></div><div class="by"><span>by</span><?php if ( file_exists( $logo ) ) : ?><span class="logo-tint" role="img" aria-label="fesch."><img class="logo-img" src="<?php echo esc_url( get_template_directory_uri() . '/assets/fesch-logo.png' ); ?>" alt=""></span><?php else : ?><a href="https://fesch.co.at" style="font-family:var(--serif);font-size:24px;color:inherit;text-decoration:none">fesch.</a><?php endif; ?></div></div>
+      <div class="fbrand"><div class="brand"><div class="wm" aria-label="ewent.">ewent<i>.</i></div><div class="by"><span>by</span><?php if ( file_exists( $logo ) ) : ?><span class="logo-tint" role="img" aria-label="fesch."><img class="logo-img" src="<?php echo esc_url( get_template_directory_uri() . '/assets/fesch-logo.png' ); ?>" alt="" loading="lazy" decoding="async"></span><?php else : ?><a href="https://fesch.co.at" style="font-family:var(--serif);font-size:24px;color:inherit;text-decoration:none">fesch.</a><?php endif; ?></div></div>
         <p class="tagl">Was los ist in der Region Krems.<br>Gratis eintragen, einfach finden.</p>
       </div>
       <?php if ( $home ) : ?><button type="button" class="fcta" data-open-submit>Event eintragen <span aria-hidden="true">→</span></button><?php else : ?><a class="fcta" href="<?php echo $h; ?>#submit">Event eintragen <span aria-hidden="true">→</span></a><?php endif; ?>

@@ -62,3 +62,209 @@ add_filter( 'wp_sitemaps_posts_query_args', function ( $args, $post_type ) {
 	}
 	return $args;
 }, 10, 2 );
+
+/* ------------------------------------------------------------------
+ * Titel, Beschreibung, Canonical, Open Graph und Strukturdaten
+ * ------------------------------------------------------------------ */
+
+function ewent_seo_is_home() {
+	return ! get_query_var( 'ewent_konto' ) && ( is_front_page() || is_post_type_archive( 'ewent_event' ) );
+}
+
+/** Kurzes Datum wie "3. Dez 2026". */
+function ewent_seo_date( $ymd ) {
+	$mon = array( 'Jän', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez' );
+	$t   = strtotime( $ymd . ' 12:00' );
+	return (int) gmdate( 'j', $t ) . '. ' . $mon[ (int) gmdate( 'n', $t ) - 1 ] . ' ' . gmdate( 'Y', $t );
+}
+
+/** Nächster Termin ab heute, sonst der erste. */
+function ewent_seo_next_date( $post_id ) {
+	$dates = ewent_get_dates( $post_id );
+	if ( ! $dates ) {
+		return '';
+	}
+	$today = wp_date( 'Y-m-d' );
+	foreach ( $dates as $d ) {
+		if ( $d[0] >= $today ) {
+			return $d[0];
+		}
+	}
+	return $dates[0][0];
+}
+
+function ewent_seo_home_desc() {
+	return 'Veranstaltungen in der Region Krems: Märkte, Konzerte, Kulinarik und Sport in Wachau, Kremstal, Kamptal und Traisental. Gratis eintragen, einfach finden.';
+}
+
+function ewent_seo_event_desc( $post_id ) {
+	$txt = trim( preg_replace( '/\s+/', ' ', wp_strip_all_tags( get_post_field( 'post_content', $post_id ) ) ) );
+	if ( $txt ) {
+		$txt = wp_trim_words( $txt, 26, '…' );
+		return mb_strlen( $txt ) > 158 ? rtrim( mb_substr( $txt, 0, 155 ) ) . '…' : $txt;
+	}
+	$cat   = (string) get_post_meta( $post_id, '_ew_cat', true );
+	$place = trim( get_post_meta( $post_id, '_ew_place', true ) . ', ' . get_post_meta( $post_id, '_ew_town', true ), ', ' );
+	$d     = ewent_seo_next_date( $post_id );
+	return trim( ( $cat ?: 'Veranstaltung' ) . ( $place ? ' in ' . $place : '' ) . ( $d ? ', ' . ewent_seo_date( $d ) : '' ) ) . '. Alle Infos auf ewent., dem Veranstaltungskalender der Region Krems.';
+}
+
+add_filter( 'pre_get_document_title', function ( $t ) {
+	if ( get_query_var( 'ewent_konto' ) ) {
+		return $t;
+	}
+	if ( ewent_seo_is_home() && ! is_post_type_archive( 'ewent_event' ) ) {
+		return 'ewent. – Veranstaltungen in der Region Krems';
+	}
+	if ( is_singular( 'ewent_event' ) ) {
+		$id    = get_queried_object_id();
+		$place = trim( (string) get_post_meta( $id, '_ew_town', true ) );
+		$d     = ewent_seo_next_date( $id );
+		$extra = trim( $place . ( $d ? ( $place ? ', ' : '' ) . ewent_seo_date( $d ) : '' ) );
+		return html_entity_decode( get_the_title( $id ), ENT_QUOTES, 'UTF-8' ) . ( $extra ? ' – ' . $extra : '' ) . ' | ewent.';
+	}
+	return $t;
+}, 20 );
+
+/** ISO-Datum mit Uhrzeit und Zeitzone (oder nur Datum, wenn keine Uhrzeit). */
+function ewent_seo_iso( $date, $time ) {
+	if ( ! $time || '00:00' === $time ) {
+		return $date;
+	}
+	try {
+		return ( new DateTimeImmutable( $date . ' ' . $time, wp_timezone() ) )->format( 'c' );
+	} catch ( Exception $e ) {
+		return $date;
+	}
+}
+
+function ewent_seo_event_schema( $id ) {
+	$dates = ewent_get_dates( $id );
+	if ( ! $dates ) {
+		return null;
+	}
+	$first = $dates[0];
+	$last  = $dates[ count( $dates ) - 1 ];
+	$tend  = (string) get_post_meta( $id, '_ew_time_end', true );
+	$m     = function ( $k ) use ( $id ) { return trim( (string) get_post_meta( $id, $k, true ) ); };
+	$place = $m( '_ew_place' );
+	$town  = $m( '_ew_town' );
+	$org   = $m( '_ew_org' );
+	$link  = $m( '_ew_link' );
+	$price = $m( '_ew_price' );
+	$img   = get_the_post_thumbnail_url( $id, 'large' );
+
+	$ld = array(
+		'@context'            => 'https://schema.org',
+		'@type'               => 'Event',
+		'name'                => html_entity_decode( get_the_title( $id ), ENT_QUOTES, 'UTF-8' ),
+		'startDate'           => ewent_seo_iso( $first[0], $first[1] ),
+		'eventStatus'         => 'https://schema.org/EventScheduled',
+		'eventAttendanceMode' => 'https://schema.org/OfflineEventAttendanceMode',
+		'url'                 => get_permalink( $id ),
+		'description'         => ewent_seo_event_desc( $id ),
+	);
+	$end_date = $last[0];
+	$end_time = ( $first[0] === $last[0] && $tend ) ? $tend : ( ( $first[0] !== $last[0] ) ? $last[1] : '' );
+	if ( $first[0] !== $last[0] || $tend ) {
+		$ld['endDate'] = ewent_seo_iso( $end_date, $end_time );
+	}
+	$addr = array( '@type' => 'PostalAddress', 'addressCountry' => 'AT' );
+	if ( $town ) {
+		$addr['addressLocality'] = $town;
+	}
+	$ld['location'] = array( '@type' => 'Place', 'name' => $place ?: ( $town ?: 'Region Krems' ), 'address' => $addr );
+	if ( $img ) {
+		$ld['image'] = array( $img );
+	}
+	if ( $org ) {
+		$ld['organizer'] = array( '@type' => 'Organization', 'name' => $org );
+	}
+	$amount = null;
+	if ( '' === $price || preg_match( '/gratis|frei(er)? eintritt|kostenlos/i', $price ) ) {
+		$amount = 0;
+	} elseif ( preg_match( '/\d+(?:[.,]\d{1,2})?/', $price, $mm ) ) {
+		$amount = (float) str_replace( ',', '.', $mm[0] );
+	}
+	if ( null !== $amount ) {
+		$ld['offers'] = array(
+			'@type'         => 'Offer',
+			'url'           => $link ?: get_permalink( $id ),
+			'price'         => $amount,
+			'priceCurrency' => 'EUR',
+			'availability'  => 'https://schema.org/InStock',
+		);
+	}
+	return $ld;
+}
+
+function ewent_seo_ld( $data ) {
+	echo '<script type="application/ld+json">' . wp_json_encode( $data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP ) . "</script>\n";
+}
+
+/** Gibt alle Meta-Tags für Suchmaschinen und soziale Netzwerke aus. */
+function ewent_seo_meta() {
+	if ( get_query_var( 'ewent_konto' ) ) {
+		return;
+	}
+	$icons  = get_template_directory_uri() . '/assets/icons/';
+	$og_img = $icons . 'og-image.png';
+	$title  = wp_get_document_title();
+	$url    = '';
+	$desc   = '';
+	$type   = 'website';
+
+	if ( ewent_seo_is_home() ) {
+		$url  = home_url( '/' );
+		$desc = ewent_seo_home_desc();
+		echo '<link rel="canonical" href="' . esc_url( $url ) . '">' . "\n";
+	} elseif ( is_singular( 'ewent_event' ) ) {
+		$pid  = get_queried_object_id();
+		$url  = get_permalink( $pid );
+		$desc = ewent_seo_event_desc( $pid );
+		$type = 'article';
+		$big  = get_the_post_thumbnail_url( $pid, 'large' );
+		if ( $big ) {
+			$og_img = $big;
+		}
+	} elseif ( is_singular() ) {
+		$url = get_permalink( get_queried_object_id() );
+	}
+
+	if ( $desc ) {
+		echo '<meta name="description" content="' . esc_attr( $desc ) . '">' . "\n";
+	}
+	echo '<meta property="og:locale" content="de_AT">' . "\n";
+	echo '<meta property="og:type" content="' . esc_attr( $type ) . '">' . "\n";
+	echo '<meta property="og:site_name" content="ewent.">' . "\n";
+	echo '<meta property="og:title" content="' . esc_attr( $title ) . '">' . "\n";
+	if ( $desc ) {
+		echo '<meta property="og:description" content="' . esc_attr( $desc ) . '">' . "\n";
+	}
+	if ( $url ) {
+		echo '<meta property="og:url" content="' . esc_url( $url ) . '">' . "\n";
+	}
+	echo '<meta property="og:image" content="' . esc_url( $og_img ) . '">' . "\n";
+	echo '<meta name="twitter:card" content="summary_large_image">' . "\n";
+	echo '<meta name="twitter:title" content="' . esc_attr( $title ) . '">' . "\n";
+	if ( $desc ) {
+		echo '<meta name="twitter:description" content="' . esc_attr( $desc ) . '">' . "\n";
+	}
+	echo '<meta name="twitter:image" content="' . esc_url( $og_img ) . '">' . "\n";
+
+	if ( ewent_seo_is_home() && is_front_page() ) {
+		ewent_seo_ld( array(
+			'@context' => 'https://schema.org',
+			'@graph'   => array(
+				array( '@type' => 'WebSite', '@id' => home_url( '/#website' ), 'url' => home_url( '/' ), 'name' => 'ewent.', 'description' => ewent_seo_home_desc(), 'inLanguage' => 'de-AT' ),
+				array( '@type' => 'Organization', '@id' => home_url( '/#org' ), 'name' => 'ewent.', 'url' => home_url( '/' ), 'logo' => $icons . 'icon-512.png', 'email' => 'info@ewent.at', 'sameAs' => array( 'https://www.instagram.com/ewent.at' ) ),
+			),
+		) );
+	} elseif ( is_singular( 'ewent_event' ) ) {
+		$ld = ewent_seo_event_schema( get_queried_object_id() );
+		if ( $ld ) {
+			ewent_seo_ld( $ld );
+		}
+	}
+}
+add_action( 'wp_head', 'ewent_seo_meta', 2 );

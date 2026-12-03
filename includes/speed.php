@@ -1,0 +1,73 @@
+<?php
+/**
+ * Ladegeschwindigkeit: WooCommerce-Dateien nur auf Shop-Seiten, keine Emoji-Skripte,
+ * Komprimierung und langes Caching für statische Dateien (.htaccess-Block).
+ */
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/** Braucht diese Seite WooCommerce (Warenkorb, Kasse, Konto, Shop)? */
+function ewent_is_shop_page() {
+	if ( ! function_exists( 'is_woocommerce' ) ) {
+		return false;
+	}
+	return is_woocommerce() || is_cart() || is_checkout() || is_account_page() || ( function_exists( 'is_wc_endpoint_url' ) && is_wc_endpoint_url() );
+}
+
+add_action( 'wp_enqueue_scripts', function () {
+	if ( is_admin() || ewent_is_shop_page() ) {
+		return;
+	}
+	foreach ( array( 'woocommerce-general', 'woocommerce-layout', 'woocommerce-smallscreen', 'woocommerce-coming-soon', 'wc-blocks-style', 'wc-blocks-vendors-style' ) as $h ) {
+		wp_dequeue_style( $h );
+	}
+	foreach ( array( 'woocommerce', 'wc-add-to-cart', 'jquery-blockui', 'wc-jquery-blockui', 'js-cookie', 'wc-js-cookie', 'wc-cart-fragments', 'sourcebuster-js', 'wc-order-attribution' ) as $h ) {
+		wp_dequeue_script( $h );
+	}
+}, 100 );
+
+add_action( 'init', function () {
+	remove_action( 'wp_head', 'print_emoji_detection_script', 7 );
+	remove_action( 'wp_print_styles', 'print_emoji_styles' );
+	remove_action( 'admin_print_scripts', 'print_emoji_detection_script' );
+	remove_action( 'admin_print_styles', 'print_emoji_styles' );
+} );
+
+/** Regeln für Komprimierung und Browser-Cache (nur wirksam, wenn der Server die Module hat). */
+function ewent_htaccess_rules() {
+	return array(
+		'<IfModule mod_deflate.c>',
+		'AddOutputFilterByType DEFLATE text/css text/javascript application/javascript application/json application/manifest+json image/svg+xml text/xml application/xml',
+		'</IfModule>',
+		'<IfModule mod_expires.c>',
+		'ExpiresActive On',
+		'ExpiresByType text/css "access plus 1 year"',
+		'ExpiresByType text/javascript "access plus 1 year"',
+		'ExpiresByType application/javascript "access plus 1 year"',
+		'ExpiresByType font/woff2 "access plus 1 year"',
+		'ExpiresByType image/png "access plus 1 month"',
+		'ExpiresByType image/jpeg "access plus 1 month"',
+		'ExpiresByType image/webp "access plus 1 month"',
+		'ExpiresByType image/svg+xml "access plus 1 month"',
+		'ExpiresByType image/x-icon "access plus 1 month"',
+		'</IfModule>',
+	);
+}
+
+add_action( 'admin_init', function () {
+	$rules = ewent_htaccess_rules();
+	$hash  = md5( implode( "\n", $rules ) );
+	if ( get_option( 'ewent_htaccess_hash' ) === $hash || ! current_user_can( 'manage_options' ) ) {
+		return;
+	}
+	update_option( 'ewent_htaccess_hash', $hash, false );
+	if ( ! function_exists( 'got_mod_rewrite' ) || ! function_exists( 'insert_with_markers' ) ) {
+		require_once ABSPATH . 'wp-admin/includes/misc.php';
+		require_once ABSPATH . 'wp-admin/includes/file.php';
+	}
+	$file = get_home_path() . '.htaccess';
+	if ( got_mod_rewrite() && file_exists( $file ) && wp_is_writable( $file ) ) {
+		insert_with_markers( $file, 'ewent speed', $rules );
+	}
+} );

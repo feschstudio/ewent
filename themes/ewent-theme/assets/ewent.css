@@ -95,7 +95,7 @@ main{padding-top:34px}
 .list{display:grid;gap:30px}
 .day{margin:44px 0 18px}
 .day strong{font-weight:500;font-size:18px}
-.ev{display:block;width:100%;text-align:left;background:none;border:0;padding:0}
+.ev{display:block;width:100%;text-align:left;background:none;border:0;padding:0;color:inherit;text-decoration:none;cursor:pointer}
 .pic{position:relative;border-radius:var(--r);overflow:hidden;aspect-ratio:4/3;background:var(--accent-soft);transition:transform .15s}
 .pic svg{display:block;width:100%;height:100%}
 .chipdate{position:absolute;left:14px;top:14px;background:rgba(255,255,255,.95);border-radius:999px;padding:8px 14px;font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase}

@@ -23,7 +23,7 @@
   var F={q:'',time:'all',date:'',cats:[],towns:[],free:false};
   var $=function(s){return document.querySelector(s)};
   var T0=Date.now(),TS='',MORE=false,C=(window.EWENT&&window.EWENT.config)||{},S={banner:!!C.btxt};
-  function thumb(e){return e.image?'<img src="'+esc(e.thumb||e.image)+'" alt="" loading="lazy" decoding="async">':art(e)}
+  function thumb(e){return e.image?'<img src="'+esc(e.thumb||e.image)+'" alt="'+esc(e.title)+'" loading="lazy" decoding="async">':art(e)}
   function post(route,data){return fetch(((window.EWENT&&window.EWENT.rest)||'/wp-json/ewent/v1/')+route,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}).then(function(r){return r.json().catch(function(){return {}}).then(function(j){if(!r.ok)throw new Error(j&&j.message||'Das hat leider nicht geklappt. Bitte versuch es nochmal.');return j})})}
   function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   function days(e){return Math.round((e.date-base)/864e5)}
@@ -118,10 +118,10 @@
   function pic(e,badge){return '<div class="pic">'+thumb(e)+'<span class="chipdate">'+short(e.date)+' · '+e.t+'</span>'+(badge?'<span class="chipbadge">'+badge+'</span>':'')+'</div>'}
   function badgeOf(e){return e.tier==='premium'?'Premium':e.tier==='top'?'Top':''}
   function loc(e){return (e.town&&e.place.toLowerCase().indexOf(e.town.toLowerCase())>-1)?e.place:(e.place+', '+e.town)}
-  function card(e){return '<button class="ev'+((e.tier==='top'||e.tier==='premium')?' hl':'')+'" data-i="'+e.i+'">'+pic(e,badgeOf(e))+'<div class="txt"><h3>'+esc(e.title)+'</h3><div class="meta"><span>'+esc(loc(e))+'</span><span class="sub"><span class="tm">'+e.t+' · </span>'+esc(e.cat)+' · '+esc(e.price)+(e.multi?' · bis '+dmy(e.last):'')+(e.tier!=='free'?' <span class="ad">Anzeige</span>':'')+'</span></div></div></button>'}
+  function card(e){return '<a class="ev'+((e.tier==='top'||e.tier==='premium')?' hl':'')+'" href="'+esc(e.url||'#')+'" data-i="'+e.i+'">'+pic(e,badgeOf(e))+'<div class="txt"><h3>'+esc(e.title)+'</h3><div class="meta"><span>'+esc(loc(e))+'</span><span class="sub"><span class="tm">'+e.t+' · </span>'+esc(e.cat)+' · '+esc(e.price)+(e.multi?' · bis '+dmy(e.last):'')+(e.tier!=='free'?' <span class="ad">Anzeige</span>':'')+'</span></div></div></a>'}
 
   function range(e){return dmy(e.dates[0][0])+' – '+dmy(e.last)}
-  function lcard(e){var run=e.dates[0][0]<=iso(base);return '<button class="ev'+((e.tier==='top'||e.tier==='premium')?' hl':'')+'" data-i="'+e.i+'"><div class="pic">'+thumb(e)+'<span class="chipdate">'+range(e)+'</span>'+(run?'<span class="chipbadge">Läuft gerade</span>':'')+'</div><div class="txt"><h3>'+esc(e.title)+'</h3><div class="meta"><span>'+esc(loc(e))+'</span><span class="sub">'+esc(e.cat)+' · '+esc(e.price)+(e.tier!=='free'?' <span class="ad">Anzeige</span>':'')+'</span></div></div></button>'}
+  function lcard(e){var run=e.dates[0][0]<=iso(base);return '<a class="ev'+((e.tier==='top'||e.tier==='premium')?' hl':'')+'" href="'+esc(e.url||'#')+'" data-i="'+e.i+'"><div class="pic">'+thumb(e)+'<span class="chipdate">'+range(e)+'</span>'+(run?'<span class="chipbadge">Läuft gerade</span>':'')+'</div><div class="txt"><h3>'+esc(e.title)+'</h3><div class="meta"><span>'+esc(loc(e))+'</span><span class="sub">'+esc(e.cat)+' · '+esc(e.price)+(e.tier!=='free'?' <span class="ad">Anzeige</span>':'')+'</span></div></div></a>'}
   function uniq(a){var seen={};return a.filter(function(e){if(seen[e.title])return false;seen[e.title]=1;return true})}
 
   /* Filterlogik */
@@ -197,7 +197,7 @@
       if(rest)html+='<button type="button" class="btn ghost" id="moreDays" style="display:block;margin:24px auto 0">Weitere '+rest+' Einträge anzeigen</button>';
     }
     $('#list').innerHTML='<div class="section-head" style="margin-top:'+((fe.length||(showRow&&lg.length))?46:0)+'px"><h2>'+(parts.length?'Ergebnisse':'Alle Veranstaltungen')+'</h2><span class="label">'+listAll.length+' Einträge</span></div>'+html;
-    document.querySelectorAll('.ev').forEach(function(b){b.onclick=function(){openDetail(EV[+b.dataset.i])}});
+    document.querySelectorAll('.ev').forEach(function(b){b.onclick=function(ev){if(ev&&(ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey||ev.button>0))return;if(ev&&ev.preventDefault)ev.preventDefault();openDetail(EV[+b.dataset.i])}});
     var er=$('#empty-reset');if(er)er.onclick=resetAll;
     var md=$('#moreDays');if(md)md.onclick=function(){MORE=true;render()};
   }
