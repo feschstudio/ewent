@@ -71,3 +71,42 @@ add_action( 'admin_init', function () {
 		insert_with_markers( $file, 'ewent speed', $rules );
 	}
 } );
+
+/* ------------------------------------------------------------------
+ * Seiten-Cache (z. B. WP Super Cache): Konto nie cachen, Cache leeren
+ * wenn sich Events aendern.
+ * ------------------------------------------------------------------ */
+
+/** Konto-Seiten enthalten Sicherheits-Tokens und persoenliche Daten: nie cachen. */
+add_action( 'template_redirect', function () {
+	if ( get_query_var( 'ewent_konto' ) && ! defined( 'DONOTCACHEPAGE' ) ) {
+		define( 'DONOTCACHEPAGE', true );
+	}
+}, 1 );
+
+/** Leert den Seiten-Cache (WP Super Cache / Cache Enabler), falls aktiv. */
+function ewent_purge_page_cache() {
+	if ( function_exists( 'wp_cache_clear_cache' ) ) {
+		wp_cache_clear_cache();
+	}
+	if ( class_exists( 'Cache_Enabler' ) && method_exists( 'Cache_Enabler', 'clear_complete_cache' ) ) {
+		Cache_Enabler::clear_complete_cache();
+	}
+}
+
+/** Event neu, geaendert, freigegeben oder geloescht -> Cache leeren. */
+add_action( 'transition_post_status', function ( $new, $old, $post ) {
+	if ( $post && 'ewent_event' === $post->post_type && ( 'publish' === $new || 'publish' === $old ) ) {
+		ewent_purge_page_cache();
+	}
+}, 10, 3 );
+add_action( 'before_delete_post', function ( $id ) {
+	if ( 'ewent_event' === get_post_type( $id ) ) {
+		ewent_purge_page_cache();
+	}
+} );
+/** Startseiten-Einstellungen (Banner, Top-Events, Wochentipps, GA-ID) -> Cache leeren. */
+foreach ( array( 'ewent_banner_text', 'ewent_banner_link', 'ewent_top', 'ewent_picks', 'ewent_ga_id' ) as $ewent_opt ) {
+	add_action( 'update_option_' . $ewent_opt, 'ewent_purge_page_cache' );
+}
+unset( $ewent_opt );
