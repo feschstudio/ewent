@@ -8,21 +8,32 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Sortiert nach Datum/Uhrzeit. Mehrtägige Events erscheinen an jedem Tag.
  */
 function ewent_occurrences( $args = array() ) {
-	$args = wp_parse_args( $args, array(
+	static $mem = array();
+	$args  = wp_parse_args( $args, array(
 		'town'  => '',
 		'cat'   => '',
 		'free'  => false,
 		'from'  => wp_date( 'Y-m-d' ),
 		'limit' => 500,
 	) );
-	$key  = 'ewent_occ_' . md5( wp_json_encode( $args ) . '|' . (int) get_option( 'ewent_occ_ver', 1 ) );
-	$hit  = get_transient( $key );
-	if ( false !== $hit ) {
-		return $hit;
+	$limit = (int) $args['limit'];
+	// Das Limit gehoert nicht in den Schluessel: Startseite (60) und Skript-Daten (500)
+	// teilen sich so einen einzigen Aufbau statt zwei.
+	$base        = $args;
+	$base['limit'] = 500;
+	$key  = 'ewent_occ_' . md5( wp_json_encode( $base ) . '|' . (int) get_option( 'ewent_occ_ver', 1 ) );
+	if ( ! isset( $mem[ $key ] ) ) {
+		$hit = get_transient( $key );
+		if ( false === $hit ) {
+			$t0  = microtime( true );
+			$hit = ewent_occurrences_build( $base );
+			// Aenderungen leeren den Cache ueber ewent_occ_ver, die Laufzeit ist nur das Sicherheitsnetz.
+			set_transient( $key, $hit, 12 * HOUR_IN_SECONDS );
+			update_option( 'ewent_occ_ms', (int) round( ( microtime( true ) - $t0 ) * 1000 ), false );
+		}
+		$mem[ $key ] = $hit;
 	}
-	$out = ewent_occurrences_build( $args );
-	set_transient( $key, $out, 10 * MINUTE_IN_SECONDS );
-	return $out;
+	return $limit < count( $mem[ $key ] ) ? array_slice( $mem[ $key ], 0, $limit ) : $mem[ $key ];
 }
 
 /** Cache ungültig machen, sobald sich ein Event ändert. */
@@ -76,33 +87,36 @@ function ewent_occurrences_build( $args ) {
 			continue;
 		}
 		$last = $dates[ count( $dates ) - 1 ][0];
+		$base = null;
 		foreach ( $dates as $d ) {
 			if ( $d[0] < $args['from'] ) {
 				continue;
 			}
-			$out[] = array(
-				'id'      => $p->ID,
-				'title'   => html_entity_decode( get_the_title( $p ), ENT_QUOTES, 'UTF-8' ),
-				'url'     => get_permalink( $p ),
-				'date'    => $d[0],
-				'time'    => $d[1],
-				'tend'    => (string) get_post_meta( $p->ID, '_ew_time_end', true ),
-				'last'    => $last,
-				'multi'   => count( $dates ) > 1,
-				'dates'   => $dates,
-				'link'    => (string) get_post_meta( $p->ID, '_ew_link', true ),
-				'place'   => (string) get_post_meta( $p->ID, '_ew_place', true ),
-				'town'    => $town,
-				'cat'     => $cat,
-				'price'   => $pr,
-				'tier'    => (string) ( get_post_meta( $p->ID, '_ew_tier', true ) ?: 'free' ),
-				'org'     => (string) get_post_meta( $p->ID, '_ew_org', true ),
-				'credit'  => (string) get_post_meta( $p->ID, '_ew_credit', true ),
-				'manual'  => '1' === get_post_meta( $p->ID, '_ew_manual', true ),
-				'excerpt' => wp_strip_all_tags( $p->post_content ),
-				'image'   => get_the_post_thumbnail_url( $p, 'large' ) ?: '',
-				'thumb'   => get_the_post_thumbnail_url( $p, 'medium_large' ) ?: '',
-			);
+			if ( null === $base ) {
+				// Alles, was fuer alle Termine eines Events gleich ist, nur einmal holen.
+				$base = array(
+					'id'      => $p->ID,
+					'title'   => html_entity_decode( get_the_title( $p ), ENT_QUOTES, 'UTF-8' ),
+					'url'     => get_permalink( $p ),
+					'tend'    => (string) get_post_meta( $p->ID, '_ew_time_end', true ),
+					'last'    => $last,
+					'multi'   => count( $dates ) > 1,
+					'dates'   => $dates,
+					'link'    => (string) get_post_meta( $p->ID, '_ew_link', true ),
+					'place'   => (string) get_post_meta( $p->ID, '_ew_place', true ),
+					'town'    => $town,
+					'cat'     => $cat,
+					'price'   => $pr,
+					'tier'    => (string) ( get_post_meta( $p->ID, '_ew_tier', true ) ?: 'free' ),
+					'org'     => (string) get_post_meta( $p->ID, '_ew_org', true ),
+					'credit'  => (string) get_post_meta( $p->ID, '_ew_credit', true ),
+					'manual'  => '1' === get_post_meta( $p->ID, '_ew_manual', true ),
+					'excerpt' => wp_strip_all_tags( $p->post_content ),
+					'image'   => get_the_post_thumbnail_url( $p, 'large' ) ?: '',
+					'thumb'   => get_the_post_thumbnail_url( $p, 'medium_large' ) ?: '',
+				);
+			}
+			$out[] = array_merge( $base, array( 'date' => $d[0], 'time' => $d[1] ) );
 		}
 	}
 	usort( $out, function ( $a, $b ) {

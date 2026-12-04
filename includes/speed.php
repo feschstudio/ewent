@@ -110,3 +110,27 @@ foreach ( array( 'ewent_banner_text', 'ewent_banner_link', 'ewent_top', 'ewent_p
 	add_action( 'update_option_' . $ewent_opt, 'ewent_purge_page_cache' );
 }
 unset( $ewent_opt );
+
+/* ------------------------------------------------------------------
+ * Event-Liste vorwaermen: Der Aufbau der Liste ist der teuerste Teil der
+ * Startseite. Damit ihn kein Besucher abwarten muss, baut ihn WordPress
+ * stuendlich und kurz nach jeder Aenderung im Hintergrund neu auf.
+ * ------------------------------------------------------------------ */
+
+add_action( 'ewent_warm', function () {
+	if ( function_exists( 'ewent_occurrences' ) ) {
+		ewent_occurrences();
+	}
+} );
+
+add_action( 'init', function () {
+	if ( ! wp_next_scheduled( 'ewent_warm' ) ) {
+		wp_schedule_event( time() + 60, 'hourly', 'ewent_warm' );
+	}
+} );
+
+add_action( 'update_option_ewent_occ_ver', function () {
+	if ( ! wp_next_scheduled( 'ewent_warm' ) || wp_next_scheduled( 'ewent_warm' ) > time() + 20 ) {
+		wp_schedule_single_event( time() + 10, 'ewent_warm' );
+	}
+} );
