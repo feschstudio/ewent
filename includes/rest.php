@@ -185,7 +185,7 @@ function ewent_rest_submit( WP_REST_Request $r ) {
 	update_post_meta( $id, '_ew_cat', in_array( $cat, EWENT_CATS, true ) ? $cat : 'Kultur' );
 	update_post_meta( $id, '_ew_place', sanitize_text_field( $p['place'] ?? '' ) );
 	update_post_meta( $id, '_ew_town', sanitize_text_field( $p['town'] ?? '' ) );
-	update_post_meta( $id, '_ew_price', sanitize_text_field( $p['price'] ?? 'Gratis' ) ?: 'Gratis' );
+	update_post_meta( $id, '_ew_price', sanitize_text_field( $p['price'] ?? 'Frei' ) ?: 'Frei' );
 	update_post_meta( $id, '_ew_org', sanitize_text_field( $p['org'] ?? '' ) );
 	update_post_meta( $id, '_ew_credit', sanitize_text_field( $p['credit'] ?? '' ) );
 	update_post_meta( $id, '_ew_tier', $tier );

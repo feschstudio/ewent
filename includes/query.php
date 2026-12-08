@@ -7,6 +7,18 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Liefert alle kommenden Termine veröffentlichter Events, ein Eintrag pro Tag.
  * Sortiert nach Datum/Uhrzeit. Mehrtägige Events erscheinen an jedem Tag.
  */
+/**
+ * Eintritt fuer die Anzeige: kein Eintrag, "Preis offen", "Gratis", "Eintritt frei" -> "Frei".
+ * Alles andere (z. B. "€ 12", "ab € 9", "Spende") bleibt wie eingetragen.
+ */
+function ewent_price_label( $raw ) {
+	$p = trim( (string) $raw );
+	if ( '' === $p || preg_match( '/^(preis offen|gratis|frei|freier eintritt|eintritt frei|kostenlos)$/iu', $p ) ) {
+		return 'Frei';
+	}
+	return $p;
+}
+
 function ewent_occurrences( $args = array() ) {
 	static $mem = array();
 	$args  = wp_parse_args( $args, array(
@@ -21,7 +33,7 @@ function ewent_occurrences( $args = array() ) {
 	// teilen sich so einen einzigen Aufbau statt zwei.
 	$base        = $args;
 	$base['limit'] = 500;
-	$key  = 'ewent_occ_' . md5( wp_json_encode( $base ) . '|' . (int) get_option( 'ewent_occ_ver', 1 ) );
+	$key  = 'ewent_occ_' . md5( wp_json_encode( $base ) . '|' . (int) get_option( 'ewent_occ_ver', 1 ) . '|' . ( defined( 'EWENT_VERSION' ) ? EWENT_VERSION : '' ) );
 	if ( ! isset( $mem[ $key ] ) ) {
 		$hit = get_transient( $key );
 		if ( false === $hit ) {
@@ -79,7 +91,7 @@ function ewent_occurrences_build( $args ) {
 		if ( $args['cat'] && $cat !== $args['cat'] ) {
 			continue;
 		}
-		if ( $args['free'] && 'Gratis' !== $pr ) {
+		if ( $args['free'] && 'Frei' !== ewent_price_label( $pr ) ) {
 			continue;
 		}
 		$dates = ewent_get_dates( $p->ID );
@@ -106,7 +118,7 @@ function ewent_occurrences_build( $args ) {
 					'place'   => (string) get_post_meta( $p->ID, '_ew_place', true ),
 					'town'    => $town,
 					'cat'     => $cat,
-					'price'   => $pr,
+					'price'   => ewent_price_label( $pr ),
 					'tier'    => (string) ( get_post_meta( $p->ID, '_ew_tier', true ) ?: 'free' ),
 					'org'     => (string) get_post_meta( $p->ID, '_ew_org', true ),
 					'credit'  => (string) get_post_meta( $p->ID, '_ew_credit', true ),

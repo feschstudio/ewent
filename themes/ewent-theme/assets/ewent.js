@@ -143,7 +143,7 @@
     if(!matchTime(e))return false;
     if(F.cats.length&&F.cats.indexOf(e.cat)<0)return false;
     if(F.towns.length&&F.towns.indexOf(e.town)<0)return false;
-    if(F.free&&!/^(gratis|spende)/i.test(e.price))return false;
+    if(F.free&&!/^(frei|gratis|spende)/i.test(e.price))return false;
     return true;
   }
   function visible(){return EV.filter(function(e){return match(e)}).sort(function(a,b){return a.date-b.date||a.t.localeCompare(b.t)})}
@@ -169,7 +169,7 @@
     var pl=[];
     if(F.q)pl.push(['q','','„'+F.q+'“']);
     if(['7','date'].indexOf(F.time)>-1&&timeName())pl.push(['time','',timeName()]);
-    F.cats.forEach(function(c){pl.push(['cat',c,c])});F.towns.forEach(function(c){pl.push(['town',c,c])});if(F.free)pl.push(['free','','Gratis']);
+    F.cats.forEach(function(c){pl.push(['cat',c,c])});F.towns.forEach(function(c){pl.push(['town',c,c])});if(F.free)pl.push(['free','','Eintritt frei']);
     var pe=$('#pills');pe.hidden=!pl.length;
     pe.innerHTML=pl.map(function(p){return '<button class="pill" data-k="'+p[0]+'" data-v="'+esc(p[1])+'">'+esc(p[2])+'<b aria-hidden="true">×</b></button>'}).join('');
     pe.querySelectorAll('.pill').forEach(function(b){b.onclick=function(){var k=b.dataset.k,v=b.dataset.v;if(k==='q'){F.q='';$('#q').value=''}else if(k==='time'){F.time='all';F.date=''}else if(k==='cat')toggle(F.cats,v);else if(k==='town')toggle(F.towns,v);else F.free=false;render()}});
@@ -217,13 +217,13 @@
       '<div class="fgroup"><span class="label">Wann</span><div class="wrapchips" id="ft"></div><div id="fdate"></div></div>'+
       '<div class="fgroup"><span class="label">Was</span><div class="wrapchips" id="fc"></div></div>'+
       '<div class="fgroup"><span class="label">Wo</span><div class="wrapchips" id="fw"></div></div>'+
-      '<div class="fgroup"><span class="label">Preis</span><div class="wrapchips" id="fp"></div></div></div>'+
+      '<div class="fgroup"><span class="label">Eintritt</span><div class="wrapchips" id="fp"></div></div></div>'+
       '<div class="stickybtns"><button class="btn ghost" id="fr">Zurücksetzen</button><button class="btn accent" id="fs">'+cnt+(cnt===1?' Event':' Events')+' anzeigen</button></div>';
     var ft=$('#ft');times.forEach(function(t){ft.appendChild(mk(t[1],F.time===t[0],'',function(){F.time=t[0];if(t[0]!=='date')F.date='';render();renderFilter()}))});
     if(F.time==='date'){$('#fdate').innerHTML='<input type="date" id="fd" min="'+iso(base)+'" value="'+esc(F.date)+'" aria-label="Datum">';$('#fd').onchange=function(){F.date=this.value;render();renderFilter()}}
     var fc=$('#fc');CATS.forEach(function(c){fc.appendChild(mk(c,F.cats.indexOf(c)>-1,'cat',function(){toggle(F.cats,c);render();renderFilter()}))});
     var fw=$('#fw');fw.className='';[['Krems und Umgebung',['Krems','Stein','Furth bei Göttweig']],['Wachau',['Dürnstein','Spitz','Weißenkirchen']],['Kamptal',['Langenlois','Gobelsburg']],['Traisental',['Traismauer','Herzogenburg']]].forEach(function(g){var l=document.createElement('span');l.className='sublabel';l.textContent=g[0];fw.appendChild(l);var w=document.createElement('div');w.className='wrapchips';g[1].forEach(function(t){w.appendChild(mk(esc(t)+'<small>'+townCount(t)+'</small>',F.towns.indexOf(t)>-1,'cat',function(){toggle(F.towns,t);render();renderFilter()}))});fw.appendChild(w)});
-    $('#fp').appendChild(mk('Nur gratis',F.free,'',function(){F.free=!F.free;render();renderFilter()}));
+    $('#fp').appendChild(mk('Nur Eintritt frei',F.free,'',function(){F.free=!F.free;render();renderFilter()}));
     $('#fx').onclick=function(){closeScrim('#filterScrim')};
     $('#fs').onclick=function(){closeScrim('#filterScrim');window.scrollTo({top:0})};
     $('#fr').onclick=resetAll;
@@ -247,7 +247,7 @@
     var s=$('#detailSheet'),more=EV.filter(function(x){return x.org===e.org&&x.title!==e.title}).slice(0,2);
     s.innerHTML='<div style="position:relative">'+pic(e,badgeOf(e)).replace('class="chipbadge"','class="chipbadge" style="top:auto;bottom:14px"')+'<button class="x" aria-label="Schließen" id="dx">×</button></div>'+
       '<div class="pad"><div class="evtop"><span class="label">'+esc(e.cat)+((e.tier==='top'||e.tier==='premium')?' · Anzeige':'')+'</span><button class="shareic" type="button" id="d_shareic" aria-label="Teilen"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M7.5 7.5 12 3l4.5 4.5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></button></div><h2>'+esc(e.title)+'</h2><p>'+esc(e.desc)+'</p>'+
-      '<div class="facts"><div><span>'+(e.multi?'Zeitraum':'Datum')+'</span><span>'+(e.multi?dmy(e.dates[0][0])+' – '+dmy(e.last):lbl(e.date))+'</span></div><div><span>'+(e.multi?'Nächster Termin':'Beginn')+'</span><span>'+(e.multi?lbl(e.date)+', ':'')+e.t+(e.tend?'–'+e.tend:'')+' Uhr</span></div><div><span>Ort</span><span>'+esc(loc(e))+'</span></div><div><span>Preis</span><span>'+esc(e.price)+'</span></div><div><span>Veranstalter</span><span>'+esc(e.org)+'</span></div>'+(e.image&&(e.credit||e.org)?'<div><span>Bildnachweis</span><span>© '+esc(e.credit||e.org)+'</span></div>':'')+'</div>'+(e.multi?'<details style="margin:-8px 0 20px"><summary style="cursor:pointer;font-weight:600">Alle '+e.dates.length+' Termine</summary><div style="margin-top:10px;font-size:14px;color:var(--muted);line-height:1.8">'+e.dates.map(function(x){return short(dd(x[0]))+' · '+x[1]+' Uhr'}).join('<br>')+'</div></details>':'')+
+      '<div class="facts"><div><span>'+(e.multi?'Zeitraum':'Datum')+'</span><span>'+(e.multi?dmy(e.dates[0][0])+' – '+dmy(e.last):lbl(e.date))+'</span></div><div><span>'+(e.multi?'Nächster Termin':'Beginn')+'</span><span>'+(e.multi?lbl(e.date)+', ':'')+e.t+(e.tend?'–'+e.tend:'')+' Uhr</span></div><div><span>Ort</span><span>'+esc(loc(e))+'</span></div><div><span>Eintritt</span><span>'+esc(e.price)+'</span></div><div><span>Veranstalter</span><span>'+esc(e.org)+'</span></div>'+(e.image&&(e.credit||e.org)?'<div><span>Bildnachweis</span><span>© '+esc(e.credit||e.org)+'</span></div>':'')+'</div>'+(e.multi?'<details style="margin:-8px 0 20px"><summary style="cursor:pointer;font-weight:600">Alle '+e.dates.length+' Termine</summary><div style="margin-top:10px;font-size:14px;color:var(--muted);line-height:1.8">'+e.dates.map(function(x){return short(dd(x[0]))+' · '+x[1]+' Uhr'}).join('<br>')+'</div></details>':'')+
       
       (e.link?'<a class="btn accent block" target="_blank" rel="noopener nofollow" href="'+esc(e.link)+'">Tickets / Anmeldung</a>':'')+
       '<p class="note" style="margin:18px 0 0;font-size:12.5px">Angaben und Bilder stammen von den Veranstaltern. Für Inhalt, Richtigkeit und Bildrechte sind allein diese verantwortlich, nicht ewent. bzw. der Betreiber der Website.</p><div class="dact"><button class="btn ghost" id="d_share" type="button">Teilen</button><button class="btn ghost" id="d_cal" type="button">Zum Kalender</button><a class="btn ghost" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(e.place+', '+e.town)+'">Anfahrt</a></div>'+
@@ -273,8 +273,8 @@
   function steps(){return '<div class="steps">'+[1,2,3,4].map(function(i){return '<i class="'+(i<=step?'on':'')+'"></i>'}).join('')+'</div>'}
   function head(t,sub){return '<div class="sheet-top"><span class="label">Schritt '+step+' von 4</span><button class="x" id="sx" aria-label="Schließen">×</button></div>'+steps()+'<h2>'+t+'</h2><p class="note">'+sub+'</p>'}
   function upl(id,key,title,sub,req){var v=form[key];return '<div class="field"><label for="'+id+'">'+title+(req?' *':'')+'</label>'+(v?'<div class="uplp"><img src="'+v+'" alt="Vorschau"><button type="button" class="btn ghost" data-rm="'+key+'">Entfernen</button></div>':'<label class="upl" for="'+id+'"><span class="ui">↑</span><b>Bild auswählen oder hierher ziehen</b><small>'+sub+'</small></label>')+'<input type="file" id="'+id+'" accept="image/jpeg,image/png,image/webp" hidden></div>'}
-  function pVal(p){return !p||p==='Gratis'?'':String(p).replace(/[^\d,]/g,'')}
-  function pFmt(r){r=(r||'').replace(/[^\d,]/g,'');return !r||/^0+(,0*)?$/.test(r)?'Gratis':'€ '+r}
+  function pVal(p){return !p||p==='Gratis'||p==='Frei'?'':String(p).replace(/[^\d,]/g,'')}
+  function pFmt(r){r=(r||'').replace(/[^\d,]/g,'');return !r||/^0+(,0*)?$/.test(r)?'Frei':'€ '+r}
   document.addEventListener('input',function(ev){var t=ev.target;if(t.classList&&t.classList.contains('pin')){var v=t.value.replace(/[.]/g,',').replace(/[^\d,]/g,'');var i=v.indexOf(',');if(i>=0)v=v.slice(0,i+1)+v.slice(i+1).replace(/,/g,'').slice(0,2);t.value=v}});
   function val(id){var el=$('#'+id);return el?el.value.trim():''}
   function fmtD(v){var d=new Date(v+'T12:00:00');return DOW[d.getDay()]+', '+d.getDate()+'. '+MON[d.getMonth()]+' '+d.getFullYear()}
@@ -334,9 +334,9 @@
       '<div class="field"><label for="f_cat">Kategorie *</label><select class="in" id="f_cat"><option value="">Kategorie wählen</option>'+CATS.map(function(c){return '<option'+(form.cat===c?' selected':'')+'>'+esc(c)+'</option>'}).join('')+'</select></div>'+
       '<div class="nav"><button class="btn ghost" id="back">Zurück</button><button class="btn" id="next">Weiter</button></div>';
     }else if(step===3){
-      h=head('Mehr Details','Beschreibung, Preis, Link, Foto und Flyer.')+
+      h=head('Mehr Details','Beschreibung, Eintritt, Link, Foto und Flyer.')+
       '<div class="field"><label for="f_desc">Beschreibung *</label><textarea class="in" id="f_desc" placeholder="Was erwartet die Gäste?">'+esc(form.desc)+'</textarea></div>'+
-      '<div class="field"><label for="f_price">Eintritt *</label><div class="pricebox"><span>€</span><input class="in pin" id="f_price" inputmode="decimal" autocomplete="off" value="'+(form.price==='Gratis'&&form.priceSet?'0':pVal(form.price))+'" placeholder="0 = Eintritt frei"></div><small class="hint">0 = Eintritt frei.</small></div></div>'+((form.pack!=='free'||PROMO)?'<div class="field"><label for="f_link">Ticket-/Anmelde-Link (optional)</label><input class="in" id="f_link" inputmode="url" value="'+esc(form.link)+'" placeholder="https://"></div>':'<div class="field"><label>Ticket-/Anmelde-Link</label><div class="lockfield">Der Ticket-Button gehört zu Plus. Du kannst Plus in Schritt 1 wählen (aktuell gratis).</div></div>')+
+      '<div class="field"><label for="f_price">Eintritt *</label><div class="pricebox"><span>€</span><input class="in pin" id="f_price" inputmode="decimal" autocomplete="off" value="'+((form.price==='Gratis'||form.price==='Frei')&&form.priceSet?'0':pVal(form.price))+'" placeholder="0 = Eintritt frei"></div><small class="hint">0 = Eintritt frei.</small></div></div>'+((form.pack!=='free'||PROMO)?'<div class="field"><label for="f_link">Ticket-/Anmelde-Link (optional)</label><input class="in" id="f_link" inputmode="url" value="'+esc(form.link)+'" placeholder="https://"></div>':'<div class="field"><label>Ticket-/Anmelde-Link</label><div class="lockfield">Der Ticket-Button gehört zu Plus. Du kannst Plus in Schritt 1 wählen (aktuell gratis).</div></div>')+
       upl('f_img','img','Foto für die Eventansicht','JPG, PNG oder WebP. Ort, Essen oder Stimmung, bitte kein Flyer.',1)+upl('f_fly','fly','Flyer oder Plakat (optional)','Erscheint zusätzlich auf deiner Event-Seite. JPG, PNG oder WebP.',0)+'<div class="field"><label for="f_credit">Bildnachweis (Foto von) *</label><input class="in" id="f_credit" value="'+esc(form.credit)+'" placeholder="Name der Fotografin / des Fotografen"><small class="hint">Mit dem Einreichen bestätigst du, dass du die Rechte am Bild hast.</small></div>'+(form.ai?'<div class="fnote"><b>Dein Flyer ist gespeichert.</b> Er erscheint extra auf der Event-Seite.</div>':'')+
       '<div class="nav"><button class="btn ghost" id="back">Zurück</button><button class="btn" id="next">Weiter</button></div>';
     }else if(step===4){

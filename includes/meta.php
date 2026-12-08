@@ -70,7 +70,7 @@ function ewent_render_metabox( $post ) {
 		<div><label for="ew_cat">Kategorie</label>
 			<select id="ew_cat" name="ew_cat"><?php foreach ( EWENT_CATS as $c ) { echo '<option' . selected( $g( '_ew_cat' ), $c, false ) . '>' . esc_html( $c ) . '</option>'; } ?></select>
 		</div>
-		<div><label for="ew_price">Eintritt (Text, z. B. Gratis, € 12, ab € 32,50)</label><input id="ew_price" name="ew_price" value="<?php echo esc_attr( $g( '_ew_price', 'Gratis' ) ); ?>"></div>
+		<div><label for="ew_price">Eintritt (Text, z. B. € 12, ab € 32,50; leer = Frei)</label><input id="ew_price" name="ew_price" value="<?php echo esc_attr( $g( '_ew_price', '' ) ); ?>"></div>
 		<div><label for="ew_org">Veranstalter</label><input id="ew_org" name="ew_org" value="<?php echo esc_attr( $g( '_ew_org' ) ); ?>"></div>
 		<div><label for="ew_credit">Bildnachweis (Foto von; leer = Veranstalter)</label><input id="ew_credit" name="ew_credit" value="<?php echo esc_attr( $g( '_ew_credit' ) ); ?>"></div>
 		<div><label for="ew_link">Ticket-/Anmelde-Link</label><input id="ew_link" name="ew_link" type="url" value="<?php echo esc_attr( $g( '_ew_link' ) ); ?>"></div>

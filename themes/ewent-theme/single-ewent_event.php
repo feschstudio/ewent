@@ -5,7 +5,7 @@ while ( have_posts() ) :
 	$id    = get_the_ID();
 	$dates = function_exists( 'ewent_get_dates' ) ? ewent_get_dates( $id ) : array();
 	$m     = function ( $k ) use ( $id ) { return (string) get_post_meta( $id, $k, true ); };
-	$place = $m( '_ew_place' ); $town = $m( '_ew_town' ); $cat = $m( '_ew_cat' ); $price = $m( '_ew_price' ) ?: 'Gratis';
+	$place = $m( '_ew_place' ); $town = $m( '_ew_town' ); $cat = $m( '_ew_cat' ); $price = function_exists( 'ewent_price_label' ) ? ewent_price_label( $m( '_ew_price' ) ) : ( $m( '_ew_price' ) ?: 'Frei' );
 	$org   = $m( '_ew_org' ); $link = $m( '_ew_link' ); $tier = $m( '_ew_tier' ) ?: 'free'; $manual = '1' === $m( '_ew_manual' );
 	$dow   = array( 'Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag' );
 	$mon   = array( 'Jän','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez' );
@@ -30,7 +30,7 @@ while ( have_posts() ) :
     <div><span><?php echo $multi ? 'Zeitraum' : 'Datum'; ?></span><span><?php echo esc_html( $multi ? $fmt( $first[0] ) . ' – ' . $fmt( $last ) : $fmt( $first[0] ) ); ?></span></div>
     <div><span><?php echo $multi ? 'Nächster Termin' : 'Beginn'; ?></span><span><?php echo esc_html( ( $multi ? $fmt( $next[0] ) . ', ' : '' ) . $next[1] . ( get_post_meta( $id, '_ew_time_end', true ) ? '–' . get_post_meta( $id, '_ew_time_end', true ) : '' ) . ' Uhr' ); ?></span></div>
     <div><span>Ort</span><span><?php echo esc_html( trim( $place . ', ' . $town, ', ' ) ); ?></span></div>
-    <div><span>Preis</span><span><?php echo esc_html( $price ); ?></span></div>
+    <div><span>Eintritt</span><span><?php echo esc_html( $price ); ?></span></div>
     <?php if ( $org ) : ?><div><span>Veranstalter</span><span><?php echo esc_html( $org ); ?></span></div><?php endif; ?>
   </div>
   <?php if ( $multi ) : ?>

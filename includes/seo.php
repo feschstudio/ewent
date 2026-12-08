@@ -151,7 +151,7 @@ function ewent_seo_event_schema( $id ) {
 	$town  = $m( '_ew_town' );
 	$org   = $m( '_ew_org' );
 	$link  = $m( '_ew_link' );
-	$price = $m( '_ew_price' );
+	$price = ewent_price_label( $m( '_ew_price' ) );
 	$img   = get_the_post_thumbnail_url( $id, 'large' );
 
 	$ld = array(
@@ -181,7 +181,7 @@ function ewent_seo_event_schema( $id ) {
 		$ld['organizer'] = array( '@type' => 'Organization', 'name' => $org );
 	}
 	$amount = null;
-	if ( '' === $price || preg_match( '/gratis|frei(er)? eintritt|kostenlos/i', $price ) ) {
+	if ( '' === $price || preg_match( '/^frei$|gratis|frei(er)? eintritt|kostenlos/i', $price ) ) {
 		$amount = 0;
 	} elseif ( preg_match( '/\d+(?:[.,]\d{1,2})?/', $price, $mm ) ) {
 		$amount = (float) str_replace( ',', '.', $mm[0] );

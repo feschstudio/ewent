@@ -174,7 +174,7 @@ function ewent_account_save() {
 	$town = sanitize_text_field( $g( 'town' ) );
 	update_post_meta( $id, '_ew_town', in_array( $town, EWENT_TOWNS, true ) ? $town : get_post_meta( $id, '_ew_town', true ) );
 	update_post_meta( $id, '_ew_place', sanitize_text_field( $g( 'place' ) ) );
-	update_post_meta( $id, '_ew_price', sanitize_text_field( $g( 'price' ) ) ?: 'Gratis' );
+	update_post_meta( $id, '_ew_price', sanitize_text_field( $g( 'price' ) ) ?: 'Frei' );
 	update_post_meta( $id, '_ew_org', sanitize_text_field( $g( 'org' ) ) );
 	update_post_meta( $id, '_ew_credit', sanitize_text_field( $g( 'credit' ) ) );
 	$tier = (string) ( get_post_meta( $id, '_ew_tier', true ) ?: 'free' );
