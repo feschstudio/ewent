@@ -1575,5 +1575,99 @@
   "price": "Preis offen",
   "org": "SPÖ Langenlois",
   "desc": "Silvesterausschank am Holzplatz, von 10 bis 18 Uhr."
+ },
+ {
+   "title": "Advent-Orchesterkonzert des Kammerorchesters Krems",
+   "dates": [
+     [
+       "2026-12-20",
+       "16:00"
+     ]
+   ],
+   "place": "Kremser Bank, Ferdinand-Dinstl-Saal, Bahnhofplatz 16",
+   "town": "Krems",
+   "cat": "Musik",
+   "price": "€ 29",
+   "org": "Kammerorchester Krems",
+   "desc": "Das Kammerorchester Krems spielt unter Wolfgang Augustin Werke von Purcell, Haydn und Schubert sowie eine Uraufführung. Schüler und Studenten haben freien Eintritt."
+ },
+ {
+   "title": "Kroneders Weihnachtshütte mit Live Musik",
+   "dates": [
+     [
+       "2026-12-19",
+       "11:00"
+     ]
+   ],
+   "place": "Holzplatz",
+   "town": "Langenlois",
+   "cat": "Markt",
+   "price": "Gratis",
+   "org": "Kroneder Events",
+   "desc": "Weihnachtshütte am Holzplatz neben dem Genussmarkt, ab 16 Uhr mit Glühwein, Wein und Live-Musik von Lehmann und Rauscher."
+ },
+ {
+   "title": "Adventkonzert des Chors und der Volkstanzgruppe Krems-Lerchenfeld",
+   "dates": [
+     [
+       "2026-12-22",
+       "19:00"
+     ]
+   ],
+   "place": "Pfarrkirche St. Paul, St.-Paul-Gasse 1",
+   "town": "Krems",
+   "cat": "Musik",
+   "price": "Gratis",
+   "org": "Chor- und Volkstanzgruppe Krems-Lerchenfeld",
+   "desc": "Traditionelles Adventsingen mit Chorliedern, besinnlichen Texten und Stubenmusik unter der Leitung von Poldi Denk."
+ },
+ {
+   "title": "Vorlesezeit mit den Vorlesepaten",
+   "dates": [
+     [
+       "2026-12-18",
+       "14:00"
+     ],
+     [
+       "2026-12-19",
+       "10:00"
+     ]
+   ],
+   "place": "Stadtbücherei & Mediathek, Körnermarkt 14",
+   "town": "Krems",
+   "cat": "Familie",
+   "price": "Gratis",
+   "org": "Stadtbücherei Krems",
+   "desc": "Ehrenamtliche Vorlesepaten lesen weihnachtliche Geschichten vor, eine ruhige Pause vom Adventmarkt-Trubel."
+ },
+ {
+   "title": "Theater „Flitterwochen 2.0“",
+   "dates": [
+     [
+       "2027-01-02",
+       "19:00"
+     ]
+   ],
+   "place": "Wachauhalle, Landstraße 312",
+   "town": "Weißenkirchen",
+   "cat": "Kultur",
+   "price": "Preis offen",
+   "org": "Weißenkirchen in der Wachau",
+   "desc": "Theateraufführung in der Wachauhalle Weißenkirchen."
+ },
+ {
+   "title": "Kabarett „Urfröhlich“ mit Reinhard Nowak",
+   "dates": [
+     [
+       "2027-01-16",
+       "20:00"
+     ]
+   ],
+   "place": "Wachauhalle, Landstraße 312",
+   "town": "Weißenkirchen",
+   "cat": "Kultur",
+   "price": "Preis offen",
+   "org": "USC Weißenkirchen",
+   "desc": "Reinhard Nowak mit seinem Programm „Urfröhlich“; der USC-Anhängerclub sorgt für Essen und Getränke. Einlass ab 18 Uhr."
  }
 ]
