@@ -382,13 +382,15 @@ select.ain{width:92px}
 .nl{display:flex;gap:8px;margin-top:14px;padding-top:18px;border-top:1px solid var(--line)}
 .nl input{flex:1;min-width:0;min-height:52px;padding:0 18px;border-radius:999px;border:1.5px solid var(--line);background:var(--paper);font:inherit;font-size:16px}
 .nl .btn{min-height:52px;padding:0 20px}
-.nlint{border:0;margin:16px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.nlint{border:0;margin:20px 0 0;padding:0;min-width:0}
 .nlint legend{padding:0;margin:0 0 10px;font-size:14px;font-weight:600}
-.nlint legend span{font-weight:400;color:var(--muted)}
-.nlchip{position:relative;display:inline-flex}
+.nlint legend span{font-weight:400;font-size:13px;color:var(--muted);margin-left:4px}
+.nlrow{display:flex;gap:6px;overflow-x:auto;margin:0 -22px;padding:0 22px 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.nlrow::-webkit-scrollbar{display:none}
+.nlchip{position:relative;display:inline-flex;flex:none}
 .nlchip input{position:absolute;opacity:0;width:1px;height:1px}
-.nlchip span{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--paper);font-size:15px;cursor:pointer;transition:all .15s}
-.nlchip input:checked+span{background:var(--accent);border-color:var(--accent);color:#fff}
+.nlchip span{display:inline-flex;align-items:center;height:36px;padding:0 14px;border-radius:999px;border:1px solid rgba(30,42,34,.18);font-size:14px;cursor:pointer;transition:background .15s,color .15s,border-color .15s}
+.nlchip input:checked+span{background:var(--ink);border-color:var(--ink);color:#fff}
 .nlchip input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
 .nldone{margin:16px 0 0;padding:16px 20px;border-radius:var(--r-sm);background:var(--paper);font-weight:600}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
@@ -432,6 +434,7 @@ select.ain{width:92px}
   .nlbox .nlwrap,.nlbox .nldone{grid-column:2;grid-row:1 / span 3;margin:0}
   .nlbox small{grid-column:2;grid-row:4}
   .nlbox>p{max-width:40ch}
+  .nlrow{flex-wrap:wrap;overflow:visible;margin:0;padding:0}
   .foot{display:grid;grid-template-columns:1.1fr 1fr 1fr;column-gap:64px;grid-template-areas:"brand menu links" "tagl menu legal" "demo menu .";align-items:start}
   .foot .brand{grid-area:brand}.foot .tagl{grid-area:tagl;margin-top:6px}.foot .fmenu{grid-area:menu;margin:0}.foot .flinks{grid-area:links;grid-template-columns:1fr}.foot .legal{grid-area:legal}.foot .demo{grid-area:demo}
   .dockbar{max-width:560px}
