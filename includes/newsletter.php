@@ -154,6 +154,9 @@ add_action( 'admin_post_ewent_brevo_check', function () {
 		wp_die( 'Keine Berechtigung.' );
 	}
 	check_admin_referer( 'ewent_brevo_check' );
+	if ( function_exists( 'ewent_purge_page_cache' ) ) {
+		ewent_purge_page_cache();
+	}
 	$out = array( 'ok' => false, 'msg' => '' );
 	if ( '' === ewent_brevo_key() ) {
 		$out['msg'] = 'Kein API-Schlüssel gespeichert.';
