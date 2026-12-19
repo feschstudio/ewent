@@ -38,8 +38,9 @@ function ewent_brevo_key() {
 	return trim( (string) get_option( 'ewent_brevo_key', '' ) );
 }
 
+/** Liste und Vorlage fallen auf 2 und 4 zurück: WordPress speichert einen Wert nicht, der dem Standard gleicht. */
 function ewent_brevo_ready() {
-	return '' !== ewent_brevo_key() && (int) get_option( 'ewent_brevo_list', 0 ) > 0 && (int) get_option( 'ewent_brevo_doi_tpl', 0 ) > 0;
+	return '' !== ewent_brevo_key() && (int) get_option( 'ewent_brevo_list', 2 ) > 0 && (int) get_option( 'ewent_brevo_doi_tpl', 4 ) > 0;
 }
 
 /** Newsletter-Bereich nur zeigen, wenn eingeschaltet und Brevo eingerichtet ist. */
