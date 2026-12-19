@@ -655,3 +655,5 @@ html,body{max-width:100%;overflow-x:clip}
 .cbb .cby{background:var(--ink);color:#fff}
 .legal button{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line);cursor:pointer;text-align:left}
 footer .legal button{color:rgba(246,243,232,.85)}footer .legal button:hover{color:#fff}
+/* Platz für die Eventliste halten, bis ewent.js sie zeichnet: sonst springen Newsletter und Pakete nach unten. */
+#list.pending{min-height:150vh}

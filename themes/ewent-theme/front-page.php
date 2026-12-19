@@ -19,7 +19,7 @@
 
 <main class="wrap">
   <div id="weekBox"></div><div id="featuredBox"></div><div id="longBox"></div>
-  <div id="list"><noscript><?php
+  <div id="list" class="pending"><noscript><style>#list.pending{min-height:0}</style><?php
 	if ( function_exists( 'ewent_occurrences' ) ) {
 		echo '<ul>';
 		foreach ( ewent_occurrences( array( 'limit' => 60 ) ) as $o ) {
