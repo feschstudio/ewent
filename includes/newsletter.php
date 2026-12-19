@@ -162,7 +162,9 @@ add_action( 'admin_post_ewent_brevo_check', function () {
 		if ( is_wp_error( $acc ) ) {
 			$out['msg'] = 'Brevo nicht erreichbar: ' . $acc->get_error_message();
 		} elseif ( 200 !== $acc['code'] ) {
-			$out['msg'] = 'Brevo lehnt den Schlüssel ab (Code ' . $acc['code'] . ').';
+			$why = isset( $acc['body']['message'] ) ? ' Brevo sagt: ' . sanitize_text_field( (string) $acc['body']['message'] ) : '';
+			$tip = 0 === strpos( ewent_brevo_key(), 'xsmtpsib-' ) ? ' Das ist ein SMTP-Schlüssel, gebraucht wird ein API-Schlüssel (beginnt mit xkeysib-).' : '';
+			$out['msg'] = 'Brevo lehnt den Schlüssel ab (Code ' . $acc['code'] . ').' . $why . $tip;
 		} else {
 			$existing = array();
 			$attrs    = ewent_brevo_request( 'GET', 'contacts/attributes' );
