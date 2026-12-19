@@ -385,4 +385,6 @@
 
   render();
   if(location.hash==='#submit'){openSubmit()}
+  function hashWeekend(){if(location.hash==='#wochenende'){F.time='weekend';render();var l=$('.filters');window.scrollTo({top:l?l.getBoundingClientRect().top+window.scrollY:0,behavior:'smooth'})}}
+  hashWeekend();window.addEventListener('hashchange',hashWeekend);
 })();
