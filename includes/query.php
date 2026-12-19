@@ -124,8 +124,8 @@ function ewent_occurrences_build( $args ) {
 					'credit'  => (string) get_post_meta( $p->ID, '_ew_credit', true ),
 					'manual'  => '1' === get_post_meta( $p->ID, '_ew_manual', true ),
 					'excerpt' => wp_strip_all_tags( $p->post_content ),
-					'image'   => get_the_post_thumbnail_url( $p, 'large' ) ?: '',
-					'thumb'   => get_the_post_thumbnail_url( $p, 'medium_large' ) ?: '',
+					'image'   => ewent_https_url( get_the_post_thumbnail_url( $p, 'large' ) ?: '' ),
+					'thumb'   => ewent_https_url( get_the_post_thumbnail_url( $p, 'medium_large' ) ?: '' ),
 				);
 			}
 			$out[] = array_merge( $base, array( 'date' => $d[0], 'time' => $d[1] ) );

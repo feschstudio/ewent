@@ -69,6 +69,7 @@ function ewent_settings_page() {
 			<?php submit_button(); ?>
 		</form>
 		<?php if ( function_exists( 'ewent_newsletter_settings_tools' ) ) { ewent_newsletter_settings_tools(); } ?>
+		<?php if ( function_exists( 'ewent_speed_settings_tools' ) ) { ewent_speed_settings_tools(); } ?>
 		<hr>
 		<h2>Grundbefüllung</h2>
 		<p>Legt die 18 manuell recherchierten Events (Adventzeit 2026) an. Bereits vorhandene Titel werden übersprungen.</p>

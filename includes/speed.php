@@ -7,6 +7,90 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/** Eigene http://-Links auf https:// umstellen. Der stündliche Hintergrund-Aufbau läuft ohne HTTPS und speichert sonst http://-Bildlinks, die jedes Bild umleiten. */
+function ewent_https_url( $url ) {
+	if ( ! is_string( $url ) || 0 !== strpos( $url, 'http://' ) ) {
+		return $url;
+	}
+	$host = wp_parse_url( home_url(), PHP_URL_HOST );
+	$uh   = wp_parse_url( $url, PHP_URL_HOST );
+	$bare = function ( $h ) {
+		return preg_replace( '/^www\./', '', strtolower( (string) $h ) );
+	};
+	return $bare( $host ) === $bare( $uh ) ? 'https://' . substr( $url, 7 ) : $url;
+}
+
+/*
+ * Bilder als WebP: Neue Uploads bekommen ihre verkleinerten Versionen als WebP
+ * (deutlich kleiner als PNG/JPG), sofern der Server WebP kann. Das Original bleibt.
+ */
+add_filter( 'image_editor_output_format', function ( $formats ) {
+	if ( function_exists( 'wp_image_editor_supports' ) && wp_image_editor_supports( array( 'mime_type' => 'image/webp' ) ) ) {
+		$formats['image/jpeg'] = 'image/webp';
+		$formats['image/png']  = 'image/webp';
+	}
+	return $formats;
+} );
+
+/** Bestehende Event-Bilder neu verkleinern (in Portionen, damit nichts abbricht). */
+function ewent_images_pending() {
+	global $wpdb;
+	$ids = $wpdb->get_col( "SELECT DISTINCT pm.meta_value FROM {$wpdb->postmeta} pm INNER JOIN {$wpdb->posts} p ON p.ID = pm.post_id WHERE pm.meta_key = '_thumbnail_id' AND p.post_type = 'ewent_event'" );
+	$done = get_option( 'ewent_webp_done', array() );
+	$done = is_array( $done ) ? $done : array();
+	return array_values( array_diff( array_map( 'intval', $ids ), array_map( 'intval', $done ) ) );
+}
+
+add_action( 'admin_post_ewent_regen_images', function () {
+	if ( ! current_user_can( 'manage_options' ) ) {
+		wp_die( 'Keine Berechtigung.' );
+	}
+	check_admin_referer( 'ewent_regen_images' );
+	require_once ABSPATH . 'wp-admin/includes/image.php';
+	wp_raise_memory_limit( 'image' );
+	$todo = array_slice( ewent_images_pending(), 0, 8 );
+	$done = get_option( 'ewent_webp_done', array() );
+	$done = is_array( $done ) ? $done : array();
+	foreach ( $todo as $id ) {
+		$file = get_attached_file( $id );
+		if ( $file && file_exists( $file ) ) {
+			$meta = wp_generate_attachment_metadata( $id, $file );
+			if ( $meta && ! is_wp_error( $meta ) ) {
+				wp_update_attachment_metadata( $id, $meta );
+			}
+		}
+		$done[] = (int) $id;
+	}
+	update_option( 'ewent_webp_done', array_values( array_unique( $done ) ), false );
+	update_option( 'ewent_occ_ver', (int) get_option( 'ewent_occ_ver', 1 ) + 1 );
+	ewent_purge_page_cache();
+	wp_safe_redirect( admin_url( 'edit.php?post_type=ewent_event&page=ewent-settings&regen=' . count( ewent_images_pending() ) ) );
+	exit;
+} );
+
+/** Teil der Einstellungsseite: Bilder optimieren. */
+function ewent_speed_settings_tools() {
+	$webp = function_exists( 'wp_image_editor_supports' ) && wp_image_editor_supports( array( 'mime_type' => 'image/webp' ) );
+	$left = count( ewent_images_pending() );
+	?>
+	<hr>
+	<h2>Bilder optimieren</h2>
+	<?php if ( isset( $_GET['regen'] ) ) : ?>
+		<div class="notice notice-success inline"><p><?php echo esc_html( 0 === (int) $_GET['regen'] ? 'Fertig, alle Event-Bilder sind neu verkleinert.' : 'Portion erledigt. Noch ' . (int) $_GET['regen'] . ' Bilder offen, bitte nochmal klicken.' ); ?></p></div>
+	<?php endif; ?>
+	<?php if ( ! $webp ) : ?>
+		<p>Der Server kann kein WebP erzeugen. Bilder bleiben JPG/PNG.</p>
+	<?php else : ?>
+		<p>Neue Bilder werden automatisch als WebP verkleinert. Bestehende Event-Bilder: noch <?php echo (int) $left; ?> offen. Pro Klick werden 8 Bilder neu berechnet.</p>
+		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+			<input type="hidden" name="action" value="ewent_regen_images">
+			<?php wp_nonce_field( 'ewent_regen_images' ); ?>
+			<?php submit_button( 'Event-Bilder optimieren', 'secondary', 'submit', true, $left ? array() : array( 'disabled' => 'disabled' ) ); ?>
+		</form>
+	<?php endif; ?>
+	<?php
+}
+
 /** Braucht diese Seite WooCommerce (Warenkorb, Kasse, Konto, Shop)? */
 function ewent_is_shop_page() {
 	if ( ! function_exists( 'is_woocommerce' ) ) {
