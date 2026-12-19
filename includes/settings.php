@@ -64,9 +64,11 @@ function ewent_settings_page() {
 						<option value="daily" <?php selected( get_option( 'ewent_notify_mode', 'instant' ), 'daily' ); ?>>Einmal täglich als Zusammenfassung</option>
 					</select></td>
 				</tr>
+				<?php if ( function_exists( 'ewent_newsletter_settings_rows' ) ) { ewent_newsletter_settings_rows(); } ?>
 			</table>
 			<?php submit_button(); ?>
 		</form>
+		<?php if ( function_exists( 'ewent_newsletter_settings_tools' ) ) { ewent_newsletter_settings_tools(); } ?>
 		<hr>
 		<h2>Grundbefüllung</h2>
 		<p>Legt die 18 manuell recherchierten Events (Adventzeit 2026) an. Bereits vorhandene Titel werden übersprungen.</p>

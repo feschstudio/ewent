@@ -269,8 +269,8 @@ function ewent_rest_claim( WP_REST_Request $r ) {
 }
 
 /**
- * Newsletter-Anmeldung. Vorerst: Adresse wird als "unbestätigt" gespeichert
- * (Double-Opt-In-Versand folgt in einer späteren Version).
+ * Newsletter-Anmeldung. Mit eingerichtetem Brevo: Double-Opt-in über Brevo
+ * (siehe includes/newsletter.php). Ohne Brevo: Adresse wird lokal als "unbestätigt" gespeichert.
  */
 function ewent_rest_newsletter( WP_REST_Request $r ) {
 	$p = $r->get_json_params();
@@ -286,6 +286,19 @@ function ewent_rest_newsletter( WP_REST_Request $r ) {
 	$mail = sanitize_email( $p['mail'] ?? '' );
 	if ( ! is_email( $mail ) ) {
 		return new WP_Error( 'ewent_invalid', 'Bitte eine gültige E-Mail angeben.', array( 'status' => 400 ) );
+	}
+	if ( ewent_disposable_mail( $mail ) ) {
+		return new WP_Error( 'ewent_invalid', 'Bitte verwende eine dauerhafte E-Mail-Adresse.', array( 'status' => 400 ) );
+	}
+	if ( function_exists( 'ewent_brevo_ready' ) && ewent_brevo_ready() ) {
+		$interests = array();
+		if ( isset( $p['interests'] ) && is_array( $p['interests'] ) ) {
+			$allowed   = array_keys( ewent_nl_interests() );
+			$interests = array_values( array_intersect( array_map( 'sanitize_key', $p['interests'] ), $allowed ) );
+		}
+		$source = isset( $p['source'] ) ? substr( sanitize_text_field( (string) $p['source'] ), 0, 60 ) : '';
+		$ok     = ewent_brevo_subscribe( $mail, $interests, $source );
+		return is_wp_error( $ok ) ? $ok : rest_ensure_response( array( 'ok' => true, 'doi' => true ) );
 	}
 	$list = get_option( 'ewent_newsletter', array() );
 	if ( ! is_array( $list ) ) {
