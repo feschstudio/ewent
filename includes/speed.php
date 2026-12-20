@@ -220,3 +220,14 @@ add_action( 'update_option_ewent_occ_ver', function () {
 		wp_schedule_single_event( time() + 10, 'ewent_warm' );
 	}
 } );
+
+/** Hochgeladene Bilder nicht größer als nötig: Originale über 1600 px werden verkleinert, JPEG-Qualität 82. */
+add_filter( 'big_image_size_threshold', function () {
+	return 1600;
+} );
+add_filter( 'jpeg_quality', function () {
+	return 82;
+} );
+add_filter( 'wp_editor_set_quality', function () {
+	return 82;
+} );

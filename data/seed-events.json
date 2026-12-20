@@ -1575,5 +1575,189 @@
   "price": "Preis offen",
   "org": "SPÖ Langenlois",
   "desc": "Silvesterausschank am Holzplatz, von 10 bis 18 Uhr."
+ },
+ {
+  "title": "Die Nacht der Musicals",
+  "dates": [
+   [
+    "2027-01-24",
+    "20:00"
+   ]
+  ],
+  "place": "Auditorium Grafenegg, Grafenegg 10",
+  "town": "Grafenegg",
+  "cat": "Musik",
+  "price": "ab € 39,90",
+  "org": "Pura Vida Theater & Musical GmbH",
+  "desc": "Musical-Gala mit bekannten Melodien aus Aladdin, Die Eiskönigin, König der Löwen, Phantom der Oper und Cats, gesungen von Darstellern aus Originalproduktionen.",
+  "image": "images/nacht-der-musicals-grafenegg.jpg",
+  "credit": "Pura Vida Theater & Musical GmbH"
+ },
+ {
+  "title": "Christkind on Ice",
+  "dates": [
+   [
+    "2026-12-24",
+    "11:00"
+   ]
+  ],
+  "place": "Kunsteisbahn Krems, Heinemannstraße 14",
+  "town": "Krems",
+  "cat": "Familie",
+  "price": "Preis laut Veranstalter",
+  "org": "Stadt Krems",
+  "desc": "Das Christkind kommt aufs Eis und überrascht die Kinder mit kleinen Geschenken. Die Kunsteisbahn hat am Heiligabend von 9 bis 13 Uhr geöffnet."
+ },
+ {
+  "title": "Friedenslicht in Egelsee",
+  "dates": [
+   [
+    "2026-12-24",
+    "10:00"
+   ]
+  ],
+  "place": "Feuerwehrhaus Egelsee, Sandlstraße 43",
+  "town": "Krems",
+  "cat": "Familie",
+  "price": "Gratis",
+  "org": "Feuerwache Egelsee",
+  "desc": "Das Friedenslicht aus Bethlehem wird im Feuerwehrhaus an alle ausgegeben. Dazu gibt es Glühwein, Tee, Brote und Kekse gegen eine kleine Spende."
+ },
+ {
+  "title": "Adventkonzert Krems-Lerchenfeld",
+  "dates": [
+   [
+    "2026-12-22",
+    "19:00"
+   ]
+  ],
+  "place": "Pfarrkirche St. Paul, St.-Paul-Gasse 1",
+  "town": "Krems",
+  "cat": "Musik",
+  "price": "Preis laut Veranstalter",
+  "org": "Chor und Volkstanzgruppe Krems-Lerchenfeld",
+  "desc": "Adventkonzert des Chors und der Volkstanzgruppe Krems-Lerchenfeld in der Pfarrkirche St. Paul."
+ },
+ {
+  "title": "Krenek komponierend",
+  "dates": [
+   [
+    "2026-12-22",
+    "11:30"
+   ]
+  ],
+  "place": "Salon Krenek, Minoritenplatz 4",
+  "town": "Krems-Stein",
+  "cat": "Kultur",
+  "price": "Preis laut Veranstalter",
+  "org": "Salon Krenek",
+  "desc": "Einblick in das Schaffen des Komponisten Ernst Krenek: erinnern, entdecken, verstehen. Dauer etwa eine Stunde."
+ },
+ {
+  "title": "Familienführung: Mit dem NEINhorn im Museum",
+  "dates": [
+   [
+    "2026-12-27",
+    "14:00"
+   ]
+  ],
+  "place": "Karikaturmuseum Krems, Museumsplatz 3",
+  "town": "Krems",
+  "cat": "Familie",
+  "price": "Preis laut Veranstalter",
+  "org": "Karikaturmuseum Krems",
+  "desc": "Familienführung durch das Karikaturmuseum, rund um das NEINhorn."
+ },
+ {
+  "title": "Silvester-Menü im Heurigenhof Bründlmayer",
+  "dates": [
+   [
+    "2026-12-31",
+    "18:30"
+   ]
+  ],
+  "place": "Heurigenhof Bründlmayer",
+  "town": "Langenlois",
+  "cat": "Kulinarik",
+  "price": "Preis laut Veranstalter",
+  "org": "Heurigenhof Bründlmayer",
+  "desc": "Aperitif ab 18:30 Uhr, danach ein 5-Gang-Menü. Gegen 23:30 Uhr wird im Pinot-Noir-Weingarten auf das neue Jahr angestoßen. Reservierung direkt beim Betrieb.",
+  "image": "images/silvester-heurigenhof-bruendlmayer.jpg",
+  "credit": "Heurigenhof Bründlmayer"
+ },
+ {
+  "title": "Silvester-Galadinner im Kühstein.Haus",
+  "dates": [
+   [
+    "2026-12-31",
+    "18:00"
+   ]
+  ],
+  "place": "Kühstein.Haus",
+  "town": "Langenlois",
+  "cat": "Kulinarik",
+  "price": "Preis laut Veranstalter",
+  "org": "Kühstein.Haus",
+  "desc": "Empfang ab 18 Uhr auf der Terrasse, danach 5-Gang-Menü und Mitternachtsstärkung. Dazu Livemusik von Raphael Lehmann."
+ },
+ {
+  "title": "Konzert: Toni Burger & Ed Guggenberger",
+  "dates": [
+   [
+    "2027-01-09",
+    "19:30"
+   ]
+  ],
+  "place": "Time Out SportsBar, St. Pöltner Straße 32",
+  "town": "Herzogenburg",
+  "cat": "Musik",
+  "price": "Preis laut Veranstalter",
+  "org": "Time Out SportsBar",
+  "desc": "Live-Konzert von Toni Burger und Ed Guggenberger in der Time Out SportsBar."
+ },
+ {
+  "title": "Konzert: Dead Flowers",
+  "dates": [
+   [
+    "2027-01-15",
+    "19:30"
+   ]
+  ],
+  "place": "Time Out SportsBar, St. Pöltner Straße 32",
+  "town": "Herzogenburg",
+  "cat": "Musik",
+  "price": "Preis laut Veranstalter",
+  "org": "Time Out SportsBar",
+  "desc": "Live-Konzert der Band Dead Flowers in der Time Out SportsBar."
+ },
+ {
+  "title": "Faschingssitzung 2027 in Herzogenburg",
+  "dates": [
+   [
+    "2027-01-16",
+    "19:00"
+   ]
+  ],
+  "place": "Volksheim, Auring 29",
+  "town": "Herzogenburg",
+  "cat": "Kultur",
+  "price": "Preis laut Veranstalter",
+  "org": "Herzogenburg",
+  "desc": "Unterhaltsamer Faschingsabend mit Musik und Parodien im Volksheim."
+ },
+ {
+  "title": "UBBC Kindermaskenball",
+  "dates": [
+   [
+    "2027-01-24",
+    "14:00"
+   ]
+  ],
+  "place": "Augustinussaal des Stiftes Herzogenburg",
+  "town": "Herzogenburg",
+  "cat": "Familie",
+  "price": "Preis laut Veranstalter",
+  "org": "UBBC",
+  "desc": "Maskenball für Kinder im Augustinussaal des Stiftes."
  }
 ]

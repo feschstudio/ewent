@@ -72,7 +72,7 @@ function ewent_settings_page() {
 		<?php if ( function_exists( 'ewent_speed_settings_tools' ) ) { ewent_speed_settings_tools(); } ?>
 		<hr>
 		<h2>Grundbefüllung</h2>
-		<p>Legt die 18 manuell recherchierten Events (Adventzeit 2026) an. Bereits vorhandene Titel werden übersprungen.</p>
+		<p>Spielt die mitgelieferten Events samt Fotos ein. Das passiert nach jedem Plugin-Update automatisch; der Knopf ist nur zum Nachholen. Bereits vorhandene Titel werden übersprungen, bewusst gelöschte nicht neu angelegt (nur der Knopf legt sie wieder an).</p>
 		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 			<input type="hidden" name="action" value="ewent_seed">
 			<?php wp_nonce_field( 'ewent_seed' ); ?>
