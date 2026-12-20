@@ -1759,5 +1759,84 @@
   "price": "Preis laut Veranstalter",
   "org": "UBBC",
   "desc": "Maskenball für Kinder im Augustinussaal des Stiftes."
+ },
+ {
+  "title": "Neujahrsradeln 2027",
+  "dates": [
+   [
+    "2027-01-01",
+    "13:30"
+   ]
+  ],
+  "place": "Schiffstation Krems/Stein, Welterbeplatz 1",
+  "town": "Krems-Stein",
+  "cat": "Sport",
+  "price": "Preis laut Veranstalter",
+  "org": "Radlobby Krems",
+  "desc": "Die Radlobby Krems eröffnet am 1. Jänner die Radsaison 2027. Treffpunkt ist um 13:30 Uhr am Welterbeplatz in Stein."
+ },
+ {
+  "title": "2. NV – Wachauer Dart Masters",
+  "dates": [
+   [
+    "2027-01-08",
+    "17:00"
+   ],
+   [
+    "2027-01-09",
+    "10:00"
+   ]
+  ],
+  "place": "Volkshaus Lerchenfeld, Hofrat-Erben-Straße 1",
+  "town": "Krems",
+  "cat": "Sport",
+  "price": "Preis laut Veranstalter",
+  "org": "Die Giftgrünen Krems",
+  "desc": "Dartturnier mit PDC-Profi Mensur „The Gentle“ Suljovic und Meet & Greet, bei dem man selbst gegen ihn spielen kann. Die Tickets sind limitiert."
+ },
+ {
+  "title": "Matinee um 11 – Sonntagskaffee",
+  "dates": [
+   [
+    "2027-01-24",
+    "11:00"
+   ]
+  ],
+  "place": "Konzertsaal der Musikschule Krems, Hafnerplatz 2",
+  "town": "Krems",
+  "cat": "Musik",
+  "price": "Preis laut Veranstalter",
+  "org": "Musikschule Krems",
+  "desc": "Sonntagsmatinee mit Kaffee und jungen Talenten der Musikschule Krems."
+ },
+ {
+  "title": "Lesung: krems schreibt",
+  "dates": [
+   [
+    "2027-01-22",
+    "18:00"
+   ]
+  ],
+  "place": "Stadtbücherei & Mediathek Krems, Körnermarkt 14",
+  "town": "Krems",
+  "cat": "Kultur",
+  "price": "Preis laut Veranstalter",
+  "org": "Stadtbücherei & Mediathek Krems",
+  "desc": "Autorinnen und Autoren lesen eigene Texte aus der Schreib-Initiative „krems schreibt“, die zum Schreiben für die seelische Gesundheit anregt."
+ },
+ {
+  "title": "Eine magische Nacht in der Stadtbücherei – Harry-Potter-Event",
+  "dates": [
+   [
+    "2027-01-29",
+    "18:00"
+   ]
+  ],
+  "place": "Stadtbücherei & Mediathek Krems, Körnermarkt 14",
+  "town": "Krems",
+  "cat": "Familie",
+  "price": "€ 20",
+  "org": "Stadtbücherei & Mediathek Krems",
+  "desc": "Harry-Potter-Übernachtung in der Bücherei für Kinder von 7 bis 12 Jahren mit Aufgaben, Geschichten und Spielen. Abendessen, Snacks und Frühstück sind dabei; Schlafsack mitbringen, Anmeldung verbindlich."
  }
 ]
