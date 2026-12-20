@@ -1838,5 +1838,99 @@
   "price": "€ 20",
   "org": "Stadtbücherei & Mediathek Krems",
   "desc": "Harry-Potter-Übernachtung in der Bücherei für Kinder von 7 bis 12 Jahren mit Aufgaben, Geschichten und Spielen. Abendessen, Snacks und Frühstück sind dabei; Schlafsack mitbringen, Anmeldung verbindlich."
+ },
+ {
+  "title": "Konzert: Yasmo & Die Klangkantine",
+  "dates": [
+   [
+    "2027-01-22",
+    "20:00"
+   ]
+  ],
+  "place": "Kino im Kesselhaus, Dr.-Karl-Dorrek-Straße 30",
+  "town": "Krems",
+  "cat": "Musik",
+  "price": "€ 25",
+  "org": "Kino im Kesselhaus",
+  "desc": "Die Rapperin Yasmo und ihre Bigband kommen mit neuem Album: Rap, Jazz und kräftige Bläser, live und energiegeladen.",
+  "image": "images/yasmo-klangkantine.jpg",
+  "credit": "Anna-Sophia Russmann, Kilian Immervoll"
+ },
+ {
+  "title": "Florian Klenk & Florian Scheuba: Sag Du Florian – was ist jetzt schon wieder?!",
+  "dates": [
+   [
+    "2027-02-11",
+    "19:30"
+   ]
+  ],
+  "place": "Kino im Kesselhaus, Dr.-Karl-Dorrek-Straße 30",
+  "town": "Krems",
+  "cat": "Kultur",
+  "price": "€ 29",
+  "org": "Kino im Kesselhaus",
+  "desc": "Journalist Florian Klenk und Kabarettist Florian Scheuba nehmen Skandale und Hintergründe der Politik anhand aktueller Schlagzeilen auseinander. In Kooperation mit dem Jahr der Demokratie Krems.",
+  "image": "images/klenk-scheuba-kesselhaus.jpg",
+  "credit": "Marija Kanizaj"
+ },
+ {
+  "title": "Theater: Flitterwochen 2.0",
+  "dates": [
+   [
+    "2027-01-02",
+    "19:00"
+   ]
+  ],
+  "place": "Wachauhalle Weißenkirchen, Nr. 312",
+  "town": "Weißenkirchen",
+  "cat": "Kultur",
+  "price": "Preis laut Veranstalter",
+  "org": "MGV D'Wachauer",
+  "desc": "Theateraufführung des Männergesang- und Theatervereins D'Wachauer. Weitere Vorstellungen am 3., 6., 9. und 10. Jänner. Karten online unter mgv-dwachauer.at/tickets und bei Ö-Ticket-Stellen, Restkarten an der Abendkassa."
+ },
+ {
+  "title": "Kabarett: Urfröhlich mit Reinhard Nowak",
+  "dates": [
+   [
+    "2027-01-16",
+    "18:00"
+   ]
+  ],
+  "place": "Wachauhalle Weißenkirchen, Nr. 312",
+  "town": "Weißenkirchen",
+  "cat": "Kultur",
+  "price": "Preis laut Veranstalter",
+  "org": "SC Weißenkirchen",
+  "desc": "Kabarettabend mit Reinhard Nowak in der Wachauhalle."
+ },
+ {
+  "title": "Kinderfasching in Weißenkirchen",
+  "dates": [
+   [
+    "2027-02-07",
+    "14:00"
+   ]
+  ],
+  "place": "Wachauhalle Weißenkirchen, Nr. 312",
+  "town": "Weißenkirchen",
+  "cat": "Familie",
+  "price": "Preis laut Veranstalter",
+  "org": "Tourismusverein Weißenkirchen",
+  "desc": "Maskenball mit Spielen und Mitmachaktionen für Kinder. Für Verpflegung ist gesorgt."
+ },
+ {
+  "title": "Friedenslichtaktion in Weißenkirchen",
+  "dates": [
+   [
+    "2026-12-24",
+    "10:00"
+   ]
+  ],
+  "place": "Feuerwehrhaus Weißenkirchen, Landstraße 284",
+  "town": "Weißenkirchen",
+  "cat": "Familie",
+  "price": "Gratis",
+  "org": "Feuerwehrjugend Weißenkirchen",
+  "desc": "Das Friedenslicht aus Bethlehem zum Mitnehmen, ausgegeben von der Feuerwehrjugend bis 14:00 Uhr."
  }
 ]
