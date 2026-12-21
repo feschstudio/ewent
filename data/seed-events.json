@@ -1315,7 +1315,9 @@
   "cat": "Musik",
   "price": "Preis offen",
   "org": "Kittenberger Erlebnisgärten",
-  "desc": "Konzert der Jungen Tenöre zum Dreikönigstag in den Erlebnisgärten."
+  "desc": "Konzert der Jungen Tenöre zum Dreikönigstag in den Erlebnisgärten.",
+  "credit": "Die Jungen Tenöre",
+  "image": "images/junge-tenoere.jpg"
  },
  {
   "title": "Weihnachtsoratorium in Grafenegg",
@@ -1349,7 +1351,9 @@
   "cat": "Musik",
   "price": "Preis offen",
   "org": "Grafenegg",
-  "desc": "Das Tonkünstler-Orchester unter Sascha Goetzel mit der Sopranistin Sophie Mitterhuber zum Jahreswechsel."
+  "desc": "Das Tonkünstler-Orchester unter Sascha Goetzel mit der Sopranistin Sophie Mitterhuber zum Jahreswechsel.",
+  "credit": "Grafenegg",
+  "image": "images/silvesterkonzert-grafenegg.jpg"
  },
  {
   "title": "Adventkonzert im Stift Dürnstein",
@@ -1736,6 +1740,18 @@
    [
     "2027-01-16",
     "19:00"
+   ],
+   [
+    "2027-01-17",
+    "17:00"
+   ],
+   [
+    "2027-01-22",
+    "19:00"
+   ],
+   [
+    "2027-01-23",
+    "19:00"
    ]
   ],
   "place": "Volksheim, Auring 29",
@@ -1743,7 +1759,8 @@
   "cat": "Kultur",
   "price": "Preis laut Veranstalter",
   "org": "Herzogenburg",
-  "desc": "Unterhaltsamer Faschingsabend mit Musik und Parodien im Volksheim."
+  "desc": "Unterhaltsamer Faschingsabend mit Musik und Parodien im Volksheim.",
+  "update": true
  },
  {
   "title": "UBBC Kindermaskenball",
@@ -1879,6 +1896,22 @@
    [
     "2027-01-02",
     "19:00"
+   ],
+   [
+    "2027-01-03",
+    "17:00"
+   ],
+   [
+    "2027-01-06",
+    "17:00"
+   ],
+   [
+    "2027-01-09",
+    "19:00"
+   ],
+   [
+    "2027-01-10",
+    "17:00"
    ]
   ],
   "place": "Wachauhalle Weißenkirchen, Nr. 312",
@@ -1886,7 +1919,8 @@
   "cat": "Kultur",
   "price": "Preis laut Veranstalter",
   "org": "MGV D'Wachauer",
-  "desc": "Theateraufführung des Männergesang- und Theatervereins D'Wachauer. Weitere Vorstellungen am 3., 6., 9. und 10. Jänner. Karten online unter mgv-dwachauer.at/tickets und bei Ö-Ticket-Stellen, Restkarten an der Abendkassa."
+  "desc": "Theateraufführung des Männergesang- und Theatervereins D'Wachauer. Weitere Vorstellungen am 3., 6., 9. und 10. Jänner. Karten online unter mgv-dwachauer.at/tickets und bei Ö-Ticket-Stellen, Restkarten an der Abendkassa.",
+  "update": true
  },
  {
   "title": "Kabarett: Urfröhlich mit Reinhard Nowak",
@@ -1932,5 +1966,654 @@
   "price": "Gratis",
   "org": "Feuerwehrjugend Weißenkirchen",
   "desc": "Das Friedenslicht aus Bethlehem zum Mitnehmen, ausgegeben von der Feuerwehrjugend bis 14:00 Uhr."
+ },
+ {
+  "title": "Lions Adventbücherflohmarkt",
+  "dates": [
+   [
+    "2026-12-23",
+    "14:00"
+   ],
+   [
+    "2026-12-30",
+    "14:00"
+   ]
+  ],
+  "place": "Schwedengasse 2",
+  "town": "Krems",
+  "cat": "Markt",
+  "price": "Preis laut Veranstalter",
+  "org": "Lions Club Krems",
+  "desc": "Gebrauchte Bücher für den guten Zweck am neuen Standort in der Schwedengasse, bis 18:00 Uhr. Der Erlös hilft Menschen in Not aus Krems und Umgebung."
+ },
+ {
+  "title": "Klassenabend Hyang Lee-Labek",
+  "dates": [
+   [
+    "2027-01-14",
+    "18:00"
+   ]
+  ],
+  "place": "Konzertsaal der Musikschule Krems, Hafnerplatz 2",
+  "town": "Krems",
+  "cat": "Musik",
+  "price": "Preis laut Veranstalter",
+  "org": "Musikschule Krems",
+  "desc": "Die Klasse von Hyang Lee-Labek zeigt beim Vorspielabend, was sie einstudiert hat.",
+  "credit": "Hyang Lee-Labek",
+  "image": "images/klassenabend-lee-labek.jpg"
+ },
+ {
+  "title": "Vortrag: Ahnen forschen",
+  "dates": [
+   [
+    "2027-01-14",
+    "19:00"
+   ]
+  ],
+  "place": "Pfarrsaal St. Veit, Pfarrplatz 5",
+  "town": "Krems",
+  "cat": "Kultur",
+  "price": "Freiwillige Spende",
+  "org": "Katholisches Bildungswerk Krems",
+  "desc": "Ein Einstieg in die Familienforschung: Welche Quellen es gibt, wo man sie findet und wie man mit alten Matrikeln und Kurrentschrift zurechtkommt.",
+  "credit": "Maria Schwingenschlögl",
+  "image": "images/ahnen-forschen.jpg"
+ },
+ {
+  "title": "Vortrag: Venezianische Maskenkunst",
+  "dates": [
+   [
+    "2027-01-14",
+    "18:30"
+   ]
+  ],
+  "place": "VHS Krems, Fellnerhof, Obere Landstraße 10",
+  "town": "Krems",
+  "cat": "Kultur",
+  "price": "€ 15",
+  "org": "VHS Krems",
+  "desc": "Wie venezianische Masken entstehen, woher sie kommen und was Figuren wie Bauta oder Pestdoktor bedeuten.",
+  "credit": "Pexels / VHS Krems",
+  "image": "images/venezianische-maske.jpg"
+ },
+ {
+  "title": "Vortrag: Odin, Thor & Co.",
+  "dates": [
+   [
+    "2027-01-22",
+    "19:00"
+   ]
+  ],
+  "place": "VHS Krems, Fellnerhof, Obere Landstraße 10",
+  "town": "Krems",
+  "cat": "Kultur",
+  "price": "€ 15",
+  "org": "VHS Krems",
+  "desc": "Burkhard Bärner führt durch die Welt der nordgermanischen Götter, Riesen und Zwerge, wie sie unter anderem die Edda überliefert.",
+  "credit": "Pexels / VHS Krems",
+  "image": "images/odin-statue.jpg"
+ },
+ {
+  "title": "Klassenabend Datler, Haslinger und Wiesinger",
+  "dates": [
+   [
+    "2027-01-27",
+    "18:00"
+   ]
+  ],
+  "place": "Konzertsaal der Musikschule Krems, Hafnerplatz 2",
+  "town": "Krems",
+  "cat": "Musik",
+  "price": "Preis laut Veranstalter",
+  "org": "Musikschule Krems",
+  "desc": "Gemeinsamer Vorspielabend dreier Klassen der Musikschule Krems."
+ },
+ {
+  "title": "Weihnachtskindergarten in Spitz",
+  "dates": [
+   [
+    "2026-12-24",
+    "14:00"
+   ]
+  ],
+  "place": "Turnsaal im Alten Rathaus, Obere Gasse 1",
+  "town": "Spitz",
+  "cat": "Familie",
+  "price": "Freiwillige Spende",
+  "org": "Turnverein Spitz",
+  "desc": "Spielen, Basteln und Turnen verkürzen bis 16:00 Uhr das Warten aufs Christkind. Kinder unter sechs Jahren nur mit Begleitung."
+ },
+ {
+  "title": "Friedhofsingen in Spitz",
+  "dates": [
+   [
+    "2026-12-24",
+    "17:00"
+   ]
+  ],
+  "place": "Friedhof Spitz",
+  "town": "Spitz",
+  "cat": "Musik",
+  "price": "Preis laut Veranstalter",
+  "org": "Friedhofsingen Spitz",
+  "desc": "Gesang am Friedhof als stimmungsvoller Auftakt zum Heiligen Abend."
+ },
+ {
+  "title": "Jahresauftakt mit dem ÖKB Spitz",
+  "dates": [
+   [
+    "2027-01-16",
+    "15:00"
+   ]
+  ],
+  "place": "M-Alte Post, Hauptstraße 24",
+  "town": "Spitz",
+  "cat": "Kulinarik",
+  "price": "Preis laut Veranstalter",
+  "org": "ÖKB Spitz",
+  "desc": "Geselliger Start ins neue Jahr im Hof der Alten Post, für Essen und Trinken ist gesorgt."
+ },
+ {
+  "title": "Konzert mit Hanna Kuntner",
+  "dates": [
+   [
+    "2026-12-26",
+    "16:00"
+   ]
+  ],
+  "place": "Kittenberger Erlebnisgärten, Laabergstraße 15",
+  "town": "Schiltern",
+  "cat": "Musik",
+  "price": "€ 14,50",
+  "org": "Kittenberger Erlebnisgärten",
+  "desc": "Die Sängerin Hanna Kuntner tritt am Stefanitag in den winterlich geschmückten Erlebnisgärten auf.",
+  "credit": "Michael Schfranek",
+  "image": "images/kuntner.jpg"
+ },
+ {
+  "title": "Winterzauber – MUTmachkonzert mit Verena Gharibo",
+  "dates": [
+   [
+    "2026-12-27",
+    "13:00"
+   ],
+   [
+    "2026-12-27",
+    "15:00"
+   ]
+  ],
+  "place": "Kittenberger Erlebnisgärten, Laabergstraße 15",
+  "town": "Schiltern",
+  "cat": "Familie",
+  "price": "€ 14,50",
+  "org": "Kittenberger Erlebnisgärten",
+  "desc": "Kinderlieder zum Mitsingen und Bewegen für die ganze Familie, Kinder zahlen € 8.",
+  "credit": "Verena Gharibo",
+  "image": "images/gharibo.jpg"
+ },
+ {
+  "title": "Konzert mit Pablo Grande",
+  "dates": [
+   [
+    "2026-12-27",
+    "16:00"
+   ]
+  ],
+  "place": "Kittenberger Erlebnisgärten, Laabergstraße 15",
+  "town": "Schiltern",
+  "cat": "Musik",
+  "price": "€ 14,50",
+  "org": "Kittenberger Erlebnisgärten",
+  "desc": "Latin-Rhythmen, italienisches Flair und bekannte Schlager in den Erlebnisgärten.",
+  "credit": "Pablo Grande",
+  "image": "images/pablo-grande.jpg"
+ },
+ {
+  "title": "Winterspaß in den Weihnachtsferien",
+  "dates": [
+   [
+    "2026-12-28",
+    "11:30"
+   ],
+   [
+    "2026-12-29",
+    "11:30"
+   ]
+  ],
+  "place": "Kittenberger Erlebnisgärten, Laabergstraße 15",
+  "town": "Schiltern",
+  "cat": "Familie",
+  "price": "Preis laut Veranstalter",
+  "org": "Kittenberger Erlebnisgärten",
+  "desc": "Ferienprogramm mit Lamas und Alpakas, Ponyzeit und am 28. Dezember einem Trommelworkshop zum Jahresausklang."
+ },
+ {
+  "title": "Bauernsilvester in den Kittenberger Erlebnisgärten",
+  "dates": [
+   [
+    "2026-12-30",
+    "11:30"
+   ]
+  ],
+  "place": "Kittenberger Erlebnisgärten, Laabergstraße 15",
+  "town": "Schiltern",
+  "cat": "Familie",
+  "price": "Preis laut Veranstalter",
+  "org": "Kittenberger Erlebnisgärten",
+  "desc": "Das alte Jahr mit Brauchtum, Live-Musik und Glücksbringerbasteln in den geschmückten Gärten verabschieden.",
+  "credit": "Kittenberger Erlebnisgärten",
+  "image": "images/bauernsilvester-kittenberger.jpg"
+ },
+ {
+  "title": "Konzert mit Sara De Blue",
+  "dates": [
+   [
+    "2027-01-02",
+    "16:00"
+   ]
+  ],
+  "place": "Kittenberger Erlebnisgärten, Laabergstraße 15",
+  "town": "Schiltern",
+  "cat": "Musik",
+  "price": "€ 14,50",
+  "org": "Kittenberger Erlebnisgärten",
+  "desc": "Die Sängerin Sara De Blue gastiert zum Jahresbeginn beim Adventzauber in Schiltern.",
+  "credit": "Sara de Blue",
+  "image": "images/sara-de-blue.jpg"
+ },
+ {
+  "title": "Borderland Dixieband in den Kittenberger Erlebnisgärten",
+  "dates": [
+   [
+    "2027-01-03",
+    "16:00"
+   ]
+  ],
+  "place": "Kittenberger Erlebnisgärten, Laabergstraße 15",
+  "town": "Schiltern",
+  "cat": "Musik",
+  "price": "Preis laut Veranstalter",
+  "org": "Kittenberger Erlebnisgärten",
+  "desc": "New-Orleans-Jazz und Swing in der Gartenarena.",
+  "credit": "Borderland Dixieband",
+  "image": "images/borderland-dixieband.jpg"
+ },
+ {
+  "title": "Punschstand des Roten Kreuzes Langenlois",
+  "dates": [
+   [
+    "2026-12-23",
+    "16:00"
+   ]
+  ],
+  "place": "Kornplatz",
+  "town": "Langenlois",
+  "cat": "Markt",
+  "price": "Preis laut Veranstalter",
+  "org": "Rotes Kreuz Langenlois",
+  "desc": "Letzter Punschabend der Saison am Kornplatz, bis 21:00 Uhr."
+ },
+ {
+  "title": "Tatort Bauernsilvester – Krimidinner",
+  "dates": [
+   [
+    "2026-12-30",
+    "18:00"
+   ]
+  ],
+  "place": "Gastwirtschaft Steinschaden, Sauberg 7",
+  "town": "Langenlois",
+  "cat": "Kulinarik",
+  "price": "Preis laut Veranstalter",
+  "org": "Gastwirtschaft Steinschaden",
+  "desc": "Krimidinner am Vorabend von Silvester rund um das Geheimnis der goldenen Glückssau.",
+  "credit": "Gastwirtschaft Steinschaden",
+  "image": "images/tatort-bauernsilvester.jpg"
+ },
+ {
+  "title": "Heilig’3 Königs-Brunch",
+  "dates": [
+   [
+    "2027-01-06",
+    "10:00"
+   ]
+  ],
+  "place": "Gastwirtschaft Steinschaden, Sauberg 7",
+  "town": "Langenlois",
+  "cat": "Kulinarik",
+  "price": "Preis laut Veranstalter",
+  "org": "Gastwirtschaft Steinschaden",
+  "desc": "Brunchbuffet bis 15:00 Uhr mit Frühstücksauswahl, ab Mittag auch warmen Speisen und Desserts.",
+  "credit": "Gastwirtschaft Steinschaden",
+  "image": "images/dreikoenigsbrunch.jpg"
+ },
+ {
+  "title": "Sonntags-Mittagsbuffet im Schloss Haindorf",
+  "dates": [
+   [
+    "2027-01-17",
+    "11:30"
+   ],
+   [
+    "2027-01-31",
+    "11:30"
+   ]
+  ],
+  "place": "Hotel Schloss Haindorf, Krumpöck-Allee 21",
+  "town": "Langenlois",
+  "cat": "Kulinarik",
+  "price": "€ 29,90",
+  "org": "Hotel Schloss Haindorf",
+  "desc": "Sonntagsbuffet aus der Schlossküche mit Hauptgerichten, Beilagen und Desserts, bis 14:00 Uhr.",
+  "credit": "Andreas Buchberger / Hotel Schloss Haindorf",
+  "image": "images/mittagsbuffet-haindorf.jpg"
+ },
+ {
+  "title": "Kindermaskenball Langenlois",
+  "dates": [
+   [
+    "2027-01-23",
+    "14:00"
+   ]
+  ],
+  "place": "Saal der Gartenbauschule, Am Rosenhügel 15",
+  "town": "Langenlois",
+  "cat": "Familie",
+  "price": "Gratis",
+  "org": "Stadtgemeinde Langenlois",
+  "desc": "Fasching für Kinder mit Zauberer, Spielen, Tombola und Schätzspiel. Einlass ab 13:30 Uhr.",
+  "credit": "Stadtgemeinde Langenlois",
+  "image": "images/kindermaskenball-langenlois.jpg"
+ },
+ {
+  "title": "Kammertöne: Romanzen und Balladen",
+  "dates": [
+   [
+    "2027-01-08",
+    "19:00"
+   ]
+  ],
+  "place": "Steininger Loisium Weinwelt",
+  "town": "Langenlois",
+  "cat": "Musik",
+  "price": "€ 39",
+  "org": "Kultur Langenlois",
+  "desc": "Auftakt der Kammermusiktage mit Vitus Eckert, Manfred Schiebel und weiteren Gästen.",
+  "credit": "Kultur Langenlois",
+  "image": "images/kammertoene-auftakt.jpg"
+ },
+ {
+  "title": "Kammertöne: Ballhausorchester Wien",
+  "dates": [
+   [
+    "2027-01-09",
+    "19:00"
+   ]
+  ],
+  "place": "Steininger Loisium Weinwelt",
+  "town": "Langenlois",
+  "cat": "Musik",
+  "price": "€ 49",
+  "org": "Kultur Langenlois",
+  "desc": "Das Ballhausorchester Wien eröffnet mit Anna Manske und Gernot Heinrich das Beethovenjahr 2027.",
+  "credit": "Nancy Horowitz",
+  "image": "images/ballhausorchester.jpg"
+ },
+ {
+  "title": "Kammertöne: The Erlkings",
+  "dates": [
+   [
+    "2027-01-10",
+    "11:00"
+   ]
+  ],
+  "place": "Steininger Loisium Weinwelt",
+  "town": "Langenlois",
+  "cat": "Musik",
+  "price": "€ 39",
+  "org": "Kultur Langenlois",
+  "desc": "The Erlkings interpretieren Schubert zur Matinee auf ganz eigene Art.",
+  "credit": "Kultur Langenlois",
+  "image": "images/kammertoene-auftakt.jpg"
+ },
+ {
+  "title": "Der Ehrbär und die Geschichte des Horns",
+  "dates": [
+   [
+    "2027-01-10",
+    "14:00"
+   ]
+  ],
+  "place": "Steininger Loisium Weinwelt",
+  "town": "Langenlois",
+  "cat": "Familie",
+  "price": "€ 15",
+  "org": "Kultur Langenlois",
+  "desc": "Kinderkonzert der Kammertöne: eine musikalische Entdeckungsreise rund ums Horn für die ganze Familie.",
+  "credit": "Kultur Langenlois",
+  "image": "images/ehrbaer-horn.jpg"
+ },
+ {
+  "title": "Grenzenlos – Klangwelten mit dem Trio Auturja",
+  "dates": [
+   [
+    "2027-01-14",
+    "19:00"
+   ]
+  ],
+  "place": "Steininger Loisium Weinwelt",
+  "town": "Langenlois",
+  "cat": "Musik",
+  "price": "€ 25",
+  "org": "Kultur Langenlois",
+  "desc": "Drei Musiker aus drei Kulturen treffen sich in einem gemeinsamen Programm.",
+  "credit": "Otto Jezek",
+  "image": "images/trio-auturja.jpg"
+ },
+ {
+  "title": "Luther College Symphony Orchestra",
+  "dates": [
+   [
+    "2027-01-26",
+    "16:00"
+   ]
+  ],
+  "place": "Auditorium Grafenegg, Grafenegg 10",
+  "town": "Grafenegg",
+  "cat": "Musik",
+  "price": "ab € 12",
+  "org": "Sovereign Tourism",
+  "desc": "Rund 60 Studierende aus den USA spielen amerikanische und englische Werke des 19. und 20. Jahrhunderts.",
+  "credit": "Luther College",
+  "image": "images/luther-college.jpg"
+ },
+ {
+  "title": "Adventausklang mit dem Friedenslicht in St. Andrä",
+  "dates": [
+   [
+    "2026-12-23",
+    "17:00"
+   ],
+   [
+    "2026-12-24",
+    "10:00"
+   ]
+  ],
+  "place": "FF-Haus St. Andrä/Traisen, Marienplatz 4",
+  "town": "Herzogenburg",
+  "cat": "Markt",
+  "price": "Preis laut Veranstalter",
+  "org": "FF St. Andrä/Traisen",
+  "desc": "Glühwein, Punsch, Brötchen und Kekse, dazu kann man das Friedenslicht mitnehmen."
+ },
+ {
+  "title": "Eisdisco in Herzogenburg",
+  "dates": [
+   [
+    "2027-01-05",
+    "18:30"
+   ],
+   [
+    "2027-01-22",
+    "18:30"
+   ]
+  ],
+  "place": "Eislaufplatz, Auring 13",
+  "town": "Herzogenburg",
+  "cat": "Familie",
+  "price": "Gratis",
+  "org": "Eislaufplatz Herzogenburg",
+  "desc": "Eislaufen zu DJ-Musik bis 21:00 Uhr bei freiem Eintritt."
+ },
+ {
+  "title": "Marlene Engelhorn: Geld, aber anders",
+  "dates": [
+   [
+    "2027-01-14",
+    "18:00"
+   ]
+  ],
+  "place": "Garten der Generationen, Sonnenhaus, Rottersdorfer Straße 37",
+  "town": "Herzogenburg",
+  "cat": "Kultur",
+  "price": "Preis laut Veranstalter",
+  "org": "Garten der Generationen",
+  "desc": "Erster Teil einer Gesprächsreihe mit Marlene Engelhorn über Geld und Verteilung. Anmeldung beim Garten der Generationen."
+ },
+ {
+  "title": "Christkindlwerkstatt in Traismauer",
+  "dates": [
+   [
+    "2026-12-23",
+    "15:00"
+   ]
+  ],
+  "place": "FeierWerk, Wiener Straße 3",
+  "town": "Traismauer",
+  "cat": "Familie",
+  "price": "Preis laut Veranstalter",
+  "org": "Stadtgemeinde Traismauer",
+  "desc": "Weihnachtliches Basteln und Konfektmachen für Kinder, bis 18:00 Uhr."
+ },
+ {
+  "title": "Gemütlicher Jahresausklang in Stollhofen",
+  "dates": [
+   [
+    "2026-12-30",
+    "17:00"
+   ]
+  ],
+  "place": "FF-Haus Stollhofen",
+  "town": "Traismauer",
+  "cat": "Kultur",
+  "price": "Preis laut Veranstalter",
+  "org": "Verschönerungsverein Stollhofen",
+  "desc": "Gemeinsam das Jahr beim Feuerwehrhaus ausklingen lassen."
+ },
+ {
+  "title": "Vortrag: Wasservögel an der Traisen",
+  "dates": [
+   [
+    "2027-01-14",
+    "18:00"
+   ]
+  ],
+  "place": "Rathaus Traismauer, Wiener Straße 7",
+  "town": "Traismauer",
+  "cat": "Kultur",
+  "price": "Preis laut Veranstalter",
+  "org": "Volkshochschule Traismauer",
+  "desc": "Abendvortrag über die Vogelwelt an der Traisen."
+ },
+ {
+  "title": "Vortrag: Neuigkeiten aus dem römischen Traismauer",
+  "dates": [
+   [
+    "2027-01-21",
+    "18:00"
+   ]
+  ],
+  "place": "Rathaus Traismauer, Wiener Straße 7",
+  "town": "Traismauer",
+  "cat": "Kultur",
+  "price": "Preis laut Veranstalter",
+  "org": "Volkshochschule Traismauer",
+  "desc": "Ein Abend über neue Erkenntnisse zur römischen Vergangenheit der Stadt."
+ },
+ {
+  "title": "Ball der FF Gemeinlebarn",
+  "dates": [
+   [
+    "2027-01-23",
+    "20:00"
+   ]
+  ],
+  "place": "Feuerwehrhaus Gemeinlebarn, Ortsstraße",
+  "town": "Traismauer",
+  "cat": "Kultur",
+  "price": "Preis laut Veranstalter",
+  "org": "FF Gemeinlebarn",
+  "desc": "Ballnacht zum Tanzen bei der Freiwilligen Feuerwehr."
+ },
+ {
+  "title": "Winterwanderung der Naturfreunde Traismauer",
+  "dates": [
+   [
+    "2027-01-24",
+    "10:00"
+   ]
+  ],
+  "place": "Treffpunkt Hans-Haas-Park, Donaustraße",
+  "town": "Traismauer",
+  "cat": "Sport",
+  "price": "Preis laut Veranstalter",
+  "org": "Naturfreunde Traismauer",
+  "desc": "Gemeinsame Wanderung durch die winterliche Landschaft."
+ },
+ {
+  "title": "Faschingskonzert der Jugend in Traismauer",
+  "dates": [
+   [
+    "2027-01-24",
+    "16:00"
+   ]
+  ],
+  "place": "Städtische Turnhalle, Alter Schulweg 2",
+  "town": "Traismauer",
+  "cat": "Musik",
+  "price": "Preis laut Veranstalter",
+  "org": "Musikverein Traismauer",
+  "desc": "Der Musiknachwuchs spielt ein buntes Konzert zur Faschingszeit."
+ },
+ {
+  "title": "54. Kameradschaftsball",
+  "dates": [
+   [
+    "2027-01-30",
+    "19:00"
+   ]
+  ],
+  "place": "Landgasthof Huber – Zum Schwarzen Adler, Wachaustraße 43",
+  "town": "Traismauer",
+  "cat": "Kultur",
+  "price": "Preis laut Veranstalter",
+  "org": "ÖKB Traismauer",
+  "desc": "Traditionsball des Kameradschaftsbunds in Wagram, Einlass ab 18:00 Uhr."
+ },
+ {
+  "title": "Friedenslicht in Steinaweg",
+  "dates": [
+   [
+    "2026-12-24",
+    "10:00"
+   ]
+  ],
+  "place": "Feuerwehrhaus Steinaweg, Altmannistraße 65",
+  "town": "Furth bei Göttweig",
+  "cat": "Familie",
+  "price": "Preis laut Veranstalter",
+  "org": "FF Steinaweg-Klein/Wien",
+  "desc": "Das Friedenslicht abholen bei der Feuerwehr, bis 14:00 Uhr."
  }
 ]
