@@ -3,7 +3,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'EWENT_THEME_VERSION', '0.8.1' );
+define( 'EWENT_THEME_VERSION', '0.9.0' );
 
 add_action( 'after_setup_theme', function () {
 	add_theme_support( 'title-tag' );
@@ -26,6 +26,20 @@ add_action( 'wp_enqueue_scripts', function () {
 	if ( $ga ) {
 		wp_enqueue_script( 'ewent-consent', $u . 'consent.js', array(), EWENT_THEME_VERSION, array( 'in_footer' => true, 'strategy' => 'defer' ) );
 		wp_add_inline_script( 'ewent-consent', 'window.EWENT_GA=' . wp_json_encode( $ga ) . ';window.EWENT_PRIV=' . wp_json_encode( ewent_page_url( 'datenschutz' ) ) . ';', 'before' );
+	}
+	if ( ewent_heu_show() && ! is_404() && ( ewent_is_home() || ewent_is_heurige() ) ) {
+		wp_enqueue_script( 'ewent-heurige', $u . 'heurige.js', array(), EWENT_THEME_VERSION, array( 'in_footer' => true, 'strategy' => 'defer' ) );
+		$d = array();
+		if ( ewent_is_home() ) {
+			$d['card'] = ewent_heu_card_data();
+		} elseif ( is_singular() ) {
+			$one       = ewent_heu_row( get_queried_object_id() );
+			$d['one']  = $one;
+			$d['list'] = array_values( array_filter( ewent_heu_list_data(), function ( $h ) use ( $one ) { return $h['t'] === $one['t'] && $h['u'] !== $one['u']; } ) );
+		} else {
+			$d['list'] = ewent_heu_list_data();
+		}
+		wp_add_inline_script( 'ewent-heurige', 'window.EWENT_HEU=' . wp_json_encode( $d ) . ';', 'before' );
 	}
 	if ( is_singular( 'ewent_event' ) ) {
 		wp_enqueue_script( 'ewent-single', $u . 'single.js', array(), EWENT_THEME_VERSION, array( 'in_footer' => true, 'strategy' => 'defer' ) );
@@ -97,6 +111,24 @@ add_action( 'init', function () {
 	), JSON_UNESCAPED_SLASHES );
 	exit;
 } );
+
+/** Heurigenbereich sichtbar? (Schalter im Plugin, siehe includes/heurige.php) */
+function ewent_heu_show() {
+	return function_exists( 'ewent_heu_visible' ) && ewent_heu_visible();
+}
+
+/** Knopf „Heurige“ im Kopf. Im Heurigenbereich selbst nicht nötig. */
+function ewent_heu_button() {
+	if ( ! ewent_heu_show() || ( ewent_is_heurige() && ! is_404() ) ) {
+		return '';
+	}
+	return '<a class="hheu" href="' . esc_url( get_post_type_archive_link( 'ewent_heuriger' ) ) . '"><svg viewBox="3 5 58 54" aria-hidden="true"><path d="M46 32A14 14 0 1 1 18 32A14 14 0 1 1 46 32M36.5 32A4.5 4.5 0 1 1 27.5 32A4.5 4.5 0 1 1 36.5 32M34.2 28.1L39 19.9M36.5 32L46 32M34.2 35.9L39 44.1M29.8 35.9L25 44.1M27.5 32L18 32M29.8 28.1L25 19.9M37.9 19.3L42.4 7.9M40 20.5L47.6 11M45.9 30.8L58 29M45.9 33.2L58 35M40 43.5L47.6 53M37.9 44.7L42.4 56.1M26.1 44.7L21.6 56.1M24 43.5L16.4 53M18.1 33.2L6 35M18.1 30.8L6 29M24 20.5L16.4 11M26.1 19.3L21.6 7.9"/></svg>Heurige</a>';
+}
+
+/** Heurigenkranz am Arm: feste Zeichnung, heurige.js lässt ihn einhängen und auspendeln. */
+function ewent_heu_kranz() {
+	return '<svg class="kr" viewBox="35 4 276 152" aria-hidden="true"><path class="ka" d="M-900 150H62C82 150 89 143 89 128V58C89 34 112 16 146 16H186C196 16 200 20 200 28"/><path class="kb" d="M89 128C89 143 96 150 116 150H1300"/><g class="kg"><path d="M200 28V55M231 86A31 31 0 1 1 169 86A31 31 0 1 1 231 86M211 86A11 11 0 1 1 189 86A11 11 0 1 1 211 86M205.5 76.5L215.5 59.2M211 86L231 86M205.5 95.5L215.5 112.8M194.5 95.5L184.5 112.8M189 86L169 86M194.5 76.5L184.5 59.2M213.6 58.1L217.4 38.8M215.5 59.2L226 41M217.3 60.3L232.2 47.3M230.9 83.8L249.6 77.4M231 86L252 86M230.9 88.2L249.6 94.6M217.3 111.7L232.2 124.7M215.5 112.8L226 131M213.6 113.9L217.4 133.2M186.4 113.9L182.6 133.2M184.5 112.8L174 131M182.7 111.7L167.8 124.7M169.1 88.2L150.4 94.6M169 86L148 86M169.1 83.8L150.4 77.4M182.7 60.3L167.8 47.3M184.5 59.2L174 41M186.4 58.1L182.6 38.8"/></g></svg>';
+}
 
 /** Pfad zu einer rechtlichen Seite (oder #), falls vorhanden. */
 function ewent_page_url( $slug ) {

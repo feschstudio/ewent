@@ -13,12 +13,15 @@ $h    = $home ? '' : esc_url( home_url( '/' ) );
       <?php if ( $home ) : ?><button type="button" class="fcta" data-open-submit>Event eintragen</button><?php else : ?><a class="fcta" href="<?php echo $h; ?>#submit">Event eintragen</a><?php endif; ?>
     </div>
     <div class="fbar">
-      <nav class="fmenu" aria-label="Menü"><?php if ( apply_filters( 'ewent_show_newsletter', false ) ) : ?><a href="<?php echo $h; ?>#newsletter">Newsletter</a><?php endif; ?><a href="<?php echo $h; ?>#pakete">Pakete und Preise</a>
+      <nav class="fmenu" aria-label="Menü"><?php if ( ewent_heu_show() ) : ?><a href="<?php echo esc_url( get_post_type_archive_link( 'ewent_heuriger' ) ); ?>">Heurigenkalender</a><?php endif; ?><?php if ( apply_filters( 'ewent_show_newsletter', false ) ) : ?><a href="<?php echo $h; ?>#newsletter">Newsletter</a><?php endif; ?><a href="<?php echo $h; ?>#pakete">Pakete und Preise</a>
       <details class="hs"><summary>Als App speichern</summary><div class="hsb"><div class="hsi"><svg class="appico" viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" rx="27" fill="#1B39E0"/><g transform="translate(26 37) scale(.27)"><path fill="none" stroke="#EAF0FF" stroke-width="34" stroke-linecap="round" stroke-linejoin="round" d="M12 110H92C126 110 146 92 146 60C146 24 118 0 84 0C40 0 10 40 10 98C10 160 46 200 98 200C126 200 150 188 168 162"/><circle cx="234" cy="183" r="32" fill="#FF9DB0"/></g></svg><span>Icon auf dem Homescreen, ohne App Store</span></div><h4>iPhone (Safari)</h4><ol><li>Seite in Safari öffnen</li><li>Unten auf <b>Teilen</b> tippen (Quadrat mit Pfeil)</li><li><b>Zum Home-Bildschirm</b> wählen</li><li>Oben rechts <b>Hinzufügen</b></li></ol><h4>Android (Chrome)</h4><ol><li>Seite in Chrome öffnen</li><li>Oben rechts auf <b>⋮</b> tippen</li><li><b>App installieren</b> oder <b>Zum Startbildschirm hinzufügen</b></li><li>Mit <b>Installieren</b> bestätigen</li></ol></div></details><a href="mailto:info@ewent.at">info@ewent.at</a></nav>
       <nav class="legal" aria-label="Rechtliches"><a href="<?php echo esc_url( ewent_page_url( 'impressum' ) ); ?>">Impressum</a><a href="<?php echo esc_url( ewent_page_url( 'datenschutz' ) ); ?>">Datenschutz</a><a href="<?php echo esc_url( ewent_page_url( 'agb' ) ); ?>">AGB</a><?php if ( ewent_ga_id() ) : ?><button type="button" data-cookie>Cookie-Einstellungen</button><?php endif; ?></nav>
     </div>
   </div>
 </footer>
+<?php if ( ewent_heu_show() && is_post_type_archive( 'ewent_heuriger' ) && ! is_404() ) : ?>
+<div class="dock"><div class="dockbar" style="padding-right:10px"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="hq" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="Heuriger oder Ort" aria-label="Heurigen oder Ort suchen"><button type="button" class="clr" id="hx" aria-label="Suche löschen" hidden>×</button></div></div>
+<?php endif; ?>
 
 <?php if ( $home ) : ?>
 <div class="toast" id="toast" role="status" hidden></div>

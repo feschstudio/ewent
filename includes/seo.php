@@ -116,6 +116,13 @@ add_filter( 'pre_get_document_title', function ( $t ) {
 	if ( ewent_seo_is_home() && ! is_post_type_archive( 'ewent_event' ) ) {
 		return 'ewent. – Veranstaltungen in der Region Krems';
 	}
+	if ( is_post_type_archive( 'ewent_heuriger' ) && ! is_404() ) {
+		return 'Heurigenkalender Region Krems: Wer hat heute ausg’steckt? | ewent.';
+	}
+	if ( is_singular( 'ewent_heuriger' ) && ! is_404() ) {
+		$id = get_queried_object_id();
+		return html_entity_decode( get_the_title( $id ), ENT_QUOTES, 'UTF-8' ) . ', ' . get_post_meta( $id, '_eh_town', true ) . ': Heurigentermine | ewent.';
+	}
 	if ( is_singular( 'ewent_event' ) ) {
 		$id    = get_queried_object_id();
 		$place = trim( (string) get_post_meta( $id, '_ew_town', true ) );
@@ -227,6 +234,16 @@ function ewent_seo_meta() {
 		if ( $big ) {
 			$og_img = $big;
 		}
+	} elseif ( is_404() ) {
+		$url = '';
+	} elseif ( is_post_type_archive( 'ewent_heuriger' ) ) {
+		$url  = get_post_type_archive_link( 'ewent_heuriger' );
+		$desc = 'Welcher Heurige hat heute offen? Alle Ausstecktermine in Wachau, Kremstal, Kamptal und Traisental nach Tag und Ort, mit Uhrzeit, Adresse und Telefon.';
+		echo '<link rel="canonical" href="' . esc_url( $url ) . '">' . "\n";
+	} elseif ( is_singular( 'ewent_heuriger' ) ) {
+		$pid  = get_queried_object_id();
+		$url  = get_permalink( $pid );
+		$desc = html_entity_decode( get_the_title( $pid ), ENT_QUOTES, 'UTF-8' ) . ' in ' . get_post_meta( $pid, '_eh_town', true ) . ' (' . get_post_meta( $pid, '_eh_valley', true ) . '): Wann ist ausg’steckt? Alle Termine, Uhrzeiten, Adresse und Anfahrt.';
 	} elseif ( is_singular() ) {
 		$url = get_permalink( get_queried_object_id() );
 	}
@@ -260,6 +277,21 @@ function ewent_seo_meta() {
 				array( '@type' => 'Organization', '@id' => home_url( '/#org' ), 'name' => 'ewent.', 'url' => home_url( '/' ), 'logo' => $icons . 'icon-512.png?ver=' . EWENT_VERSION, 'email' => 'info@ewent.at', 'sameAs' => array_values( array_filter( array( get_option( 'ewent_ig', 'https://www.instagram.com/ewent.at' ), get_option( 'ewent_fb', 'https://www.facebook.com/share/1JnMTqeywW/' ) ) ) ) ),
 			),
 		) );
+	} elseif ( is_singular( 'ewent_heuriger' ) && ! is_404() ) {
+		$pid = get_queried_object_id();
+		$m   = function ( $k ) use ( $pid ) { return trim( (string) get_post_meta( $pid, $k, true ) ); };
+		$ad  = array( '@type' => 'PostalAddress', 'addressLocality' => $m( '_eh_town' ), 'addressCountry' => 'AT' );
+		if ( preg_match( '/^(.+), (?:(\d{4}) )?[^,]+$/u', $m( '_eh_addr' ), $x ) ) {
+			$ad['streetAddress'] = $x[1];
+			if ( ! empty( $x[2] ) ) {
+				$ad['postalCode'] = $x[2];
+			}
+		}
+		$ld = array( '@context' => 'https://schema.org', '@type' => 'FoodEstablishment', 'name' => html_entity_decode( get_the_title( $pid ), ENT_QUOTES, 'UTF-8' ), 'servesCuisine' => 'Heuriger', 'address' => $ad );
+		if ( $m( '_eh_tel' ) ) {
+			$ld['telephone'] = preg_replace( '/^0/', '+43 ', $m( '_eh_tel' ) );
+		}
+		ewent_seo_ld( $ld );
 	} elseif ( is_singular( 'ewent_event' ) ) {
 		$ld = ewent_seo_event_schema( get_queried_object_id() );
 		if ( $ld ) {
