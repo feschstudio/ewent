@@ -3,7 +3,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'EWENT_THEME_VERSION', '0.10.0' );
+define( 'EWENT_THEME_VERSION', '0.10.1' );
 
 add_action( 'after_setup_theme', function () {
 	add_theme_support( 'title-tag' );
@@ -309,7 +309,23 @@ function ewent_social( $class = 'soc' ) {
 	return $o;
 }
 
+/** Zwei Donau-Linien unter der Skyline, über die ganze Breite. Bewegung: CSS. */
+function ewent_donau() {
+	$w = 'M0 8C35.5 1.7 62.0 1.7 97.5 8C133.0 14.3 159.5 14.3 195 8C230.5 1.7 257.0 1.7 292.5 8C328.0 14.3 354.5 14.3 390 8C425.5 1.7 452.0 1.7 487.5 8C523.0 14.3 549.5 14.3 585 8C620.5 1.7 647.0 1.7 682.5 8C718.0 14.3 744.5 14.3 780 8C815.5 1.7 842.0 1.7 877.5 8C913.0 14.3 939.5 14.3 975 8C1010.5 1.7 1037.0 1.7 1072.5 8C1108.0 14.3 1134.5 14.3 1170 8C1205.5 1.7 1232.0 1.7 1267.5 8C1303.0 14.3 1329.5 14.3 1365 8C1400.5 1.7 1427.0 1.7 1462.5 8C1498.0 14.3 1524.5 14.3 1560 8C1595.5 1.7 1622.0 1.7 1657.5 8C1693.0 14.3 1719.5 14.3 1755 8C1790.5 1.7 1817.0 1.7 1852.5 8C1888.0 14.3 1914.5 14.3 1950 8C1985.5 1.7 2012.0 1.7 2047.5 8C2083.0 14.3 2109.5 14.3 2145 8C2180.5 1.7 2207.0 1.7 2242.5 8C2278.0 14.3 2304.5 14.3 2340 8';
+	return '<div class="donau" aria-hidden="true"><svg class="wv" viewBox="0 0 2340 16"><path d="' . $w . '"/></svg><svg class="wv w2" viewBox="0 0 2340 16"><path d="' . $w . '"/></svg></div>';
+}
+
 /** Skyline: Steinertor, Dom der Wachau, Piaristenkirche, Göttweig, darunter die Donau. */
 function ewent_skyline() {
-	return '<svg class="skyline" viewBox="0 -4 390 188" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"><path class="ext" d="M-3000 148H-60M-60 161C-90 161 -90 169 -120 169C-150 169 -150 161 -180 161C-210 161 -210 169 -240 169C-270 169 -270 161 -300 161C-330 161 -330 169 -360 169C-390 169 -390 161 -420 161C-450 161 -450 169 -480 169C-510 169 -510 161 -540 161C-570 161 -570 169 -600 169C-630 169 -630 161 -660 161C-690 161 -690 169 -720 169C-750 169 -750 161 -780 161C-810 161 -810 169 -840 169C-870 169 -870 161 -900 161C-930 161 -930 169 -960 169C-990 169 -990 161 -1020 161C-1050 161 -1050 169 -1080 169C-1110 169 -1110 161 -1140 161C-1170 161 -1170 169 -1200 169C-1230 169 -1230 161 -1260 161C-1290 161 -1290 169 -1320 169C-1350 169 -1350 161 -1380 161C-1410 161 -1410 169 -1440 169C-1470 169 -1470 161 -1500 161C-1530 161 -1530 169 -1560 169C-1590 169 -1590 161 -1620 161C-1650 161 -1650 169 -1680 169C-1710 169 -1710 161 -1740 161C-1770 161 -1770 169 -1800 169C-1830 169 -1830 161 -1860 161C-1890 161 -1890 169 -1920 169C-1950 169 -1950 161 -1980 161C-2010 161 -2010 169 -2040 169C-2070 169 -2070 161 -2100 161C-2130 161 -2130 169 -2160 169C-2190 169 -2190 161 -2220 161C-2250 161 -2250 169 -2280 169C-2310 169 -2310 161 -2340 161C-2370 161 -2370 169 -2400 169C-2430 169 -2430 161 -2460 161C-2490 161 -2490 169 -2520 169C-2550 169 -2550 161 -2580 161C-2610 161 -2610 169 -2640 169C-2670 169 -2670 161 -2700 161C-2730 161 -2730 169 -2760 169C-2790 169 -2790 161 -2820 161C-2850 161 -2850 169 -2880 169C-2910 169 -2910 161 -2940 161C-2970 161 -2970 169 -3000 169"/><path class="sky" pathLength="1" d="M-60 148H8V126H4L18 94L32 126H28V138H44V104C44 92 52 92 52 82L58 62L64 82C64 92 72 92 72 104V138H88V126H84L98 94L112 126H108V138H126V86C126 74 134 74 134 64C127 58 132 48 138 38C144 48 149 58 142 64C142 74 150 74 150 86V118H155L161 104H188L195 118V130C206 130 204 116 214 116V94L224 68H256V34L260 22L265 34L271 2L277 34L282 22L286 34V116C298 116 298 140 310 140C322 140 320 120 332 120V106L337 97L342 106V113H352V106L357 97L362 106V120C376 120 383 132 383 145C383 160 374 169 360 169C330 169 330 161 300 161C270 161 270 169 240 169C210 169 210 161 180 161C150 161 150 169 120 169C90 169 90 161 60 161C30 161 30 169 0 169C-30 169 -30 161 -60 161M58 148V130M228 116V100M240 116V100M271 62V52"/></g><circle class="sun" cx="335" cy="52" r="15" fill="#FF9DB0"/></svg>';
+	// Der rosa Punkt zeichnet die Stadt, fliegt hoch und wird zur Sonne. Darunter fließt die Donau in zwei Linien (CSS).
+	// Ohne JS oder bei „Bewegung reduzieren“ steht das fertige Bild da.
+	return '<svg class="skyline" id="sky" viewBox="0 0 390 152" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"><path data-e d="M-2000 148H-232"/><path data-m d="M-240 148H8V126H4L18 94L32 126H28V138H44V104C44 92 52 92 52 82L58 62L64 82C64 92 72 92 72 104V138H88V126H84L98 94L112 126H108V138H126V86C126 74 134 74 134 64C127 58 132 48 138 38C144 48 149 58 142 64C142 74 150 74 150 86V118H155L161 104H188L195 118V130C206 130 204 116 214 116V94L224 68H256V34L260 22L265 34L271 2L277 34L282 22L286 34V116C298 116 298 140 310 140C322 140 320 120 332 120V106L337 97L342 106V113H352V106L357 97L362 106V120C378 120 376 148 390 148"/><path data-e d="M390 148H1500"/><path data-x d="M58 148V130"/><path data-x d="M228 116V100"/><path data-x d="M240 116V100"/><path data-x d="M271 62V52"/></g><circle cx="335" cy="52" r="15" fill="#FF9DB0"/></svg>'
+		. '<script>(function(){var v=document.getElementById("sky");if(!v||!v.querySelector("[data-m]").getTotalLength||!window.requestAnimationFrame||(window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches))return;'
+		. 'var m=v.querySelector("[data-m]"),E=v.querySelectorAll("[data-e]"),X=v.querySelectorAll("[data-x]"),d=v.querySelector("circle"),L=m.getTotalLength(),W=window.innerWidth>999?.35:0,Z=2.3,t0;'
+		. 'function q(t,a,b){return Math.max(0,Math.min(1,(t-a)/(b-a)))}function s(x){return x*x*(3-2*x)}function o(x){return 1-Math.pow(1-x,4)}function bk(x){return x<=0?0:1+2.2*Math.pow(x-1,3)+1.2*Math.pow(x-1,2)}'
+		. 'function dash(p,k){var l=p._l||(p._l=p.getTotalLength());p.style.visibility=k<=0?"hidden":"";p.style.strokeDasharray=k>=1?"":l*k+" "+l*3}'
+		. 'function f(n){if(!t0)t0=n;var t=(n-t0)/1000,b=W+Z,u=q(t,W,b),k=s(u)*.35+u*.65,p=m.getPointAtLength(L*k),x=p.x,y=p.y,r=9.5,g=q(t,b,b+.55),h=s(g);'
+		. 'dash(E[0],W?q(t,0,W):1);dash(m,k);dash(E[1],q(t,b,b+.5));for(var i=0;i<4;i++)dash(X[i],o(q(t,b-.5+i*.08,b-.1+i*.08)));'
+		. 'if(g>0){x+=(335-x)*h;y+=(52-y)*h-60*Math.sin(Math.PI*h);r=9.5+5.5*bk(g)}d.setAttribute("cx",x);d.setAttribute("cy",y);d.setAttribute("r",r);d.style.opacity=k>0?1:0;if(t<b+.6)requestAnimationFrame(f)}'
+		. 'dash(m,0);dash(E[0],W?0:1);dash(E[1],0);for(var i=0;i<4;i++)dash(X[i],0);d.style.opacity=0;requestAnimationFrame(f)})()</script>';
 }

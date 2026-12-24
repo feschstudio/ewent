@@ -6,6 +6,7 @@
     <div class="hq" id="hq" role="group" aria-label="Schnellwahl"><button type="button" data-t="today">Heute</button><button type="button" data-t="tomorrow">Morgen</button><button type="button" data-t="weekend">Wochenende</button></div>
     <?php echo ewent_skyline(); ?>
   </div>
+  <?php echo ewent_donau(); ?>
 </section>
 
 <div class="wrap" id="featuredBox"></div>

@@ -51,16 +51,17 @@ button.region::after{content:"";width:7px;height:7px;border-right:2px solid;bord
 .hero{background:var(--accent);color:#fff;overflow:hidden}
 .hero .wrap{position:relative;padding-top:4px;padding-bottom:16px}
 .hero h1{font-size:clamp(32px,9vw,46px);line-height:.98;letter-spacing:-.045em}
-.hq{position:relative;display:flex;gap:8px;margin-top:132px}
+.hq{position:relative;display:flex;gap:8px;margin-top:140px}
 .hq button{min-height:46px;padding:0 18px;border:0;border-radius:999px;background:rgba(255,255,255,.17);color:#fff;font-size:16px;font-weight:600;transition:background .15s,color .15s}
 .hq button:active{background:var(--rose);color:var(--ink)}
 @media(hover:hover){.hq button:hover{background:var(--rose);color:var(--ink)}}
-.skyline{position:absolute;right:14px;bottom:74px;width:236px;height:auto;overflow:visible;color:var(--paper)}
-.sky{stroke-dasharray:1;animation:sky 2.4s cubic-bezier(.6,0,.3,1) both}
-.skyline .ext{animation:fade .5s both}
-.skyline .sun{animation:sun .6s 1.7s cubic-bezier(.3,1.6,.5,1) both;transform-box:fill-box;transform-origin:center}
-@keyframes sky{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
-@keyframes sun{from{transform:scale(0)}to{transform:none}}
+.hero{position:relative;--u:.605px}
+.skyline{position:absolute;right:14px;bottom:102px;width:calc(390*var(--u));height:calc(152*var(--u));overflow:visible;color:var(--paper)}
+/* Donau: zwei Linien, die gegeneinander fließen. Eine Welle = 195 Einheiten. */
+.donau{position:absolute;left:0;right:0;bottom:71px;height:calc(36*var(--u));overflow:hidden}
+.wv{position:absolute;left:0;top:0;width:calc(2340*var(--u));height:calc(16*var(--u));overflow:visible;fill:none;stroke:var(--paper);stroke-width:5.5;animation:wv 5s linear infinite;will-change:transform}
+.wv.w2{top:calc(18*var(--u));animation-duration:6.5s;animation-direction:reverse}
+@keyframes wv{to{transform:translateX(calc(-195*var(--u)))}}
 @keyframes fade{from{opacity:0}to{opacity:1}}
 
 /* Unsere Tipps */
@@ -566,7 +567,9 @@ select.in{appearance:none;-webkit-appearance:none;padding-right:46px;background:
   .hq{margin-top:30px}
   .hq button{min-height:52px;padding:0 24px;font-size:17px}
   .hero h1{font-size:clamp(72px,7vw,92px);max-width:none;width:9.2em}
-  .skyline{right:var(--gutter);width:560px;bottom:18px}
+  .hero{--u:1.436px}
+  .skyline{right:var(--gutter);bottom:78px}
+  .donau{bottom:18px}
   #featuredBox{padding-top:60px}
   #featuredBox h2{margin-bottom:22px}
   .tip svg{height:150px}
