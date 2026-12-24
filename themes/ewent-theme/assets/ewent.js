@@ -34,25 +34,27 @@
   function iso(d){return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())}
 
   /* Linien-Zeichnungen: kleine Symbole und große Motive pro Kategorie. Die Linie läuft links und rechts weiter, Grundlinie y=150, Mitte x=173. */
-  var ICON={Wein:'M20 8H44V22A12 12 0 0 1 20 22ZM32 34V55M22 55H42',Musik:'M24 48V12H50V42M24 48A7 7 0 1 1 10 48A7 7 0 1 1 24 48M50 42A7 7 0 1 1 36 42A7 7 0 1 1 50 42',Kulinarik:'M8 48H56M13 48A19 19 0 0 1 51 48M32 29V21',Markt:'M10 12H54V22A7.3 7.3 0 0 1 39.3 22A7.3 7.3 0 0 1 24.7 22A7.3 7.3 0 0 1 10 22ZM15 34V54H49V34',Kultur:'M10 54V32A22 22 0 0 1 54 32V54M24 54V35A8 8 0 0 1 40 35V54',Familie:'M31 18A8 8 0 1 1 15 18A8 8 0 1 1 31 18M9 54V46A14 14 0 0 1 37 46V54M53 32A6 6 0 1 1 41 32A6 6 0 1 1 53 32M47 46A8 8 0 0 1 55 54',Sport:'M16 56V10H50L42 20L50 30H16'};
+  var ICON={Musik:'M24 48V12H50V42M24 48A7 7 0 1 1 10 48A7 7 0 1 1 24 48M50 42A7 7 0 1 1 36 42A7 7 0 1 1 50 42',Markt:'M10 12H54V22A7.33 7.33 0 0 1 39.33 22A7.33 7.33 0 0 1 24.67 22A7.33 7.33 0 0 1 10 22ZM15 34V54H49V34',Wein:'M20 10H44V23A12 12 0 0 1 20 23ZM32 35V54M22 54H42',Kulinarik:'M8 50H56M13 50A19 19 0 0 1 51 50M32 31V22',Kultur:'M10 54V32A22 22 0 0 1 54 32V54M24 54V36A8 8 0 0 1 40 36V54',Fest:'M10 54H22C29 54 32 51 32 45V38M54 54H42C35 54 32 51 32 45M32 28V12M39 31L50 20M25 31L14 20M43 41H54M21 41H10',Sport:'M16 54V10H50L42 21L50 32H16',Familie:'M31 18A8 8 0 1 1 15 18A8 8 0 1 1 31 18M9 54V46A14 14 0 0 1 37 46V54M55.5 34A5.5 5.5 0 1 1 44.5 34A5.5 5.5 0 1 1 55.5 34M43.500 54V52.5A6.500 6.500 0 0 1 56.500 52.5V54'};
   var MOTIF={
     Musik:'M-900 150H112C140 150 146 138 146 122C146 106 104 102 104 128C104 154 146 150 146 122V44H226V112C226 96 184 92 184 118C184 144 226 140 226 112C226 140 234 150 256 150H1300',
     Markt:'M-900 150H112V96H90L173 40L256 96H234V150H1300M152 150V122C152 100 194 100 194 122V150',
     Wein:'M-900 150H140C158 150 164 144 164 130V108C140 104 132 84 134 42H212C214 84 206 104 182 108V130C182 144 188 150 206 150H1300M136 70H210',
-    Kulinarik:'M-900 150H106C106 72 240 72 240 150H1300M173 92V76M132 130C136 116 146 108 158 105',
-    Kultur:'M-900 150H106V96C106 34 240 34 240 96V150H1300M144 150V108C144 78 202 78 202 108V150',
-    Familie:'M-900 150H106V128C106 92 172 92 172 128V150H190V138C190 114 240 114 240 138V150H1300M158 70A19 19 0 1 1 120 70A19 19 0 1 1 158 70M229 92A14 14 0 1 1 201 92A14 14 0 1 1 229 92',
-    Sport:'M-900 150H132V42H228L208 68L228 94H132M132 150H1300',
-    Fest:'M-900 150H146C166 150 173 140 173 118V96M173 118C173 140 180 150 200 150H1300M173 66V34M195 74L218 52M151 74L128 52M203 94H236M143 94H110'
+    Kulinarik:'M-900 150H1300M104 150C104 66 242 66 242 150M173 87V68M130 128C134 114 143 105 156 101',
+    Kultur:'M-900 150H106V100C106 34 240 34 240 100V150H1300M144 150V108C144 76 202 76 202 108V150',
+    Fest:'M-900 150H146C166 150 173 140 173 118V96M173 118C173 140 180 150 200 150H1300M173 66V34M195 74L218 52M151 74L128 52M203 94H236M143 94H110',
+    Sport:'M-900 150H1300M130 150V42H226L205 70L226 98H130',
+    Familie:'M-900 150H104V130C104 90 172 90 172 130V150H192V140C192 112 240 112 240 140V150H1300M158 66A20 20 0 1 1 118 66A20 20 0 1 1 158 66M230 93A14 14 0 1 1 202 93A14 14 0 1 1 230 93'
   };
+  /* Feste Farbe pro Bereich: b = Donaublau, r = Morgenrosa, w = Weiß, n = Tiefwasser */
+  var TONE={Musik:'b',Markt:'r',Wein:'w',Kulinarik:'n',Kultur:'w',Fest:'n',Sport:'b',Familie:'r'};
   var REG={Wachau:['Dürnstein','Spitz','Weißenkirchen','Rossatz-Arnsdorf','Rossatz','Mautern'],Kremstal:['Krems','Krems-Stein','Stein','Furth bei Göttweig','Gföhl','Droß','Albrechtsberg an der Großen Krems'],Kamptal:['Langenlois','Gobelsburg','Schiltern','Zöbing','Reith','Grafenegg'],Traisental:['Traismauer','Herzogenburg']};
   function icon(c){return '<svg class="ci" viewBox="0 0 64 64" aria-hidden="true"><path d="'+(ICON[c]||ICON.Kultur)+'"/></svg>'}
-  function motif(e){return MOTIF[/silvester|feuerwerk|jahreswechsel/i.test(e.title)?'Fest':e.cat]||MOTIF.Kultur}
+  function kind(e){return /silvester|feuerwerk|jahreswechsel|stadtfest/i.test(e.title)?'Fest':MOTIF[e.cat]?e.cat:'Kultur'}
   function art(e){return '<span class="noimg" role="img" aria-label="'+esc(e.cat)+'">'+icon(e.cat)+'</span>'}
   function clock(t){return !t?'':t.slice(-3)===':00'?(+t.slice(0,2))+' Uhr':t+' Uhr'}
   function when(e){var n=days(e);return (n===0?'Heute':n===1?'Morgen':short(e.date))+(e.t?' · '+clock(e.t):'')}
   function ad(e){return e.tier!=='free'?' <span class="ad">Anzeige</span>':''}
-  function tip(e,i){return '<a class="ev tip c'+(i%4)+'" href="'+esc(e.url||'#')+'" data-i="'+e.i+'"><svg viewBox="35 10 276 165" aria-hidden="true"><path d="'+motif(e)+'"/></svg><span class="tt"><span class="tw">'+when(e)+'</span><b>'+esc(e.title)+'</b><span class="to">'+esc(e.town||e.place)+' · '+esc(e.price)+ad(e)+'</span></span></a>'}
+  function tip(e){return '<a class="ev tip c-'+TONE[kind(e)]+'" href="'+esc(e.url||'#')+'" data-i="'+e.i+'"><svg viewBox="35 10 276 165" aria-hidden="true"><path d="'+MOTIF[kind(e)]+'"/></svg><span class="tt"><span class="tw">'+when(e)+'</span><b>'+esc(e.title)+'</b><span class="to">'+esc(e.town||e.place)+' · '+esc(e.price)+ad(e)+'</span></span></a>'}
   function pic(e,badge){return '<div class="pic">'+thumb(e)+'<span class="chipdate">'+short(e.date)+' · '+e.t+'</span>'+(badge?'<span class="chipbadge">'+badge+'</span>':'')+'</div>'}
   function badgeOf(e){return e.tier==='premium'?'Premium':e.tier==='top'?'Top':''}
   function loc(e){return (e.town&&e.place.toLowerCase().indexOf(e.town.toLowerCase())>-1)?e.place:(e.place+', '+e.town)}
