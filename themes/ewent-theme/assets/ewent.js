@@ -1,4 +1,18 @@
 (function(){
+  /* Der Fluss: eine durchgehende Kurve durch alle Punkte. In jedem Punkt läuft sie senkrecht, darum gibt es keine Knicke. */
+  function flow(box,sel){
+    if(!box)return;
+    var top=box.getBoundingClientRect().top,d='',c='',px,py,old=box.querySelector(':scope>.flow');
+    if(old)old.remove();
+    box.querySelectorAll(sel).forEach(function(el,i){
+      var r=el.getBoundingClientRect(),x=i%2?51:13,y=Math.round(r.top-top+r.height/2),k=(y-py)*.52;
+      d+=i?'C'+px+' '+(py+k)+' '+x+' '+(y-k)+' '+x+' '+y:'M'+x+' '+y;
+      c+='<circle cx="'+x+'" cy="'+y+'" r="9"/>';px=x;py=y;
+    });
+    if(d)box.insertAdjacentHTML('afterbegin','<svg class="flow" width="64" height="'+box.offsetHeight+'" aria-hidden="true"><path d="'+d+'"/>'+c+'</svg>');
+  }
+  function flowWatch(box,sel){if(!box)return;flow(box,sel);if(window.ResizeObserver)new ResizeObserver(function(){flow(box,sel)}).observe(box)}
+  flowWatch(document.querySelector('.evpage .facts'),':scope>div');
   if(!document.getElementById('list'))return;
   var CATS=['Wein','Kulinarik','Musik','Markt','Kultur','Familie','Sport'];
   var TOWNS=['Krems','Stein','Dürnstein','Spitz','Weißenkirchen','Furth bei Göttweig','Langenlois','Gobelsburg','Traismauer','Herzogenburg'];
@@ -151,6 +165,7 @@
     document.querySelectorAll('#regBox button').forEach(function(b){b.setAttribute('aria-pressed',F.reg===b.dataset.reg)});
     document.querySelectorAll('.ev').forEach(function(b){b.onclick=function(ev){if(ev&&(ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey||ev.button>0))return;if(ev&&ev.preventDefault)ev.preventDefault();openDetail(EV[+b.dataset.i])}});
     var er=$('#empty-reset');if(er)er.onclick=resetAll;
+    flow($('#list'),'.rowev');
     var md=$('#moreDays');if(md)md.onclick=function(){MORE=true;render()};
   }
 
@@ -210,7 +225,7 @@
     var shareIc=$('#d_shareic');$('#d_share').onclick=shareIc.onclick=function(){var b=this,txt=e.title+' · '+lbl(e.date);if(navigator.share){navigator.share({url:e.url||location.href}).catch(function(){})}else{try{navigator.clipboard.writeText(txt+' '+(e.url||location.href))}catch(x){}if(b.id==='d_share'){b.textContent='Kopiert';setTimeout(function(){b.textContent='Teilen'},1600)}}};
     $('#d_cal').onclick=function(){var b=this;try{var blob=new Blob([ics(e)],{type:'text/calendar'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='event.ics';document.body.appendChild(a);a.click();a.remove()}catch(x){}b.textContent='Geladen';setTimeout(function(){b.textContent='Kalender'},1600)};
     s.querySelectorAll('[data-mi]').forEach(function(b){b.onclick=function(){openDetail(EV[+b.dataset.mi]);$('#detailSheet').scrollTop=0}});
-    openScrim('#detailScrim');
+    openScrim('#detailScrim');flow(s.querySelector('.facts'),':scope>div');
   }
 
   function ics(e){var p=function(n){return (n<10?'0':'')+n},h=e.t.split(':'),ymd=e.date.getFullYear()+p(e.date.getMonth()+1)+p(e.date.getDate()),st=ymd+'T'+h[0]+h[1]+'00',en=ymd+'T'+p((+h[0]+2)%24)+h[1]+'00';return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//ewent.//DE','BEGIN:VEVENT','UID:'+e.i+'@ewent.','DTSTAMP:'+st,'DTSTART:'+st,'DTEND:'+en,'SUMMARY:'+e.title,'LOCATION:'+e.place+', '+e.town,'DESCRIPTION:'+e.desc,'END:VEVENT','END:VCALENDAR'].join('\r\n')}
@@ -342,7 +357,7 @@
   $('#regBox').innerHTML='<svg viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="M-400 30H50C100 30 100 70 150 70C200 70 200 30 250 30C300 30 300 70 350 70H800"/></svg>'+Object.keys(REG).map(function(r){return '<button type="button" data-reg="'+r+'" aria-pressed="false"><i></i><span>'+r+'</span></button>'}).join('');
   $('#regBox').onclick=function(ev){var b=ev.target.closest('[data-reg]');if(!b)return;F.reg=F.reg===b.dataset.reg?'':b.dataset.reg;F.cats=[];F.towns=[];F.time='all';F.date='';render();toList()};
 
-  render();
+  render();flowWatch($('#list'),'.rowev');
   if(location.hash==='#submit'){openSubmit()}
   function hashWeekend(){if(location.hash==='#wochenende'){F.time='weekend';render();toList()}}
   hashWeekend();window.addEventListener('hashchange',hashWeekend);
