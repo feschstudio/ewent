@@ -165,8 +165,9 @@ main{padding-top:10px}
 .nlint{border:0;margin:24px 0 0;padding:0;min-width:0}
 .nlint legend{padding:0;margin-bottom:12px;font-weight:600}
 .nlint legend span{margin-left:4px;font-weight:400;color:#C6CFF5}
-.nlrow{display:flex;flex-wrap:wrap;gap:8px}
-.nlchip{position:relative}
+.nlrow{display:flex;gap:8px;overflow-x:auto;margin:-4px -24px;padding:4px 24px;scroll-padding:0 24px;scrollbar-width:none}
+.nlrow::-webkit-scrollbar{display:none}
+.nlchip{position:relative;flex:none}
 .nlchip input{position:absolute;opacity:0;width:1px;height:1px}
 .nlchip span{display:inline-flex;align-items:center;min-height:44px;padding:0 17px;border-radius:999px;background:rgba(255,255,255,.13);font-size:16px;font-weight:600;cursor:pointer;transition:background .15s}
 .nlchip span:hover{background:rgba(255,255,255,.24)}
@@ -464,6 +465,7 @@ select.in{appearance:none;-webkit-appearance:none;padding-right:46px;background:
   .nlart{position:absolute;left:0;bottom:0;width:300px;margin:0 0 0 70px}
   .nltxt{align-self:start;padding-bottom:180px}
   .nlint{margin-top:0}
+  .nlrow{flex-wrap:wrap;overflow:visible;margin:0;padding:0}
   footer{padding-top:72px;margin-top:112px}
   footer .wm{width:128px}
   .ftop{display:flex;justify-content:space-between;align-items:flex-start}
