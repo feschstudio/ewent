@@ -260,10 +260,10 @@ footer .wm{width:104px;color:var(--paper)}
 .clr{flex:none;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:var(--paper);font-size:20px;line-height:1}
 .plus{flex:none;display:grid;place-items:center;width:48px;height:48px;padding:0;border:0;border-radius:50%;background:var(--accent);color:#fff}
 .plus svg{stroke-width:2.6!important}
-.golist{pointer-events:auto;position:absolute;right:20px;bottom:calc(100% + 12px);display:grid;place-items:center;width:52px;height:52px;padding:0;border:0;border-radius:50%;background:#fff;color:var(--accent);box-shadow:0 8px 26px rgba(11,20,87,.24);transition:opacity .2s,transform .25s}
-.golist svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .25s}
+.golist{pointer-events:auto;display:flex;align-items:center;gap:8px;width:max-content;min-height:46px;margin:0 auto 16px;padding:0 20px 0 15px;border:0;border-radius:999px;background:#fff;color:var(--accent);font-size:16px;font-weight:600;box-shadow:0 8px 26px rgba(11,20,87,.28);transition:opacity .2s,transform .25s}
+.golist svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;transition:transform .25s}
 .golist.up svg{transform:rotate(180deg)}
-.golist.off{opacity:0;transform:scale(.6);pointer-events:none}
+.golist.off{opacity:0;transform:translateY(12px);pointer-events:none}
 @media(hover:hover){.golist:hover{background:var(--accent-soft)}}
 .toast{position:fixed;left:14px;right:14px;bottom:calc(90px + env(safe-area-inset-bottom));z-index:1000;max-width:480px;margin:0 auto;padding:14px 20px;border-radius:22px;background:var(--ink);color:#fff;font-size:16px;text-align:center}
 
