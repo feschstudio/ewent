@@ -1,12 +1,14 @@
 <?php get_header(); ?>
 
-<section class="wrap herowrap">
-  <div class="hero2">
+<section class="hero">
+  <div class="wrap">
     <h1>Was ist los in der Region Krems?</h1>
-    <p>Wachau, Kremstal, Kamptal, Traisental</p>
+    <?php echo ewent_skyline(); ?>
   </div>
 </section>
 
+<div class="wrap" id="featuredBox"></div>
+<div class="wrap lhead" id="events"><h2 id="listTitle">Alle Events</h2><span id="listCount"></span></div>
 <div class="filters">
   <div class="wrap">
     <div class="bar">
@@ -17,8 +19,8 @@
   </div>
 </div>
 
-<main class="wrap">
-  <div id="weekBox"></div><div id="featuredBox"></div><div id="longBox"></div>
+<main>
+  <div class="wrap">
   <div id="list" class="pending"><noscript><style>#list.pending{min-height:0}</style><?php
 	if ( function_exists( 'ewent_occurrences' ) ) {
 		echo '<ul>';
@@ -28,17 +30,21 @@
 		echo '</ul>';
 	}
   ?></noscript></div>
+  <div id="longBox"></div><div id="weekBox"></div>
+  <section class="cats"><h2>Was interessiert dich?</h2><div class="catgrid" id="catBox"></div></section>
+  </div>
+  <section class="valleys"><div class="wrap"><h2>Vier Täler, ein Kalender</h2><div class="vline" id="regBox"></div></div></section>
 
   <?php if ( apply_filters( 'ewent_show_newsletter', false ) ) : ?>
-  <section class="nlbox" id="newsletter"><span class="label">Newsletter</span><h2>Dein Wochenende in der Region Krems</h2><p>Jeden Donnerstag eine kurze Mail mit den besten Tipps fürs Wochenende. Kostenlos, jederzeit abbestellbar.</p>
+  <div class="wrap"><section class="nlbox" id="newsletter"><span class="label">Newsletter</span><h2>Dein Wochenende in der Region Krems</h2><p>Jeden Donnerstag eine kurze Mail mit den besten Tipps fürs Wochenende. Kostenlos, jederzeit abbestellbar.</p>
   <?php if ( isset( $_GET['newsletter'] ) && 'bestaetigt' === $_GET['newsletter'] ) : ?>
   <div class="nldone" role="status"><span class="tick" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><h3>Du bist dabei!</h3><p>Ab nächstem Donnerstag bekommst du die besten Tipps fürs Wochenende in der Region Krems.</p><a class="btn ghost" href="<?php echo esc_url( home_url( '/#wochenende' ) ); ?>">Was ist dieses Wochenende los? <span aria-hidden="true">→</span></a></div>
   <?php else : ?>
   <form class="nlwrap" id="nlform" novalidate><fieldset class="nlint"><legend>Was interessiert dich? <span>optional</span></legend><div class="nlrow"><?php foreach ( ewent_nl_interests() as $k => $label ) : ?><label class="nlchip"><input type="checkbox" name="interests" value="<?php echo esc_attr( $k ); ?>"><span><?php echo esc_html( $label ); ?></span></label><?php endforeach; ?></div></fieldset><div class="nl"><input type="email" id="nlmail" placeholder="Deine E-Mail" aria-label="E-Mail für den Newsletter" autocomplete="email"><button class="btn accent" type="submit">Anmelden</button></div><input type="text" name="website" id="nlhp" tabindex="-1" autocomplete="off" aria-hidden="true" class="hp"></form><small id="nlmsg">Du bekommst gleich eine Mail zum Bestätigen. Mehr dazu in der <a href="<?php echo esc_url( ewent_page_url( 'datenschutz' ) ); ?>" style="color:inherit">Datenschutzerklärung</a>.</small>
-  <?php endif; ?></section>
+  <?php endif; ?></section></div>
   <?php endif; ?>
-  <section class="packs" id="pakete">
-    <span class="label">Für Veranstalter</span>
+  <section class="missing"><div class="wrap"><h2>Dein Event fehlt?</h2><div><p>Trag es gratis ein. In ein paar Minuten ist es online.</p><button type="button" class="btn" data-open-submit>Event gratis eintragen</button></div></div></section>
+  <section class="packs wrap" id="pakete">
     <h2>Mehr Aufmerksamkeit für dein Event</h2>
     <p class="lead">Der Eintrag ist gratis. Soll dein Event mehr Leute erreichen, wähle ein Paket pro Event.</p>
     <div class="pgrid" id="packGrid"></div>

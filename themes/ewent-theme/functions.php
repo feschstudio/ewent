@@ -3,7 +3,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'EWENT_THEME_VERSION', '0.7.78' );
+define( 'EWENT_THEME_VERSION', '0.8.0' );
 
 add_action( 'after_setup_theme', function () {
 	add_theme_support( 'title-tag' );
@@ -56,10 +56,10 @@ function ewent_theme_data() {
 add_action( 'wp_head', function () {
 	$i = get_template_directory_uri() . '/assets/icons/';
 	$fo = get_template_directory_uri() . '/assets/fonts/';
-	foreach ( array( 'bricolage-grotesque-latin-wght-normal', 'dm-sans-latin-400-normal', 'dm-sans-latin-500-normal' ) as $fn ) {
+	foreach ( array( 'funnel-display-latin-wght-normal', 'funnel-sans-latin-wght-normal' ) as $fn ) {
 		echo '<link rel="preload" href="' . esc_url( $fo . $fn . '.woff2' ) . '" as="font" type="font/woff2" crossorigin>' . "\n";
 	}
-	echo '<meta name="theme-color" content="#F6F3E8">' . "\n";
+	echo '<meta name="theme-color" content="#1B39E0">' . "\n";
 	echo '<link rel="icon" type="image/png" sizes="32x32" href="' . esc_url( $i . 'favicon-32.png' ) . '">' . "\n";
 	echo '<link rel="icon" type="image/png" sizes="64x64" href="' . esc_url( $i . 'favicon-64.png' ) . '">' . "\n";
 	if ( ! function_exists( 'ewent_seo_meta' ) ) {
@@ -86,8 +86,8 @@ add_action( 'init', function () {
 		'start_url'        => home_url( '/' ),
 		'scope'            => home_url( '/' ),
 		'display'          => 'standalone',
-		'background_color' => '#F6F3E8',
-		'theme_color'      => '#F6F3E8',
+		'background_color' => '#1B39E0',
+		'theme_color'      => '#1B39E0',
 		'lang'             => 'de-AT',
 		'icons'            => array(
 			array( 'src' => $i . 'icon-192.png', 'sizes' => '192x192', 'type' => 'image/png', 'purpose' => 'any' ),
@@ -214,3 +214,18 @@ add_filter( 'the_content', function ( $c ) {
 		. '<p>Bildnachweis: Ist beim Event kein Urheber angegeben, wird der Veranstalter als Bildquelle genannt. Wer eine Rechtsverletzung vermutet, schreibt bitte an <a href="mailto:info@ewent.at">info@ewent.at</a>. Wir prüfen den Hinweis und entfernen Inhalte, wenn nötig, rasch.</p>'
 		. '<p>Für Inhalte externer Seiten (z. B. Ticket-Links) sind allein deren Betreiber verantwortlich.</p></div>';
 } );
+
+
+/* ------------------------------------------------------------------
+ * Donau-Design: Logo und Krems-Skyline als Linie (Farbe = currentColor).
+ * ------------------------------------------------------------------ */
+
+/** Wortmarke. Der Punkt bleibt immer rosa. */
+function ewent_logo( $class = 'wm' ) {
+	return '<svg class="' . esc_attr( $class ) . '" viewBox="-6 -96 1062 312" role="img" aria-label="ewent."><path fill="none" stroke="currentColor" stroke-width="30" stroke-linecap="round" stroke-linejoin="round" d="M12 110H92C126 110 146 92 146 60C146 24 118 0 84 0C40 0 10 40 10 98C10 160 46 200 98 200C160 200 200 130 216 0C206 90 214 200 266 200C314 200 326 120 328 36C330 120 342 200 390 200C440 200 456 100 452 0C456 60 474 110 520 110H590C624 110 644 92 644 60C644 24 616 0 582 0C538 0 508 40 508 98C508 160 544 200 596 200C658 200 700 130 714 0V200V104C714 40 744 0 792 0C838 0 854 34 854 84V140C854 180 872 200 902 200C936 200 950 174 950 138V-80M898 0H1002"/><circle cx="1026" cy="185" r="30" fill="#FF9DB0"/></svg>';
+}
+
+/** Skyline: Steinertor, Dom der Wachau, Piaristenkirche, Göttweig, darunter die Donau. */
+function ewent_skyline() {
+	return '<svg class="skyline" viewBox="0 -4 390 188" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"><path class="ext" d="M-3000 148H-60M-60 161C-90 161 -90 169 -120 169C-150 169 -150 161 -180 161C-210 161 -210 169 -240 169C-270 169 -270 161 -300 161C-330 161 -330 169 -360 169C-390 169 -390 161 -420 161C-450 161 -450 169 -480 169C-510 169 -510 161 -540 161C-570 161 -570 169 -600 169C-630 169 -630 161 -660 161C-690 161 -690 169 -720 169C-750 169 -750 161 -780 161C-810 161 -810 169 -840 169C-870 169 -870 161 -900 161C-930 161 -930 169 -960 169C-990 169 -990 161 -1020 161C-1050 161 -1050 169 -1080 169C-1110 169 -1110 161 -1140 161C-1170 161 -1170 169 -1200 169C-1230 169 -1230 161 -1260 161C-1290 161 -1290 169 -1320 169C-1350 169 -1350 161 -1380 161C-1410 161 -1410 169 -1440 169C-1470 169 -1470 161 -1500 161C-1530 161 -1530 169 -1560 169C-1590 169 -1590 161 -1620 161C-1650 161 -1650 169 -1680 169C-1710 169 -1710 161 -1740 161C-1770 161 -1770 169 -1800 169C-1830 169 -1830 161 -1860 161C-1890 161 -1890 169 -1920 169C-1950 169 -1950 161 -1980 161C-2010 161 -2010 169 -2040 169C-2070 169 -2070 161 -2100 161C-2130 161 -2130 169 -2160 169C-2190 169 -2190 161 -2220 161C-2250 161 -2250 169 -2280 169C-2310 169 -2310 161 -2340 161C-2370 161 -2370 169 -2400 169C-2430 169 -2430 161 -2460 161C-2490 161 -2490 169 -2520 169C-2550 169 -2550 161 -2580 161C-2610 161 -2610 169 -2640 169C-2670 169 -2670 161 -2700 161C-2730 161 -2730 169 -2760 169C-2790 169 -2790 161 -2820 161C-2850 161 -2850 169 -2880 169C-2910 169 -2910 161 -2940 161C-2970 161 -2970 169 -3000 169"/><path class="sky" pathLength="1" d="M-60 148H8V126H4L18 94L32 126H28V138H44V104C44 92 52 92 52 82L58 62L64 82C64 92 72 92 72 104V138H88V126H84L98 94L112 126H108V138H126V86C126 74 134 74 134 64C127 58 132 48 138 38C144 48 149 58 142 64C142 74 150 74 150 86V118H155L161 104H188L195 118V130C206 130 204 116 214 116V94L224 68H256V34L260 22L265 34L271 2L277 34L282 22L286 34V116C298 116 298 140 310 140C322 140 320 120 332 120V106L337 97L342 106V113H352V106L357 97L362 106V120C376 120 383 132 383 145C383 160 374 169 360 169C330 169 330 161 300 161C270 161 270 169 240 169C210 169 210 161 180 161C150 161 150 169 120 169C90 169 90 161 60 161C30 161 30 169 0 169C-30 169 -30 161 -60 161M58 148V130M228 116V100M240 116V100M271 62V52"/></g><circle class="sun" cx="335" cy="52" r="15" fill="#FF9DB0"/></svg>';
+}
