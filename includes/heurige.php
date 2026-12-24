@@ -253,12 +253,17 @@ function ewent_heu_sort( $runs ) {
  */
 function ewent_heu_import( $csv ) {
 	$res = array( 'new' => 0, 'upd' => 0, 'runs' => 0, 'err' => array() );
-	$csv = preg_replace( '/^\xEF\xBB\xBF/', '', $csv );
+	$csv = ltrim( preg_replace( '/^\xEF\xBB\xBF/', '', $csv ) );
 	if ( ! mb_check_encoding( $csv, 'UTF-8' ) ) {
 		$csv = mb_convert_encoding( $csv, 'UTF-8', 'Windows-1252' );
 	}
 	$first = strtok( $csv, "\r\n" );
-	$sep   = substr_count( (string) $first, ';' ) >= substr_count( (string) $first, ',' ) ? ';' : ',';
+	$sep   = ';';
+	foreach ( array( ',', "\t" ) as $s ) { // Tabulator: aus Excel, Numbers oder Sheets kopiert
+		if ( substr_count( (string) $first, $s ) > substr_count( (string) $first, $sep ) ) {
+			$sep = $s;
+		}
+	}
 	$fh    = fopen( 'php://temp', 'r+' );
 	fwrite( $fh, $csv );
 	rewind( $fh );
@@ -357,14 +362,20 @@ function ewent_heu_page() {
 			update_option( 'ewent_heu_hide', array_values( array_map( 'sanitize_text_field', wp_unslash( (array) ( $_POST['hide'] ?? array() ) ) ) ) );
 			$note = '<div class="notice notice-success"><p>Gespeichert.</p></div>';
 		} elseif ( isset( $_POST['import'] ) ) {
-			$f = isset( $_FILES['csv'] ) ? $_FILES['csv'] : null;
-			if ( ! $f || UPLOAD_ERR_OK !== (int) $f['error'] || ! is_uploaded_file( $f['tmp_name'] ) || $f['size'] > 5 * MB_IN_BYTES ) {
-				$note = '<div class="notice notice-error"><p>Bitte eine CSV-Datei bis 5 MB auswählen.</p></div>';
+			$f    = isset( $_FILES['csv'] ) ? $_FILES['csv'] : null;
+			$text = isset( $_POST['liste'] ) ? trim( (string) wp_unslash( $_POST['liste'] ) ) : ''; // Felder werden beim Einlesen einzeln bereinigt
+			if ( $f && UPLOAD_ERR_OK === (int) $f['error'] && is_uploaded_file( $f['tmp_name'] ) && $f['size'] <= 5 * MB_IN_BYTES ) {
+				$text = (string) file_get_contents( $f['tmp_name'] );
+			}
+			if ( '' === $text ) {
+				$note = '<div class="notice notice-error"><p>Bitte eine CSV-Datei bis 5 MB auswählen oder die Liste einfügen.</p></div>';
+			} elseif ( 0 === strpos( $text, 'PK' ) ) {
+				$note = '<div class="notice notice-error"><p>Das ist eine Excel- oder Numbers-Datei. Bitte als CSV speichern oder die Zeilen kopieren und unten einfügen.</p></div>';
 			} else {
 				if ( function_exists( 'set_time_limit' ) ) {
 					@set_time_limit( 300 );
 				}
-				$r    = ewent_heu_import( (string) file_get_contents( $f['tmp_name'] ) );
+				$r    = ewent_heu_import( $text );
 				$note = '<div class="notice notice-' . ( $r['runs'] ? 'success' : 'error' ) . '"><p>' . esc_html( $r['new'] . ' Heurige neu, ' . $r['upd'] . ' aktualisiert, ' . $r['runs'] . ' Zeiträume übernommen.' ) . '</p>' . ( $r['err'] ? '<ul style="list-style:disc;padding-left:20px"><li>' . implode( '</li><li>', array_map( 'esc_html', array_slice( $r['err'], 0, 30 ) ) ) . '</li></ul>' : '' ) . '</div>';
 			}
 		}
@@ -394,7 +405,8 @@ function ewent_heu_page() {
 	<hr><form method="post" enctype="multipart/form-data"><?php wp_nonce_field( 'ewent_heu', 'ewent_heu_nonce' ); ?>
 	<h2>Termine importieren</h2>
 	<p>CSV mit einer Zeile pro Zeitraum. Spalten: <code>Name, Ort, von, bis, Uhrzeit, Hinweis, Adresse, Telefon, Gemeinde, Quelle</code>.<br>Bei Heurigen in der Datei werden die Termine des enthaltenen Jahres ersetzt. Alle anderen bleiben unverändert.</p>
-	<p><input type="file" name="csv" accept=".csv,text/csv" required></p>
+	<p><label><b>Datei auswählen</b><br><input type="file" name="csv" style="max-width:100%;padding:10px 0"></label></p>
+	<p><label><b>Oder Liste hier einfügen</b><br>Alles samt Kopfzeile kopieren, aus der CSV-Datei oder direkt aus der Tabelle.<br><textarea name="liste" rows="6" class="large-text code" placeholder="Name;Ort;von;bis;Uhrzeit;Hinweis;Adresse;Telefon;Gemeinde;Quelle"></textarea></label></p>
 	<?php submit_button( 'Importieren', 'secondary', 'import' ); ?></form></div>
 	<?php
 }
