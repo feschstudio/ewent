@@ -357,10 +357,10 @@
   window.addEventListener('online',function(){toast('');render()});
   /* Jede neue Auswahl beginnt oben bei „Alle Events“. Sofort statt weich, damit nichts hin- und herläuft. */
   function toList(){var l=document.querySelector('.evlist');if(!l)return;window.scrollTo({top:Math.ceil(l.getBoundingClientRect().top+window.scrollY),behavior:'instant'})}
-  $('#catBox').innerHTML=CATS.map(function(c){return '<button type="button" data-cat="'+c+'" aria-pressed="false">'+icon(c)+'<span>'+(c==='Markt'?'Märkte':c)+'</span></button>'}).join('');
+  /* Endloses Band: Alle Motive hängen an derselben Linie (Grundlinie y=150), zwei gleiche Stücke laufen hintereinander. */
+  $('#catBox').innerHTML='<div class="crun">'+[0,1].map(function(n){return '<div class="cset"'+(n?' aria-hidden="true"':'')+'>'+CATS.map(function(c){return '<button type="button" data-cat="'+c+'" aria-pressed="false"'+(n?' tabindex="-1"':'')+'><svg viewBox="35 22 276 134" aria-hidden="true"><path d="'+MOTIF[c]+'"/></svg><span>'+(c==='Markt'?'Märkte':c)+'</span></button>'}).join('')+'</div>'}).join('')+'</div>';
   $('#catBox').onclick=function(ev){var b=ev.target.closest('[data-cat]');if(!b)return;var on=F.cats.length===1&&F.cats[0]===b.dataset.cat;F.cats=on?[]:[b.dataset.cat];F.time='all';F.date='';F.reg='';F.towns=[];render();toList()};
-  /* Endloses Band: zwei gleiche Stücke nebeneinander, die Welle passt am Übergang genau zusammen. */
-  $('#regBox').innerHTML='<div class="vrun">'+[0,1].map(function(n){return '<div class="vtile"'+(n?' aria-hidden="true"':'')+'><svg viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="M-1 50.8L0 50C12.5 40 25 30 50 30C100 30 100 70 150 70C200 70 200 30 250 30C300 30 300 70 350 70C375 70 387.500 60 400 50L401 49.2"/></svg>'+Object.keys(REG).map(function(r){return '<button type="button" data-reg="'+r+'" aria-pressed="false"'+(n?' tabindex="-1"':'')+'><i></i><span>'+r+'</span></button>'}).join('')+'</div>'}).join('')+'</div>';
+  $('#regBox').innerHTML='<svg viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="M-400 30H50C100 30 100 70 150 70C200 70 200 30 250 30C300 30 300 70 350 70H800"/></svg>'+Object.keys(REG).map(function(r){return '<button type="button" data-reg="'+r+'" aria-pressed="false"><i></i><span>'+r+'</span></button>'}).join('');
   $('#regBox').onclick=function(ev){var b=ev.target.closest('[data-reg]');if(!b)return;F.reg=F.reg===b.dataset.reg?'':b.dataset.reg;F.cats=[];F.towns=[];F.time='all';F.date='';render();toList()};
 
   render();flowWatch($('#list'),'.rowev');
@@ -370,8 +370,8 @@
     function upd(){wait=0;var t=l.getBoundingClientRect().top,n='golist'+(t<0?' up':'')+(t<=40&&t>-160?' off':'');if(n!==st){st=n;go.className=n;go.tabIndex=/off/.test(n)?-1:0}}
     go.onclick=function(){var t=l.getBoundingClientRect().top;if(Math.abs(t)>innerHeight*2)toList();else window.scrollTo({top:Math.ceil(t+window.scrollY),behavior:'smooth'})};
     upd();window.addEventListener('scroll',function(){if(!wait)wait=requestAnimationFrame(upd)},{passive:true});
-    /* Das Band der Täler läuft nur, wenn man es sieht. */
-    var v=$('#regBox');if(window.IntersectionObserver)new IntersectionObserver(function(e){v.classList.toggle('on',e[0].isIntersecting)}).observe(v);else v.classList.add('on');
+    /* Das Band der Bereiche läuft nur, wenn man es sieht. */
+    var v=$('#catBox');if(window.IntersectionObserver)new IntersectionObserver(function(e){v.classList.toggle('on',e[0].isIntersecting)}).observe(v);else v.classList.add('on');
   })();
   if(location.hash==='#submit'){openSubmit()}
   function hashWeekend(){if(location.hash==='#wochenende'){F.time='weekend';render();toList()}}
