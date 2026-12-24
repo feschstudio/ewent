@@ -134,7 +134,7 @@ function ewent_rest_submit( WP_REST_Request $r ) {
 	$tend = sanitize_text_field( $p['tend'] ?? '' );
 	$tend = preg_match( '/^\d{2}:\d{2}$/', $tend ) ? $tend : '';
 	$cat0 = sanitize_text_field( $p['cat'] ?? '' );
-	foreach ( array( 'place', 'town', 'desc', 'org', 'tel', 'credit', 'price' ) as $req ) {
+	foreach ( array( 'place', 'town', 'desc', 'org', 'tel', 'price' ) as $req ) {
 		if ( '' === trim( (string) ( $p[ $req ] ?? '' ) ) ) {
 			return new WP_Error( 'ewent_invalid', 'Bitte alle Pflichtfelder ausfüllen.', array( 'status' => 400 ) );
 		}
@@ -165,8 +165,9 @@ function ewent_rest_submit( WP_REST_Request $r ) {
 			$n++;
 		}
 	}
-	if ( ! ewent_valid_submitted_image( $p['img'] ?? '' ) ) {
-		return new WP_Error( 'ewent_img', 'Bitte lade ein Titelbild hoch (JPG, PNG oder WebP, max. 4 MB).', array( 'status' => 400 ) );
+	// Das Bild ist freiwillig; ohne zeigt ewent. das Linienmotiv der Kategorie.
+	if ( '' !== (string) ( $p['img'] ?? '' ) && ! ewent_valid_submitted_image( $p['img'] ) ) {
+		return new WP_Error( 'ewent_img', 'Das Bild passt nicht (JPG, PNG oder WebP, max. 4 MB).', array( 'status' => 400 ) );
 	}
 	if ( ewent_rate_limited( 'submit', 10 ) ) {
 		return new WP_Error( 'ewent_rate', 'Zu viele Einreichungen. Bitte versuch es später nochmal.', array( 'status' => 429 ) );
@@ -202,7 +203,7 @@ function ewent_rest_submit( WP_REST_Request $r ) {
 		error_log( 'ewent image: ' . $e->getMessage() );
 	}
 
-	// Automatisch live: nur mit Titelbild, ohne Links im Text und wenn entweder die Sicherheitsprüfung
+	// Automatisch live: nur ohne Links im Text und wenn entweder die Sicherheitsprüfung
 	// bestanden ist oder die Adresse schon früher einen veröffentlichten Eintrag hatte.
 	$text  = $title . ' ' . ( $p['desc'] ?? '' ) . ' ' . ( $p['org'] ?? '' ) . ' ' . ( $p['place'] ?? '' );
 	$links = (bool) preg_match( '#https?://|www\.|\.(com|net|ru|xyz|top|info)\b#i', $text );
@@ -215,7 +216,7 @@ function ewent_rest_submit( WP_REST_Request $r ) {
 		'meta_query'     => array( array( 'key' => '_ew_owner_email', 'value' => $mail ) ),
 	) );
 	$live = false;
-	if ( apply_filters( 'ewent_autopublish', true ) && ! $links && ( $ts_ok || $known ) && has_post_thumbnail( $id ) ) {
+	if ( apply_filters( 'ewent_autopublish', true ) && ! $links && ( $ts_ok || $known ) ) {
 		$live = ! is_wp_error( wp_update_post( array( 'ID' => $id, 'post_status' => 'publish' ), true ) );
 	}
 	$edit = admin_url( 'post.php?post=' . $id . '&action=edit' );
