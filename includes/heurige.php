@@ -343,6 +343,26 @@ function ewent_heu_import( $csv ) {
 	return $res;
 }
 
+/**
+ * Mitgelieferte Termine: verschlüsselt, weil das Repo öffentlich ist. Der Schlüssel steht nirgends im Code,
+ * er kommt einmal über den Import-Link (#code=...) oder das Feld und bleibt danach in den Einstellungen.
+ */
+function ewent_heu_pack_file() {
+	$f = glob( EWENT_DIR . 'data/heurige-*.enc' );
+	return $f ? end( $f ) : '';
+}
+
+function ewent_heu_unpack( $code ) {
+	$f   = ewent_heu_pack_file();
+	$raw = $f ? base64_decode( (string) file_get_contents( $f ), true ) : '';
+	if ( ! $raw || strlen( $raw ) < 45 || ! function_exists( 'openssl_decrypt' ) ) {
+		return '';
+	}
+	$key = hash_pbkdf2( 'sha256', $code, substr( $raw, 0, 16 ), 100000, 32, true );
+	$out = openssl_decrypt( substr( $raw, 44 ), 'aes-256-gcm', $key, OPENSSL_RAW_DATA, substr( $raw, 16, 12 ), substr( $raw, 28, 16 ) );
+	return false === $out ? '' : (string) gzdecode( $out );
+}
+
 /* ------------------------------------------------------------------
  * Admin
  * ------------------------------------------------------------------ */
@@ -361,6 +381,25 @@ function ewent_heu_page() {
 			update_option( 'ewent_heu_on', empty( $_POST['on'] ) ? '' : '1' );
 			update_option( 'ewent_heu_hide', array_values( array_map( 'sanitize_text_field', wp_unslash( (array) ( $_POST['hide'] ?? array() ) ) ) ) );
 			$note = '<div class="notice notice-success"><p>Gespeichert.</p></div>';
+		} elseif ( isset( $_POST['pack'] ) ) {
+			$code = isset( $_POST['code'] ) ? sanitize_text_field( wp_unslash( $_POST['code'] ) ) : '';
+			$code = '' !== $code ? $code : (string) get_option( 'ewent_heu_code', '' );
+			$text = ewent_heu_unpack( $code );
+			if ( '' === $text ) {
+				$note = '<div class="notice notice-error"><p>' . ( function_exists( 'openssl_decrypt' ) ? 'Der Code fehlt oder stimmt nicht. Bitte den Import-Link noch einmal öffnen.' : 'Dem Server fehlt die Erweiterung OpenSSL. Bitte die Liste unten einfügen.' ) . '</p></div>';
+			} else {
+				if ( function_exists( 'set_time_limit' ) ) {
+					@set_time_limit( 300 );
+				}
+				update_option( 'ewent_heu_code', $code, false );
+				$extra = '';
+				if ( ! ewent_heu_public() && ! get_posts( array( 'post_type' => 'ewent_heuriger', 'post_status' => 'any', 'posts_per_page' => 1, 'fields' => 'ids' ) ) ) {
+					update_option( 'ewent_heu_hide', array( 'Langenlois' ) );
+					$extra = ' Langenlois ist vorerst ausgeblendet, bis die Freigabe da ist.';
+				}
+				$r    = ewent_heu_import( $text );
+				$note = '<div class="notice notice-success"><p><b>' . esc_html( 'Fertig: ' . ( $r['new'] + $r['upd'] ) . ' Heurige mit ' . $r['runs'] . ' Zeiträumen importiert.' . $extra ) . '</b></p></div>';
+			}
 		} elseif ( isset( $_POST['import'] ) ) {
 			$f    = isset( $_FILES['csv'] ) ? $_FILES['csv'] : null;
 			$text = isset( $_POST['liste'] ) ? trim( (string) wp_unslash( $_POST['liste'] ) ) : ''; // Felder werden beim Einlesen einzeln bereinigt
@@ -393,6 +432,14 @@ function ewent_heu_page() {
 	$hide = ewent_heu_hidden_towns();
 	?>
 	<div class="wrap"><h1>Heurigenkalender</h1><?php echo $note; // phpcs:ignore ?>
+	<?php if ( ewent_heu_pack_file() ) : $saved = '' !== (string) get_option( 'ewent_heu_code', '' ); ?>
+	<form method="post" action="<?php echo esc_url( admin_url( 'edit.php?post_type=ewent_event&page=ewent-heurige' ) ); ?>" style="margin:16px 0 24px;padding:20px;background:#fff;border-left:4px solid #1B39E0"><?php wp_nonce_field( 'ewent_heu', 'ewent_heu_nonce' ); ?>
+	<h2 style="margin-top:0">Heurigentermine 2027</h2>
+	<p id="ewpack-t"><?php echo $towns ? 'Die Termine sind importiert. Ein weiterer Klick setzt sie auf den mitgelieferten Stand zurück.' : 'Ein Klick importiert alle Termine. Sichtbar wird für Besucher noch nichts.'; ?></p>
+	<p id="ewpack-c"<?php echo $saved ? ' hidden' : ''; ?>><label>Code<br><input type="text" name="code" class="regular-text" autocomplete="off" autocapitalize="off" spellcheck="false"></label></p>
+	<button type="submit" name="pack" value="1" class="button <?php echo $towns ? '' : 'button-primary'; ?>" style="min-height:52px;padding:6px 26px;font-size:17px">Alle Termine importieren</button></form>
+	<script>(function f(){if(!f.on){f.on=1;addEventListener('hashchange',f)}var m=location.hash.match(/code=([A-Za-z0-9]+)/);if(!m)return;document.querySelector('[name=code]').value=m[1];document.getElementById('ewpack-c').hidden=true;history.replaceState(null,'',location.pathname+location.search)})();</script>
+	<?php endif; ?>
 	<p><?php echo $towns ? esc_html( array_sum( $towns ) . ' Heurige aus ' . count( $towns ) . ' Gemeinden, Termine bis ' . wp_date( 'j. n. Y', strtotime( $last ) ) . '.' ) : 'Noch keine Heurigen importiert.'; ?>
 	<?php if ( $towns ) : ?> <a href="<?php echo esc_url( get_post_type_archive_link( 'ewent_heuriger' ) ); ?>" target="_blank">Ansehen</a> (vor dem Einschalten siehst nur du ihn)<?php endif; ?></p>
 	<?php if ( $towns && ewent_heu_missing() ) : ?><p>Noch ohne Termine: <?php echo esc_html( implode( ', ', ewent_heu_missing() ) ); ?>. Dieser Hinweis steht klein im Heurigenkalender und aktualisiert sich mit jedem Import.</p><?php endif; ?>
