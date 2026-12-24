@@ -67,7 +67,7 @@ button.region::after{content:"";width:7px;height:7px;border-right:2px solid;bord
 .snapwrap{position:relative}
 .snap{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 calc(var(--gutter)*-1);padding:0 var(--gutter);scroll-padding:0 var(--gutter);scrollbar-width:none}
 .snap::-webkit-scrollbar{display:none}
-.snap .ev{flex:none;scroll-snap-align:start}
+.snap .ev{flex:none;scroll-snap-align:none start}
 .snapnav{display:none}
 .tip{width:min(276px,76vw);display:flex;flex-direction:column;border-radius:var(--r);overflow:hidden;background:var(--bg);color:var(--fg)}
 .tip svg,.art svg{display:block;width:100%;fill:none;stroke:var(--ln);stroke-width:9;stroke-linecap:round;stroke-linejoin:round}
@@ -82,6 +82,9 @@ button.region::after{content:"";width:7px;height:7px;border-right:2px solid;bord
 .ad{display:inline-block;margin-left:4px;padding:1px 9px;border:1px solid;border-radius:999px;font-size:13px;line-height:1.4;white-space:nowrap}
 
 /* Alle Events */
+/* Beim Hinunterscrollen rastet die Seite einmal bei „Alle Events“ ein. Die Klasse setzt ewent.js, solange man darüber ist, damit man hinauf nicht festhängt. */
+html.catch{scroll-snap-type:y proximity}
+.evlist{scroll-snap-align:start;scroll-snap-stop:always}
 .lhead{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding-top:64px;scroll-margin-top:0}
 .lhead span{font-size:16px;color:var(--muted);white-space:nowrap}
 .filters{position:sticky;top:0;z-index:20;background:var(--paper);padding:14px 0 10px;margin-top:8px}

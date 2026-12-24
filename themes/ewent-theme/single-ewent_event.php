@@ -6,7 +6,7 @@ while ( have_posts() ) :
 	$dates = function_exists( 'ewent_get_dates' ) ? ewent_get_dates( $id ) : array();
 	$m     = function ( $k ) use ( $id ) { return (string) get_post_meta( $id, $k, true ); };
 	$place = $m( '_ew_place' ); $town = $m( '_ew_town' ); $cat = $m( '_ew_cat' ); $price = function_exists( 'ewent_price_label' ) ? ewent_price_label( $m( '_ew_price' ) ) : ( $m( '_ew_price' ) ?: 'Frei' );
-	$org   = $m( '_ew_org' ); $link = $m( '_ew_link' ); $tier = $m( '_ew_tier' ) ?: 'free'; $manual = '1' === $m( '_ew_manual' ); $end = $m( '_ew_time_end' );
+	$org   = $m( '_ew_org' ); $link = $m( '_ew_link' ); $tier = $m( '_ew_tier' ) ?: 'free'; $end = $m( '_ew_time_end' );
 	$dow   = array( 'Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag' );
 	$mon   = array( 'Jän','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez' );
 	$fmt   = function ( $d, $long = true ) use ( $dow, $mon ) { $t = strtotime( $d . ' 12:00' ); return ( $long ? $dow[ (int) gmdate( 'w', $t ) ] . ', ' : '' ) . (int) gmdate( 'j', $t ) . '. ' . $mon[ (int) gmdate( 'n', $t ) - 1 ]; };
@@ -59,9 +59,6 @@ while ( have_posts() ) :
   <div class="text">
   <?php $desc = trim( wp_strip_all_tags( get_the_content() ) ); if ( $desc ) : ?><h2>Worum geht’s?</h2><div class="desc"><?php echo esc_html( $desc ); ?></div><?php endif; ?>
   <?php $fly = (int) $m( '_ew_flyer' ); if ( $fly && wp_attachment_is_image( $fly ) ) : ?><div class="flyer"><h2>Flyer</h2><a href="<?php echo esc_url( wp_get_attachment_url( $fly ) ); ?>" target="_blank" rel="noopener"><?php echo wp_get_attachment_image( $fly, 'large' ); ?></a></div><?php endif; ?>
-  <?php if ( $manual ) : ?>
-  <div class="fnote"><b>Manuell angelegt.</b> Dieses Event haben wir manuell angelegt (alle Events im November und Dezember). Bei Änderungen schick uns bitte kurz eine Mail an <a href="mailto:info@ewent.at?subject=<?php echo rawurlencode( 'Änderung: ' . get_the_title() ); ?>">info@ewent.at</a>.</div>
-  <?php endif; ?>
   </div>
   </div>
 </main>

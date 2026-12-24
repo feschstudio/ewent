@@ -218,7 +218,6 @@
       (e.multi?'<details class="all"><summary>Alle '+e.dates.length+' Termine</summary><div>'+e.dates.map(function(x){return short(dd(x[0]))+' · '+x[1]+' Uhr'}).join('<br>')+'</div></details>':'')+
       (e.link?'<a class="btn block" target="_blank" rel="noopener nofollow" href="'+esc(e.link)+'">Tickets / Anmeldung</a>':'')+
       '<div class="dact"><button class="btn ghost" id="d_share" type="button">Teilen</button><button class="btn ghost" id="d_cal" type="button">Kalender</button><a class="btn ghost" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(e.place+', '+e.town)+'">Anfahrt</a></div>'+
-      (e.manual?'<div class="fnote"><b>Manuell angelegt.</b> Dieses Event haben wir manuell angelegt (alle Events im November und Dezember). Bei Änderungen schick uns bitte kurz eine Mail an <a href="mailto:info@ewent.at?subject='+encodeURIComponent('Änderung: '+e.title)+'">info@ewent.at</a>.</div>':'')+
       (more.length?'<div class="agrp"><span class="label">Mehr von '+esc(e.org)+'</span>'+more.map(function(x){return '<button class="wk" data-mi="'+x.i+'"><span class="wkpic">'+thumb(x)+'</span><span><b>'+esc(x.title)+'</b><small>'+short(x.date)+' · '+x.t+' Uhr</small></span></button>'}).join('')+'</div>':'')+
       '<p class="small">'+(e.image&&(e.credit||e.org)?'Bild: © '+esc(e.credit||e.org)+'. ':'')+'Angaben und Bilder stammen von den Veranstaltern. Für Inhalt, Richtigkeit und Bildrechte sind allein diese verantwortlich, nicht ewent. bzw. der Betreiber der Website.</p></div>';
     $('#dx').onclick=function(){closeScrim('#detailScrim')};
@@ -358,6 +357,12 @@
   $('#regBox').onclick=function(ev){var b=ev.target.closest('[data-reg]');if(!b)return;F.reg=F.reg===b.dataset.reg?'':b.dataset.reg;F.cats=[];F.towns=[];F.time='all';F.date='';render();toList()};
 
   render();flowWatch($('#list'),'.rowev');
+  /* Einrasten bei „Alle Events“: nur von oben kommend. */
+  (function(){
+    var l=document.querySelector('.evlist'),root=document.documentElement;if(!l)return;
+    function upd(){var t=l.getBoundingClientRect().top;if(t<=2)root.classList.remove('catch');else if(t>innerHeight*.75)root.classList.add('catch')}
+    upd();window.addEventListener('scroll',upd,{passive:true});
+  })();
   if(location.hash==='#submit'){openSubmit()}
   function hashWeekend(){if(location.hash==='#wochenende'){F.time='weekend';render();toList()}}
   hashWeekend();window.addEventListener('hashchange',hashWeekend);
