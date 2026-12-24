@@ -402,11 +402,13 @@
   $('#regBox').innerHTML='<svg viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="M-400 30H50C100 30 100 70 150 70C200 70 200 30 250 30C300 30 300 70 350 70H800"/></svg>'+Object.keys(REG).map(function(r){return '<button type="button" data-reg="'+r+'" aria-pressed="false"><i></i><span>'+r+'</span></button>'}).join('');
   $('#regBox').onclick=function(ev){var b=ev.target.closest('[data-reg]');if(!b)return;F.reg=F.reg===b.dataset.reg?'':b.dataset.reg;F.cats=[];F.towns=[];F.time='all';F.date='';render();toList()};
 
+  /* Schnellwahl im Header: frischer Start mit genau diesem Zeitraum. */
+  $('#hq').onclick=function(ev){var b=ev.target.closest('button');if(!b)return;F.time=b.dataset.t;F.date='';F.cats=[];F.towns=[];F.reg='';F.free=false;F.q='';$('#q').value='';render();toList()};
   render();flowWatch($('#list'),'.rowev');
   /* Pfeil zu „Alle Events“: zeigt hinunter oder hinauf, am Ziel ist er weg. Rechnet höchstens einmal pro Bild. */
   (function(){
     var l=document.querySelector('.evlist'),go=$('#goList'),wait=0,st='';if(!l||!go)return;
-    function upd(){wait=0;var t=l.getBoundingClientRect().top,n='golist'+(t<0?' up':'')+(t<=40&&t>-160?' off':'');if(n!==st){st=n;go.className=n;go.tabIndex=/off/.test(n)?-1:0}}
+    function upd(){wait=0;var t=l.getBoundingClientRect().top,n='golist'+(t<0?' up':'')+(t<innerHeight-190&&t>-160?' off':'');if(n!==st){st=n;go.className=n;go.tabIndex=/off/.test(n)?-1:0}}
     go.onclick=function(){var t=l.getBoundingClientRect().top;if(Math.abs(t)>innerHeight*2)toList();else window.scrollTo({top:Math.ceil(t+window.scrollY),behavior:'smooth'})};
     upd();window.addEventListener('scroll',function(){if(!wait)wait=requestAnimationFrame(upd)},{passive:true});
   })();

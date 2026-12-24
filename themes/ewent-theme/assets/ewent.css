@@ -40,8 +40,8 @@ header :focus-visible,.valleys :focus-visible,.evhead :focus-visible,footer :foc
 /* Kopf */
 .bnr{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;padding:8px var(--gutter);border:0;background:var(--rose);color:var(--ink);font-size:15px;font-weight:600;line-height:1.3}
 header{background:var(--accent);color:#fff}
-.head{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:76px}
-.wml{display:block;color:var(--paper);padding:10px 0}
+.head{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:62px}
+.wml{display:block;color:var(--paper);padding:8px 0}
 .wm{display:block;width:84px;height:auto}
 .hr{display:flex;align-items:center;gap:4px}
 .region{display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:0 12px;border:0;border-radius:999px;background:none;color:#fff;font-size:15px;font-weight:600;text-decoration:none}
@@ -49,9 +49,13 @@ button.region::after{content:"";width:7px;height:7px;border-right:2px solid;bord
 .hr .ibtn{width:44px;height:44px;background:none;color:#fff;margin-right:-10px}
 .hcta{display:none}
 .hero{background:var(--accent);color:#fff;overflow:hidden}
-.hero .wrap{position:relative;padding-top:18px;padding-bottom:210px}
-.hero h1{font-size:clamp(42px,11.4vw,54px);line-height:.98;letter-spacing:-.045em;max-width:11ch}
-.skyline{position:absolute;right:50%;transform:translateX(50%);bottom:12px;width:min(100vw,430px);height:auto;overflow:visible;color:var(--paper)}
+.hero .wrap{position:relative;padding-top:4px;padding-bottom:16px}
+.hero h1{font-size:clamp(32px,9vw,46px);line-height:.98;letter-spacing:-.045em}
+.hq{position:relative;display:flex;gap:8px;margin-top:132px}
+.hq button{min-height:46px;padding:0 18px;border:0;border-radius:999px;background:rgba(255,255,255,.17);color:#fff;font-size:16px;font-weight:600;transition:background .15s,color .15s}
+.hq button:active{background:var(--rose);color:var(--ink)}
+@media(hover:hover){.hq button:hover{background:var(--rose);color:var(--ink)}}
+.skyline{position:absolute;right:14px;bottom:74px;width:236px;height:auto;overflow:visible;color:var(--paper)}
 .sky{stroke-dasharray:1;animation:sky 2.4s cubic-bezier(.6,0,.3,1) both}
 .skyline .ext{animation:fade .5s both}
 .skyline .sun{animation:sun .6s 1.7s cubic-bezier(.3,1.6,.5,1) both;transform-box:fill-box;transform-origin:center}
@@ -60,8 +64,8 @@ button.region::after{content:"";width:7px;height:7px;border-right:2px solid;bord
 @keyframes fade{from{opacity:0}to{opacity:1}}
 
 /* Unsere Tipps */
-#featuredBox{padding-top:44px}
-#featuredBox h2{margin-bottom:22px}
+#featuredBox{padding-top:28px}
+#featuredBox h2{font-size:clamp(28px,7.4vw,52px);margin-bottom:14px}
 #featuredBox:empty{display:none}
 .ev{color:inherit;text-decoration:none;cursor:pointer}
 .snapwrap{position:relative}
@@ -69,21 +73,22 @@ button.region::after{content:"";width:7px;height:7px;border-right:2px solid;bord
 .snap::-webkit-scrollbar{display:none}
 .snap .ev{flex:none;scroll-snap-align:none start}
 .snapnav{display:none}
-.tip{width:min(276px,76vw);display:flex;flex-direction:column;border-radius:var(--r);overflow:hidden;background:var(--bg);color:var(--fg)}
+.tip{width:min(236px,64vw);display:flex;flex-direction:column;border-radius:24px;overflow:hidden;background:var(--bg);color:var(--fg)}
 .tip svg,.art svg{display:block;width:100%;fill:none;stroke:var(--ln);stroke-width:9;stroke-linecap:round;stroke-linejoin:round}
 .c-b{--bg:var(--accent);--fg:#fff;--ln:var(--rose)}
 .c-r{--bg:var(--rose);--fg:var(--ink);--ln:var(--accent)}
 .c-w{--bg:#fff;--fg:var(--ink);--ln:var(--accent)}
 .c-n{--bg:var(--ink);--fg:#fff;--ln:var(--rose)}
-.tt{display:flex;flex-direction:column;gap:6px;flex:1;padding:12px 22px 24px}
+.tip svg{height:100px}
+.tt{display:flex;flex-direction:column;gap:3px;flex:1;padding:8px 18px 18px}
 .tw{font-size:16px;font-weight:600}
-.tip b{font-family:var(--serif);font-weight:500;font-size:28px;line-height:1.04;letter-spacing:-.03em;overflow-wrap:break-word;hyphens:auto}
+.tip b{font-family:var(--serif);font-weight:500;font-size:23px;line-height:1.06;letter-spacing:-.03em;overflow-wrap:break-word;hyphens:auto}
 .to{margin-top:auto;padding-top:4px;font-size:16px}
 .ad{display:inline-block;margin-left:4px;padding:1px 9px;border:1px solid;border-radius:999px;font-size:13px;line-height:1.4;white-space:nowrap}
 
 /* Alle Events */
 .evlist{overflow-anchor:none}
-.lhead{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding-top:64px;scroll-margin-top:0}
+.lhead{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding-top:38px}
 .lhead span{font-size:16px;color:var(--muted);white-space:nowrap}
 .filters{position:sticky;top:0;z-index:20;background:var(--paper);padding:14px 0 10px;margin-top:8px}
 .bar{display:flex;align-items:center;gap:10px}
@@ -462,14 +467,20 @@ select.in{appearance:none;-webkit-appearance:none;padding-right:46px;background:
   .hr .ibtn{margin-right:0}
   .hcta{display:inline-flex;align-items:center;min-height:48px;padding:0 24px;border:0;border-radius:999px;background:var(--rose);color:var(--ink);font-size:16px;font-weight:600;text-decoration:none}
   .hcta:hover{background:var(--rose-dark)}
-  .hero .wrap{min-height:540px;padding-top:44px;padding-bottom:0}
+  .hero .wrap{min-height:460px;padding-top:28px;padding-bottom:0}
+  .hq{margin-top:30px}
+  .hq button{min-height:52px;padding:0 24px;font-size:17px}
   .hero h1{font-size:clamp(72px,7vw,92px);max-width:none;width:9.2em}
-  .skyline{right:var(--gutter);transform:none;width:620px;bottom:18px}
-  #featuredBox{padding-top:72px}
+  .skyline{right:var(--gutter);width:560px;bottom:18px}
+  #featuredBox{padding-top:60px}
+  #featuredBox h2{margin-bottom:22px}
+  .tip svg{height:150px}
+  .tip b{font-size:27px}
+  .tt{gap:6px;padding:12px 22px 24px}
   .tips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:0;padding:0;overflow:visible}
   .tip{width:auto;transition:transform .25s}
   .tip:hover{transform:translateY(-6px)}
-  .lhead{padding-top:96px}
+  .lhead{padding-top:80px}
   .chips{margin-left:0;padding-left:3px}
   #list{max-width:none}
   .dgrp{display:block}
