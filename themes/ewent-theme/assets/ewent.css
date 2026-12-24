@@ -82,13 +82,7 @@ button.region::after{content:"";width:7px;height:7px;border-right:2px solid;bord
 .ad{display:inline-block;margin-left:4px;padding:1px 9px;border:1px solid;border-radius:999px;font-size:13px;line-height:1.4;white-space:nowrap}
 
 /* Alle Events */
-/* Handy: Hinunter rastet die Seite fest ein: Kopf, Tipps, Alle Events. Danach nimmt ewent.js die Klasse weg, die Liste und der Weg hinauf laufen frei. */
 .evlist{overflow-anchor:none}
-@media(pointer:coarse){
-  html.catch{scroll-snap-type:y mandatory}
-  .catch header,.catch #featuredBox,.catch .evlist{scroll-snap-align:start;scroll-snap-stop:always}
-  .catch header{scroll-margin-top:300px}
-}
 .lhead{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding-top:64px;scroll-margin-top:0}
 .lhead span{font-size:16px;color:var(--muted);white-space:nowrap}
 .filters{position:sticky;top:0;z-index:20;background:var(--paper);padding:14px 0 10px;margin-top:8px}
@@ -149,8 +143,9 @@ main{padding-top:10px}
 /* Vier Täler */
 .valleys{margin-top:64px;padding:56px 0 44px;background:var(--accent);color:#fff;overflow:hidden}
 .vline{height:190px;margin-top:22px;overflow:hidden}
-.vrun{display:flex;width:200%;height:100%;animation:run 26s linear infinite}
-.vline:hover .vrun,.vline:active .vrun,.vline:focus-within .vrun{animation-play-state:paused}
+.vrun{display:flex;width:200%;height:100%;animation:run 26s linear infinite paused}
+.vline.on .vrun{animation-play-state:running;will-change:transform}
+.vline.on:hover .vrun,.vline.on:active .vrun,.vline.on:focus-within .vrun{animation-play-state:paused}
 .vtile{position:relative;flex:0 0 50%;height:100%}
 @keyframes run{to{transform:translateX(-50%)}}
 .vline svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}

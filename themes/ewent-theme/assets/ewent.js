@@ -356,7 +356,7 @@
   window.addEventListener('offline',function(){toast('Keine Verbindung. Du siehst den letzten Stand.')});
   window.addEventListener('online',function(){toast('');render()});
   /* Jede neue Auswahl beginnt oben bei „Alle Events“. Sofort statt weich, damit nichts hin- und herläuft. */
-  function toList(){var l=document.querySelector('.evlist');if(!l)return;document.documentElement.classList.remove('catch');window.scrollTo({top:Math.ceil(l.getBoundingClientRect().top+window.scrollY),behavior:'instant'})}
+  function toList(){var l=document.querySelector('.evlist');if(!l)return;window.scrollTo({top:Math.ceil(l.getBoundingClientRect().top+window.scrollY),behavior:'instant'})}
   $('#catBox').innerHTML=CATS.map(function(c){return '<button type="button" data-cat="'+c+'" aria-pressed="false">'+icon(c)+'<span>'+(c==='Markt'?'Märkte':c)+'</span></button>'}).join('');
   $('#catBox').onclick=function(ev){var b=ev.target.closest('[data-cat]');if(!b)return;var on=F.cats.length===1&&F.cats[0]===b.dataset.cat;F.cats=on?[]:[b.dataset.cat];F.time='all';F.date='';F.reg='';F.towns=[];render();toList()};
   /* Endloses Band: zwei gleiche Stücke nebeneinander, die Welle passt am Übergang genau zusammen. */
@@ -364,20 +364,14 @@
   $('#regBox').onclick=function(ev){var b=ev.target.closest('[data-reg]');if(!b)return;F.reg=F.reg===b.dataset.reg?'':b.dataset.reg;F.cats=[];F.towns=[];F.time='all';F.date='';render();toList()};
 
   render();flowWatch($('#list'),'.rowev');
-  /* Einrasten (Handy): aktiv, solange man vom Seitenanfang kommt. Bei „Alle Events“ angekommen wird es ausgeschaltet und erst ganz oben wieder scharf. */
+  /* Pfeil zu „Alle Events“: zeigt hinunter oder hinauf, am Ziel ist er weg. Rechnet höchstens einmal pro Bild. */
   (function(){
-    var l=document.querySelector('.evlist'),root=document.documentElement;if(!l)return;
-    var tm,go=$('#goList');
-    /* Erst ausschalten, wenn die Seite steht: sonst rutscht ein kräftiger Wisch durch. */
-    function rest(){if(l.getBoundingClientRect().top<=2)root.classList.remove('catch')}
-    function upd(){
-      var t=l.getBoundingClientRect().top;
-      if(window.scrollY<=2&&!document.querySelector('.scrim.open'))root.classList.add('catch');
-      clearTimeout(tm);tm=setTimeout(rest,140);
-      go.classList.toggle('up',t<0);go.classList.toggle('off',t<=40&&t>-160);go.tabIndex=go.classList.contains('off')?-1:0;
-    }
-    go.onclick=function(){var t=l.getBoundingClientRect().top;if(Math.abs(t)>innerHeight*2)toList();else{root.classList.remove('catch');window.scrollTo({top:Math.ceil(t+window.scrollY),behavior:'smooth'})}};
-    upd();window.addEventListener('scroll',upd,{passive:true});
+    var l=document.querySelector('.evlist'),go=$('#goList'),wait=0,st='';if(!l||!go)return;
+    function upd(){wait=0;var t=l.getBoundingClientRect().top,n='golist'+(t<0?' up':'')+(t<=40&&t>-160?' off':'');if(n!==st){st=n;go.className=n;go.tabIndex=/off/.test(n)?-1:0}}
+    go.onclick=function(){var t=l.getBoundingClientRect().top;if(Math.abs(t)>innerHeight*2)toList();else window.scrollTo({top:Math.ceil(t+window.scrollY),behavior:'smooth'})};
+    upd();window.addEventListener('scroll',function(){if(!wait)wait=requestAnimationFrame(upd)},{passive:true});
+    /* Das Band der Täler läuft nur, wenn man es sieht. */
+    var v=$('#regBox');if(window.IntersectionObserver)new IntersectionObserver(function(e){v.classList.toggle('on',e[0].isIntersecting)}).observe(v);else v.classList.add('on');
   })();
   if(location.hash==='#submit'){openSubmit()}
   function hashWeekend(){if(location.hash==='#wochenende'){F.time='weekend';render();toList()}}
