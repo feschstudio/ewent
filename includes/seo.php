@@ -208,7 +208,7 @@ function ewent_seo_meta() {
 		return;
 	}
 	$icons  = get_template_directory_uri() . '/assets/icons/';
-	$og_img = $icons . 'og-image.png';
+	$og_img = $icons . 'og-image.png?ver=' . EWENT_VERSION;
 	$title  = wp_get_document_title();
 	$url    = '';
 	$desc   = '';
@@ -257,7 +257,7 @@ function ewent_seo_meta() {
 			'@context' => 'https://schema.org',
 			'@graph'   => array(
 				array( '@type' => 'WebSite', '@id' => home_url( '/#website' ), 'url' => home_url( '/' ), 'name' => 'ewent.', 'description' => ewent_seo_home_desc(), 'inLanguage' => 'de-AT' ),
-				array( '@type' => 'Organization', '@id' => home_url( '/#org' ), 'name' => 'ewent.', 'url' => home_url( '/' ), 'logo' => $icons . 'icon-512.png', 'email' => 'info@ewent.at', 'sameAs' => array( 'https://www.instagram.com/ewent.at' ) ),
+				array( '@type' => 'Organization', '@id' => home_url( '/#org' ), 'name' => 'ewent.', 'url' => home_url( '/' ), 'logo' => $icons . 'icon-512.png?ver=' . EWENT_VERSION, 'email' => 'info@ewent.at', 'sameAs' => array_values( array_filter( array( get_option( 'ewent_ig', 'https://www.instagram.com/ewent.at' ), get_option( 'ewent_fb', 'https://www.facebook.com/share/1JnMTqeywW/' ) ) ) ) ),
 			),
 		) );
 	} elseif ( is_singular( 'ewent_event' ) ) {

@@ -60,12 +60,12 @@ add_action( 'wp_head', function () {
 		echo '<link rel="preload" href="' . esc_url( $fo . $fn . '.woff2' ) . '" as="font" type="font/woff2" crossorigin>' . "\n";
 	}
 	echo '<meta name="theme-color" content="#1B39E0">' . "\n";
-	echo '<link rel="icon" type="image/png" sizes="32x32" href="' . esc_url( $i . 'favicon-32.png' ) . '">' . "\n";
-	echo '<link rel="icon" type="image/png" sizes="64x64" href="' . esc_url( $i . 'favicon-64.png' ) . '">' . "\n";
+	echo '<link rel="icon" type="image/png" sizes="32x32" href="' . esc_url( $i . 'favicon-32.png?ver=' . EWENT_THEME_VERSION ) . '">' . "\n";
+	echo '<link rel="icon" type="image/png" sizes="64x64" href="' . esc_url( $i . 'favicon-64.png?ver=' . EWENT_THEME_VERSION ) . '">' . "\n";
 	if ( ! function_exists( 'ewent_seo_meta' ) ) {
-		echo '<meta property="og:image" content="' . esc_url( $i . 'og-image.png' ) . '">' . "\n";
+		echo '<meta property="og:image" content="' . esc_url( $i . 'og-image.png?ver=' . EWENT_THEME_VERSION ) . '">' . "\n";
 	}
-	echo '<link rel="apple-touch-icon" sizes="180x180" href="' . esc_url( $i . 'apple-touch-icon.png' ) . '">' . "\n";
+	echo '<link rel="apple-touch-icon" sizes="180x180" href="' . esc_url( $i . 'apple-touch-icon.png?ver=' . EWENT_THEME_VERSION ) . '">' . "\n";
 	echo '<link rel="manifest" href="' . esc_url( home_url( '/ewent-manifest.json' ) ) . '">' . "\n";
 	echo '<meta name="apple-mobile-web-app-capable" content="yes">' . "\n";
 	echo '<meta name="apple-mobile-web-app-title" content="ewent.">' . "\n";
@@ -74,7 +74,7 @@ add_action( 'wp_head', function () {
 /** Web-App-Manifest unter /ewent-manifest.json (ohne Rewrite-Regeln). */
 add_action( 'init', function () {
 	$path = wp_parse_url( isset( $_SERVER['REQUEST_URI'] ) ? wp_unslash( $_SERVER['REQUEST_URI'] ) : '', PHP_URL_PATH );
-	if ( ! $path || substr( $path, -19 ) !== '/ewent-manifest.json' ) {
+	if ( ! $path || ! str_ends_with( $path, '/ewent-manifest.json' ) ) {
 		return;
 	}
 	$i = get_template_directory_uri() . '/assets/icons/';
@@ -90,9 +90,9 @@ add_action( 'init', function () {
 		'theme_color'      => '#1B39E0',
 		'lang'             => 'de-AT',
 		'icons'            => array(
-			array( 'src' => $i . 'icon-192.png', 'sizes' => '192x192', 'type' => 'image/png', 'purpose' => 'any' ),
-			array( 'src' => $i . 'icon-512.png', 'sizes' => '512x512', 'type' => 'image/png', 'purpose' => 'any' ),
-			array( 'src' => $i . 'icon-512-maskable.png', 'sizes' => '512x512', 'type' => 'image/png', 'purpose' => 'maskable' ),
+			array( 'src' => $i . 'icon-192.png?ver=' . EWENT_THEME_VERSION, 'sizes' => '192x192', 'type' => 'image/png', 'purpose' => 'any' ),
+			array( 'src' => $i . 'icon-512.png?ver=' . EWENT_THEME_VERSION, 'sizes' => '512x512', 'type' => 'image/png', 'purpose' => 'any' ),
+			array( 'src' => $i . 'icon-512-maskable.png?ver=' . EWENT_THEME_VERSION, 'sizes' => '512x512', 'type' => 'image/png', 'purpose' => 'maskable' ),
 		),
 	), JSON_UNESCAPED_SLASHES );
 	exit;
@@ -128,7 +128,7 @@ add_action( 'after_switch_theme', function () {
 
 /** Wochenempfehlung: eine Zeile pro Tipp, "Event-Titel | kurzer Satz". */
 function ewent_top_titles() {
-	$raw = trim( (string) get_option( 'ewent_top', "Kremser Adventzauber\nGrafenegger Advent\nSchick Sisters\nWachauer Advent" ) );
+	$raw = trim( (string) get_option( 'ewent_top', '' ) );
 	return array_values( array_filter( array_map( 'trim', preg_split( '/\r?\n/', $raw ) ) ) );
 }
 
@@ -166,8 +166,8 @@ add_action( 'admin_menu', function () {
 		<p>Ganze Adresse mit https://. Leer lassen = Kanal wird nicht angezeigt.</p>
 		<p><label>Instagram<br><input type="url" class="regular-text" name="ig" value="<?php echo esc_attr( get_option( 'ewent_ig', 'https://www.instagram.com/ewent.at' ) ); ?>"></label></p>
 		<p><label>Facebook<br><input type="url" class="regular-text" name="fb" value="<?php echo esc_attr( get_option( 'ewent_fb', 'https://www.facebook.com/share/1JnMTqeywW/' ) ); ?>"></label></p>
-		<h2>Highlights oben (4 Stück)</h2>
-		<p>Eine Zeile pro Event, es reicht ein Teil des Titels. Leer lassen = Standardauswahl.</p>
+		<h2>Unsere Tipps (4 Stück)</h2>
+		<p>Eine Zeile pro Event, es reicht ein Teil des Titels. Vergangene Tipps verschwinden von selbst, freie Plätze füllen die nächsten Events auf.</p>
 		<p><textarea name="top" rows="4" class="large-text code"><?php echo esc_textarea( implode( "\n", ewent_top_titles() ) ); ?></textarea></p>
 		<h2>Wochenempfehlung</h2>
 		<p>Eine Zeile pro Tipp: <code>Event-Titel | kurzer Satz</code>. Der Titel muss genau so heißen wie das Event.</p>

@@ -141,6 +141,8 @@
     var fe=[];
     (C.top||[]).forEach(function(t){t=String(t).toLowerCase();var m=EV.filter(function(e){return e.title.toLowerCase().indexOf(t)>-1})[0];if(m&&!fe.some(function(x){return x.title===m.title}))fe.push(m)});
     if(fe.length<4)EV.filter(function(e){return e.tier==='top'||e.tier==='premium'}).forEach(function(e){if(fe.length<4&&!fe.some(function(x){return x.title===e.title}))fe.push(e)});
+    /* Sind Tipps vorbei oder keine eingetragen, rücken die nächsten Events nach: jeder Bereich zuerst einmal. */
+    [1,0].forEach(function(mix){EV.forEach(function(e){if(fe.length<4&&!e.long&&!fe.some(function(x){return x.title===e.title||(mix&&x.cat===e.cat)}))fe.push(e)})});
     fe=fe.slice(0,4);
     function wire(box){var sw=box&&box.querySelector('.snapwrap');if(!sw)return;var sn=sw.querySelector('.snap'),pv=sw.querySelector('.prev'),nx=sw.querySelector('.next');var upd=function(){pv.hidden=sn.scrollLeft<8;nx.hidden=sn.scrollLeft+sn.clientWidth>=sn.scrollWidth-8};pv.onclick=function(){sn.scrollBy({left:-sn.clientWidth*.8,behavior:'smooth'})};nx.onclick=function(){sn.scrollBy({left:sn.clientWidth*.8,behavior:'smooth'})};sn.addEventListener('scroll',upd,{passive:true});setTimeout(upd,50)}
     function row(items,fn,head,mt){return '<div class="section-head" style="margin-top:'+mt+'px">'+head+'</div><div class="snapwrap"><button type="button" class="snapnav prev" aria-label="Zurück" hidden>‹</button><div class="snap sm">'+items.map(fn).join('')+'</div><button type="button" class="snapnav next" aria-label="Weiter">›</button></div>'}
@@ -267,7 +269,6 @@
   document.addEventListener('input',function(ev){var t=ev.target;if(t.classList&&t.classList.contains('pin')){var v=t.value.replace(/[.]/g,',').replace(/[^\d,]/g,'');var i=v.indexOf(',');if(i>=0)v=v.slice(0,i+1)+v.slice(i+1).replace(/,/g,'').slice(0,2);t.value=v}});
   function val(id){var el=$('#'+id);return el?el.value.trim():''}
   function fmtD(v){var d=new Date(v+'T12:00:00');return DOW[d.getDay()]+', '+d.getDate()+'. '+MON[d.getMonth()]+' '+d.getFullYear()}
-  function timeOpts(n,st,sel){var o='<option value="">--</option>',i,v;for(i=0;i<n;i+=st){v=pad2(i);o+='<option value="'+v+'"'+(v===sel?' selected':'')+'>'+v+'</option>'}return o}
   var MONF=['Jänner','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
   function dpOpen(id){
     var box=$('#dpcal');if(box){box.remove();if(box.dataset.for===id)return}

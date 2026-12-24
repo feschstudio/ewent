@@ -190,7 +190,7 @@ add_action( 'before_delete_post', function ( $id ) {
 	}
 } );
 /** Startseiten-Einstellungen (Banner, Top-Events, Wochentipps, GA-ID, Newsletter) -> Cache leeren. */
-foreach ( array( 'ewent_banner_text', 'ewent_banner_link', 'ewent_top', 'ewent_picks', 'ewent_ga_id', 'ewent_newsletter_on', 'ewent_brevo_key', 'ewent_brevo_list', 'ewent_brevo_doi_tpl' ) as $ewent_opt ) {
+foreach ( array( 'ewent_banner_text', 'ewent_banner_link', 'ewent_ig', 'ewent_fb', 'ewent_top', 'ewent_picks', 'ewent_ga_id', 'ewent_newsletter_on', 'ewent_brevo_key', 'ewent_brevo_list', 'ewent_brevo_doi_tpl' ) as $ewent_opt ) {
 	add_action( 'update_option_' . $ewent_opt, 'ewent_purge_page_cache' );
 	add_action( 'add_option_' . $ewent_opt, 'ewent_purge_page_cache' );
 	add_action( 'delete_option_' . $ewent_opt, 'ewent_purge_page_cache' );
