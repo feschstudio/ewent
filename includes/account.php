@@ -171,8 +171,12 @@ function ewent_account_save() {
 	wp_update_post( $upd );
 	$cat = sanitize_text_field( $g( 'cat' ) );
 	update_post_meta( $id, '_ew_cat', in_array( $cat, EWENT_CATS, true ) ? $cat : get_post_meta( $id, '_ew_cat', true ) );
-	$town = sanitize_text_field( $g( 'town' ) );
-	update_post_meta( $id, '_ew_town', in_array( $town, EWENT_TOWNS, true ) ? $town : get_post_meta( $id, '_ew_town', true ) );
+	$town = sanitize_text_field( $g( 'town' ) ); // freie Eingabe wie beim Eintragen
+	if ( '' !== $town ) {
+		update_post_meta( $id, '_ew_town', $town );
+	}
+	$tend = sanitize_text_field( $g( 'tend' ) );
+	update_post_meta( $id, '_ew_time_end', preg_match( '/^\d{2}:\d{2}$/', $tend ) ? $tend : '' );
 	update_post_meta( $id, '_ew_place', sanitize_text_field( $g( 'place' ) ) );
 	update_post_meta( $id, '_ew_price', sanitize_text_field( $g( 'price' ) ) ?: 'Frei' );
 	update_post_meta( $id, '_ew_org', sanitize_text_field( $g( 'org' ) ) );
@@ -182,7 +186,12 @@ function ewent_account_save() {
 	if ( 'free' !== $tier || $promo ) {
 		update_post_meta( $id, '_ew_link', esc_url_raw( $g( 'link' ) ) );
 	}
-	$dates = ewent_parse_dates_text( $g( 'dates' ) );
+	$rows  = array();
+	$times = (array) $g( 'dt' );
+	foreach ( (array) $g( 'dd' ) as $i => $d ) {
+		$rows[] = trim( sanitize_text_field( $d ) . ' ' . sanitize_text_field( $times[ $i ] ?? '' ) );
+	}
+	$dates = array_slice( ewent_parse_dates_text( implode( "\n", array_unique( $rows ) ) ), 0, 200 );
 	if ( $dates && 'free' === $tier && ! $promo ) {
 		$dates = array_slice( $dates, 0, 1 );
 	}
@@ -190,7 +199,7 @@ function ewent_account_save() {
 		ewent_set_dates( $id, $dates );
 	}
 
-	$msg = 'saved';
+	$msg = $dates ? 'saved' : 'nodate';
 	if ( ! empty( $_FILES['flyer']['name'] ) ) {
 		require_once ABSPATH . 'wp-admin/includes/file.php';
 		require_once ABSPATH . 'wp-admin/includes/media.php';
