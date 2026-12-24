@@ -69,7 +69,9 @@
   function clock(t){return !t?'':t.slice(-3)===':00'?(+t.slice(0,2))+' Uhr':t+' Uhr'}
   function when(e){var n=days(e);return (n===0?'Heute':n===1?'Morgen':short(e.date))+(e.t?' · '+clock(e.t):'')}
   function ad(e){return e.tier!=='free'?' <span class="ad">Anzeige</span>':''}
-  function tip(e){return '<a class="ev tip c-'+TONE[kind(e)]+'" href="'+esc(e.url||'#')+'" data-i="'+e.i+'"><svg viewBox="35 10 276 165" aria-hidden="true"><path d="'+MOTIF[kind(e)]+'"/></svg><span class="tt"><span class="tw">'+when(e)+'</span><b>'+esc(e.title)+'</b><span class="to">'+esc(e.town||e.place)+cost(e)+ad(e)+'</span></span></a>'}
+  /* Lange Titel sauber umbrechen: nach Klammer oder Schrägstrich, sonst mit Trennstrich. */
+  function brk(t){return esc(t).replace(/([)\/])(?=[A-Za-zÄÖÜäöü])/g,'$1<wbr>')}
+  function tip(e){return '<a class="ev tip c-'+TONE[kind(e)]+'" href="'+esc(e.url||'#')+'" data-i="'+e.i+'"><svg viewBox="35 10 276 165" aria-hidden="true"><path d="'+MOTIF[kind(e)]+'"/></svg><span class="tt"><span class="tw">'+when(e)+'</span><b>'+brk(e.title)+'</b><span class="to">'+esc(e.town||e.place)+cost(e)+ad(e)+'</span></span></a>'}
   function pic(e,extra){return e.image?'<div class="pic">'+'<img src="'+esc(e.image)+'" alt="'+esc(e.title)+'">'+extra+'</div>':'<div class="pic art c-'+TONE[kind(e)]+'"><svg viewBox="35 10 276 165" aria-hidden="true"><path d="'+MOTIF[kind(e)]+'"/></svg>'+extra+'</div>'}
   function fact(l,b,s){return '<div><span>'+l+'</span><b>'+b+'</b>'+(s?'<small>'+s+'</small>':'')+'</div>'}
   function span(e){return e.t+(e.tend?' bis '+e.tend:'')+' Uhr'}
@@ -79,7 +81,7 @@
   function card(e){return '<a class="ev rowev'+((e.tier==='top'||e.tier==='premium')?' hl':'')+'" href="'+esc(e.url||'#')+'" data-i="'+e.i+'"><span class="tm">'+(e.t?e.t+' Uhr':'Ganztägig')+'</span><h3>'+esc(e.title)+'</h3><span class="pl">'+esc(near(e))+'</span><span class="sub">'+esc(e.cat==='Markt'?'Märkte':e.cat)+cost(e)+(e.multi?' · bis '+dmy(e.last):'')+ad(e)+'</span></a>'}
 
   function range(e){return dmy(e.dates[0][0])+' – '+dmy(e.last)}
-  function lcard(e){var run=e.dates[0][0]<=iso(base);return '<a class="ev lcard" href="'+esc(e.url||'#')+'" data-i="'+e.i+'">'+icon(e.cat)+'<span class="tm">'+range(e)+'</span><h3>'+esc(e.title)+'</h3><span class="pl">'+esc(e.town||near(e))+cost(e)+ad(e)+'</span>'+(run?'<span class="run">Läuft gerade</span>':'')+'</a>'}
+  function lcard(e){var run=e.dates[0][0]<=iso(base);return '<a class="ev lcard" href="'+esc(e.url||'#')+'" data-i="'+e.i+'">'+icon(e.cat)+'<span class="tm">'+range(e)+'</span><h3>'+brk(e.title)+'</h3><span class="pl">'+esc(e.town||near(e))+cost(e)+ad(e)+'</span>'+(run?'<span class="run">Läuft gerade</span>':'')+'</a>'}
   function uniq(a){var seen={};return a.filter(function(e){if(seen[e.title])return false;seen[e.title]=1;return true})}
 
   /* Filterlogik */

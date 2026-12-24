@@ -74,6 +74,7 @@ button.region::after{content:"";width:7px;height:7px;border-right:2px solid;bord
 .snap .ev{flex:none;scroll-snap-align:none start}
 .snapnav{display:none}
 .tip{width:min(236px,64vw);display:flex;flex-direction:column;border-radius:24px;overflow:hidden;background:var(--bg);color:var(--fg)}
+.tip b,.lcard h3{hyphens:auto;hyphenate-limit-chars:14 5 5}
 .tip svg,.art svg{display:block;width:100%;fill:none;stroke:var(--ln);stroke-width:9;stroke-linecap:round;stroke-linejoin:round}
 .c-b{--bg:var(--accent);--fg:#fff;--ln:var(--rose)}
 .c-r{--bg:var(--rose);--fg:var(--ink);--ln:var(--accent)}
