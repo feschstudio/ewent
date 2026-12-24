@@ -11,6 +11,6 @@
 <header>
   <div class="wrap head">
     <a class="wml" href="<?php echo esc_url( home_url( '/' ) ); ?>" aria-label="ewent. Startseite"><?php echo ewent_logo(); ?></a>
-    <div class="hr"><?php if ( ewent_is_home() ) : ?><button class="region" id="regionBtn" aria-label="Region wählen">Region Krems</button><?php else : ?><a class="region" href="<?php echo esc_url( home_url( '/' ) ); ?>">Alle Events</a><?php endif; ?><a class="ibtn" href="<?php echo esc_url( home_url( '/konto/' ) ); ?>" aria-label="Veranstalter-Login"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></a></div>
+    <div class="hr"><?php if ( ewent_is_home() ) : ?><button class="region" id="regionBtn" aria-label="Region wählen">Region Krems</button><?php else : ?><a class="region" href="<?php echo esc_url( home_url( '/' ) ); ?>">Alle Events</a><?php endif; ?><a class="hcta" href="<?php echo esc_url( home_url( '/#submit' ) ); ?>"<?php echo ewent_is_home() ? ' data-open-submit' : ''; ?>>Event eintragen</a><a class="ibtn" href="<?php echo esc_url( home_url( '/konto/' ) ); ?>" aria-label="Veranstalter-Login"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></a></div>
   </div>
 </header>
