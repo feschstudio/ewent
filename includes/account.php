@@ -182,7 +182,7 @@ function ewent_account_save() {
 	update_post_meta( $id, '_ew_org', sanitize_text_field( $g( 'org' ) ) );
 	update_post_meta( $id, '_ew_credit', sanitize_text_field( $g( 'credit' ) ) );
 	$tier = (string) ( get_post_meta( $id, '_ew_tier', true ) ?: 'free' );
-	$promo = (bool) apply_filters( 'ewent_start_promo', true );
+	$promo = ewent_extras_ok( $id );
 	if ( 'free' !== $tier || $promo ) {
 		update_post_meta( $id, '_ew_link', esc_url_raw( $g( 'link' ) ) );
 	}

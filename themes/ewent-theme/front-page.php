@@ -50,7 +50,7 @@
   </div>
   <section class="valleys"><div class="wrap"><h2>Vier Täler, ein Kalender</h2><div class="vline" id="regBox"></div></div></section>
 
-  <section class="missing"><div class="wrap"><h2>Dein Event fehlt?</h2><div><p>Trag es gratis ein. In ein paar Minuten ist es online.</p><button type="button" class="btn" data-open-submit>Event gratis eintragen</button></div></div></section>
+  <section class="missing"><div class="wrap"><h2>Dein Event fehlt?</h2><div><p>Wir suchen laufend, was in der Region los ist. Ist deins noch nicht dabei, leg es gratis an.</p><button type="button" class="btn" data-open-submit>Event gratis eintragen</button></div></div></section>
   <section class="packs wrap" id="pakete">
     <h2>Mehr Aufmerksamkeit für dein Event</h2>
     <p class="lead">Der Eintrag ist gratis. Soll dein Event mehr Leute erreichen, wähle ein Paket pro Event.</p>

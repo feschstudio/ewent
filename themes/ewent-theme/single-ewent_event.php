@@ -61,6 +61,14 @@ while ( have_posts() ) :
   <?php $fly = (int) $m( '_ew_flyer' ); if ( $fly && wp_attachment_is_image( $fly ) ) : ?><div class="flyer"><h2>Flyer</h2><a href="<?php echo esc_url( wp_get_attachment_url( $fly ) ); ?>" target="_blank" rel="noopener"><?php echo wp_get_attachment_image( $fly, 'large' ); ?></a></div><?php endif; ?>
   </div>
   </div>
+  <?php if ( ! $over && 'premium' !== $tier ) :
+	$paid = function_exists( 'ewent_paid_on' ) && ewent_paid_on();
+	$ours = '1' === $m( '_ew_manual' );
+	$mine = $ours ? add_query_arg( 'ergaenzen', $id, home_url( '/konto/' ) ) : home_url( '/konto/' ); ?>
+  <aside class="mine"><div><h2>Das ist dein Event?</h2><p><?php echo $paid ? 'Dann heb es hervor oder ergänze, was noch fehlt.' : 'Dann ergänze, was noch fehlt.'; ?></p></div>
+	<div class="nav"><?php if ( $paid ) : ?><a class="btn" href="<?php echo esc_url( add_query_arg( 'hervorheben', $id, home_url( '/konto/' ) ) ); ?>">Hervorheben</a><?php endif; ?><a class="btn ghost" href="<?php echo esc_url( $mine ); ?>">Ergänzen</a></div></aside>
+  <?php endif; ?>
+  <p class="small">Wir suchen Events in der Region heraus und tragen sie ein. Veranstalter können sie ergänzen oder ein fehlendes Event selbst anlegen. Angaben ohne Gewähr, im Zweifel gilt die Auskunft vom Veranstalter.</p>
 </main>
 <?php if ( $more ) : ?>
 <section class="more"><div class="wrap"><h2>Das könnte auch passen</h2><ul>

@@ -78,7 +78,7 @@ function ewent_render_metabox( $post ) {
 			<select id="ew_tier" name="ew_tier"><?php foreach ( EWENT_TIERS as $k => $v ) { echo '<option value="' . esc_attr( $k ) . '"' . selected( $tier, $k, false ) . '>' . esc_html( $v ) . '</option>'; } ?></select>
 		</div>
 		<div><label for="ew_owner_email">Veranstalter-E-Mail (nach Übernahme)</label><input id="ew_owner_email" name="ew_owner_email" type="email" value="<?php echo esc_attr( $g( '_ew_owner_email' ) ); ?>"></div>
-		<div class="ew-full"><label><input type="checkbox" name="ew_manual" value="1" <?php checked( $g( '_ew_manual' ), '1' ); ?> style="width:auto"> Von uns eingetragen (zeigt „Ist das dein Event?“)</label></div>
+		<div class="ew-full"><label><input type="checkbox" name="ew_manual" value="1" <?php checked( $g( '_ew_manual' ), '1' ); ?> style="width:auto"> Von uns eingetragen (Veranstalter können über „Ergänzen“ anfragen, du bestätigst)</label></div>
 	</div>
 	<?php
 }

@@ -9,6 +9,8 @@ $msgs = array(
 	'norights' => 'Das Foto wurde nicht hochgeladen: Bitte bestätige, dass du die Rechte daran hast. Der Rest ist gespeichert.',
 	'badfile'  => 'Das Foto wurde nicht hochgeladen (nur JPG, PNG oder WebP bis 8 MB). Der Rest ist gespeichert.',
 	'nodate'   => 'Ein Event braucht mindestens einen Termin. Die bisherigen Termine sind geblieben, der Rest ist gespeichert.',
+	'payexpired' => 'Dieser Link zur Zahlung gilt nicht mehr. Melde dich an, dort kannst du dein Paket noch buchen.',
+	'nopack'   => 'Für dieses Event ist das Paket gerade nicht möglich.',
 	'denied'   => 'Das hat nicht geklappt. Bitte melde dich neu an.',
 	'expired'  => 'Der Link ist abgelaufen oder wurde schon benutzt. Fordere unten einen neuen an.',
 );
@@ -17,12 +19,50 @@ $tiers = array( 'free' => 'Gratis', 'plus' => 'Plus', 'top' => 'Top', 'premium' 
 
 $note = $msg && isset( $msgs[ $msg ] ) ? '<p class="kmsg' . ( 'saved' === $msg ? '' : ' bad' ) . '" role="status">' . esc_html( $msgs[ $msg ] ) . '</p>' : '';
 
+/* Event hervorheben: Einstieg von der Event-Seite, ohne Anmeldung */
+$hid = isset( $_GET['hervorheben'] ) ? (int) $_GET['hervorheben'] : 0;
+if ( $hid && ewent_paid_on() && 'ewent_event' === get_post_type( $hid ) && 'publish' === get_post_status( $hid ) && ewent_event_upcoming( $hid ) ) :
+	$cur  = (string) ( get_post_meta( $hid, '_ew_tier', true ) ?: 'free' );
+	$pr   = ewent_pack_prices();
+	$what = array( 'top' => array( 'Ganz oben auf der Startseite bei „Unsere Tipps“', 'In der Liste hervorgehoben', 'Bis zum letzten Tag deines Events' ), 'premium' => array( 'Alles aus Top', 'Erwähnung im Newsletter', 'Social-Post von ewent.', 'Wir melden uns persönlich bei dir' ) );
+	?>
+<section class="khead"><div class="wrap"><a class="back" href="<?php echo esc_url( get_permalink( $hid ) ); ?>"><span aria-hidden="true">←</span> Zum Event</a><h1>Heb dein Event hervor</h1><p><?php echo esc_html( get_the_title( $hid ) ); ?></p></div></section>
+<main class="wrap konto kin"><div class="pgrid khl">
+	<?php foreach ( $what as $k => $li ) : if ( ewent_pack_rank( $k ) <= ewent_pack_rank( $cur ) ) { continue; } ?>
+	<form class="pack" method="post"><h3><?php echo esc_html( $tiers[ $k ] ); ?></h3><div class="price">€ <?php echo (int) max( 0, $pr[ $k ] - $pr[ $cur ] ); ?></div><small class="psub">pro Event, inkl. 20 % USt</small><ul><?php foreach ( $li as $x ) : ?><li><?php echo esc_html( $x ); ?></li><?php endforeach; ?></ul><button class="btn block" name="ewent_hl" value="<?php echo esc_attr( $k ); ?>"><?php echo esc_html( $tiers[ $k ] ); ?> wählen</button></form>
+	<?php endforeach; ?></div>
+	<p class="note" style="margin-top:20px">Hervorgehobene Events sind als Anzeige gekennzeichnet. Bezahlen kannst du an der Kasse. Willst du Text oder Termine ändern? <a href="<?php echo esc_url( ewent_account_url() ); ?>">Hier anmelden</a>.</p>
+</main>
+	<?php
+	get_footer();
+	return;
+endif;
+
+/* Von uns eingetragenes Event ergänzen: Adresse schicken, wir bestätigen, danach geht es im Konto weiter. */
+$cid = isset( $_GET['ergaenzen'] ) ? (int) $_GET['ergaenzen'] : 0;
+if ( $cid && 'ewent_event' === get_post_type( $cid ) && 'publish' === get_post_status( $cid ) && '1' === get_post_meta( $cid, '_ew_manual', true ) ) : ?>
+<section class="khead"><div class="wrap"><a class="back" href="<?php echo esc_url( get_permalink( $cid ) ); ?>"><span aria-hidden="true">←</span> Zum Event</a><h1>Event ergänzen</h1><p><?php echo esc_html( get_the_title( $cid ) ); ?></p></div></section>
+<main class="wrap konto kin">
+	<form id="kclaim" data-event="<?php echo (int) $cid; ?>" novalidate style="max-width:480px">
+		<p class="note" style="margin-bottom:16px">Dieses Event haben wir eingetragen. Bist du der Veranstalter? Dann gib deine E-Mail ein, am besten die von deinem Betrieb oder Verein. Wir prüfen das kurz und schicken dir den Zugang zum Bearbeiten.</p>
+		<div class="field"><label for="c_mail">E-Mail</label><input class="in" id="c_mail" type="email" autocomplete="email" inputmode="email"></div>
+		<input type="text" id="c_hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
+		<p class="note" id="c_msg" role="status" style="margin:8px 0"></p>
+		<button class="btn block" type="submit">Zugang anfragen</button>
+	</form>
+</main>
+	<?php
+	get_footer();
+	return;
+endif;
+
 if ( ! $mail ) : ?>
 <main class="wrap pagewrap konto">
 <?php echo $note; // phpcs:ignore ?>
 	<span class="label">Für Veranstalter</span>
 	<h1 style="margin:8px 0 12px">Anmelden</h1>
 	<p class="note" style="margin-bottom:16px">Gib deine E-Mail ein. Wir schicken dir einen Link, ein Passwort brauchst du nicht. Das funktioniert mit der Adresse, die bei deinem Event hinterlegt ist.</p>
+	<p class="note" style="margin-bottom:16px">Viele Events tragen wir selbst ein. Ist deins schon da, öffne es und tippe auf „Ergänzen“. Fehlt es noch, <a href="<?php echo esc_url( home_url( '/#submit' ) ); ?>">leg es hier an</a>.</p>
 	<form id="kform" novalidate style="max-width:420px">
 		<div class="field"><label for="k_mail">E-Mail</label><input class="in" id="k_mail" type="email" autocomplete="email" inputmode="email"></div>
 		<p class="note" id="k_msg" role="status" style="margin:8px 0"></p>
@@ -89,13 +129,15 @@ foreach ( array( '' => $now, 'Vergangen' => $past ) as $group => $list ) :
 		$old   = array_filter( $dates, function ( $d ) use ( $today ) { return $d[0] < $today; } );
 		$come  = array_filter( $dates, function ( $d ) use ( $today ) { return $d[0] >= $today; } );
 		$when  = $next ? wp_date( 'D, j. M', strtotime( $next[0] . ' 12:00' ) ) . ( '00:00' !== $next[1] ? ' · ' . $next[1] . ' Uhr' : '' ) . ( count( $come ) > 1 ? ' + ' . ( count( $come ) - 1 ) . ' weitere' : '' ) : ( $dates ? 'war am ' . wp_date( 'j. M Y', strtotime( end( $dates )[0] . ' 12:00' ) ) : '' );
-		$state = ! $live ? 'In Prüfung' : ( $next ? 'Online' : 'Vorbei' );
+		$await = ! $live && ewent_paid_on() ? $m( '_ew_await' ) : '';
+		$state = $await ? 'Zahlung offen' : ( ! $live ? 'In Prüfung' : ( $next ? 'Online' : 'Vorbei' ) );
 		?>
 	<details class="kev"<?php echo $open === $id ? ' open' : ''; ?>>
 		<summary><span class="kpic"><?php echo has_post_thumbnail( $id ) ? get_the_post_thumbnail( $id, 'thumbnail', array( 'alt' => '' ) ) : ewent_motif( $m( '_ew_cat' ) ); // phpcs:ignore ?></span><span class="kt"><b><?php echo esc_html( $ev->post_title ); ?></b><small><?php echo esc_html( $when ); ?></small><small><?php echo esc_html( $m( '_ew_town' ) ); ?></small></span><span class="kst<?php echo ! $live ? ' wait' : ( $next ? '' : ' over' ); ?>"><?php echo esc_html( $state . ( 'free' !== $tier ? ' · ' . $tiers[ $tier ] : '' ) ); ?></span></summary>
 		<?php if ( '1' === $m( '_ew_manual' ) ) : ?>
-		<div class="kbody"><p class="note">Dieses Event haben wir für dich angelegt. Schick uns Änderungen bitte kurz per Mail.</p><div class="nav"><a class="btn" href="mailto:info@ewent.at?subject=<?php echo rawurlencode( 'Änderung: ' . html_entity_decode( $ev->post_title, ENT_QUOTES, 'UTF-8' ) ); ?>">Mail schreiben</a><?php if ( $live ) : ?><a class="btn ghost" href="<?php echo esc_url( get_permalink( $id ) ); ?>">Ansehen</a><?php endif; ?></div></div>
+		<div class="kbody"><p class="note">Dieses Event haben wir eingetragen. Fehlt etwas oder hat sich was geändert? Schreib uns kurz.</p><div class="nav"><a class="btn" href="mailto:info@ewent.at?subject=<?php echo rawurlencode( 'Änderung: ' . html_entity_decode( $ev->post_title, ENT_QUOTES, 'UTF-8' ) ); ?>">Mail schreiben</a><?php if ( $live ) : ?><a class="btn ghost" href="<?php echo esc_url( get_permalink( $id ) ); ?>">Ansehen</a><?php endif; ?></div></div>
 		<?php else : ?>
+		<?php if ( $await ) : ?><div class="kpay"><p><b>Fast geschafft.</b> <?php echo count( $dates ) > 1 && $m( '_ew_link' ) ? 'Mehrere Tage und Ticket-Button gibt' : ( $m( '_ew_link' ) ? 'Den Ticket-Button gibt' : 'Mehrtägige Events gibt' ); ?> es ab Plus. Nach der Zahlung geht dein Event online.</p><a class="btn" href="<?php echo esc_url( add_query_arg( array( 'ewent_buy' => $await, 'event' => $id, '_wpnonce' => wp_create_nonce( 'ewent_buy_' . $id ) ), ewent_account_url() ) ); ?>"><?php echo esc_html( $tiers[ $await ] . ' bezahlen · € ' . ewent_pack_prices()[ $await ] ); ?></a><a class="btn ghost" href="<?php echo esc_url( add_query_arg( array( 'ewent_free' => $id, '_wpnonce' => wp_create_nonce( 'ewent_free_' . $id ) ), ewent_account_url() ) ); ?>">Doch gratis, nur erster Tag ohne Ticket-Button</a></div><?php endif; ?>
 		<form class="kbody" method="post" enctype="multipart/form-data" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 			<input type="hidden" name="action" value="ewent_account_save"><input type="hidden" name="event" value="<?php echo (int) $id; ?>"><?php wp_nonce_field( 'ewent_acc_' . $id, '_wpnonce', true ); ?>
 			<div class="field"><label for="ti<?php echo (int) $id; ?>">Titel</label><input class="in" id="ti<?php echo (int) $id; ?>" name="title" required value="<?php echo esc_attr( $ev->post_title ); ?>"></div>
@@ -116,7 +158,7 @@ foreach ( array( '' => $now, 'Vergangen' => $past ) as $group => $list ) :
 			<div class="field"><label for="de<?php echo (int) $id; ?>">Beschreibung</label><textarea class="in" id="de<?php echo (int) $id; ?>" name="desc" rows="6"><?php echo esc_textarea( $ev->post_content ); ?></textarea></div>
 			<div class="two"><div class="field"><label for="pr<?php echo (int) $id; ?>">Eintritt</label><input class="in" id="pr<?php echo (int) $id; ?>" name="price" placeholder="leer = Frei" value="<?php echo esc_attr( $m( '_ew_price' ) ); ?>"></div>
 			<div class="field"><label for="og<?php echo (int) $id; ?>">Veranstalter</label><input class="in" id="og<?php echo (int) $id; ?>" name="org" value="<?php echo esc_attr( $m( '_ew_org' ) ); ?>"></div></div>
-			<?php if ( 'free' !== $tier || apply_filters( 'ewent_start_promo', true ) ) : ?><div class="field"><label for="li<?php echo (int) $id; ?>">Link zu Tickets oder Anmeldung</label><input class="in" id="li<?php echo (int) $id; ?>" name="link" inputmode="url" autocapitalize="off" placeholder="https://" value="<?php echo esc_attr( $m( '_ew_link' ) ); ?>"></div>
+			<?php if ( 'free' !== $tier || ewent_extras_ok( $id ) ) : ?><div class="field"><label for="li<?php echo (int) $id; ?>">Link zu Tickets oder Anmeldung</label><input class="in" id="li<?php echo (int) $id; ?>" name="link" inputmode="url" autocapitalize="off" placeholder="https://" value="<?php echo esc_attr( $m( '_ew_link' ) ); ?>"></div>
 			<?php else : ?><p class="note">Den Ticket-Button gibt es ab dem Paket Plus.</p><?php endif; ?>
 
 			<h3>Bilder</h3>
@@ -128,7 +170,7 @@ foreach ( array( '' => $now, 'Vergangen' => $past ) as $group => $list ) :
 
 			<div class="nav ksave"><button class="btn" type="submit">Speichern</button><?php if ( $live ) : ?><a class="btn ghost" href="<?php echo esc_url( get_permalink( $id ) ); ?>">Ansehen</a><?php endif; ?></div>
 			<p class="kcancel">Event abgesagt? <a href="mailto:info@ewent.at?subject=<?php echo rawurlencode( 'Abgesagt: ' . html_entity_decode( $ev->post_title, ENT_QUOTES, 'UTF-8' ) ); ?>">Schreib uns kurz</a>, wir nehmen es heraus.</p>
-			<?php if ( function_exists( 'ewent_shop_active' ) && ewent_shop_active() ) :
+			<?php if ( ewent_paid_on() ) :
 				$names = array( 'plus' => 'Plus', 'top' => 'Top', 'premium' => 'Premium' );
 				$pr    = ewent_pack_prices();
 				$offer = array();

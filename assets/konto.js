@@ -27,3 +27,17 @@
     if(r){r.classList.toggle('show',!!f);r.querySelector('input').required=!!f}
     var s=u.querySelector('small');s.textContent=f&&f.size>8388608?'Zu groß, bitte unter 8 MB':f?'Wird beim Speichern hochgeladen':'JPG, PNG oder WebP, bis 8 MB'});
 })();
+
+/* Event ergänzen: Zugang anfragen */
+(function(){
+  var f=document.getElementById('kclaim');if(!f)return;
+  f.onsubmit=function(ev){ev.preventDefault();
+    var m=document.getElementById('c_mail').value.trim(),o=document.getElementById('c_msg'),b=f.querySelector('button');
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)){o.style.color='#B3261E';o.textContent='Bitte gib eine gültige E-Mail-Adresse ein.';return}
+    b.disabled=true;o.style.color='';
+    fetch(EWENT_KONTO.rest+'claim',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mail:m,event:+f.dataset.event,website:document.getElementById('c_hp').value})})
+      .then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.message||'Das hat leider nicht geklappt.');return j})})
+      .then(function(){f.innerHTML='<p class="note" role="status"><b>Danke, ist angekommen.</b> Wir schauen kurz drüber und melden uns per Mail bei dir.</p>'})
+      .catch(function(e){b.disabled=false;o.style.color='#B3261E';o.textContent=e.message});
+  };
+})();

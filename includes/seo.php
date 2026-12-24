@@ -94,7 +94,7 @@ function ewent_seo_next_date( $post_id ) {
 }
 
 function ewent_seo_home_desc() {
-	return 'Veranstaltungen in der Region Krems: Märkte, Konzerte, Kulinarik und Sport in Wachau, Kremstal, Kamptal und Traisental. Gratis eintragen, einfach finden.';
+	return 'Veranstaltungen in der Region Krems: Märkte, Konzerte, Kulinarik und Sport in Wachau, Kremstal, Kamptal und Traisental. Von uns gesammelt, von Veranstaltern ergänzt.';
 }
 
 function ewent_seo_event_desc( $post_id ) {

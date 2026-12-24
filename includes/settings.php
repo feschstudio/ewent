@@ -23,6 +23,13 @@ add_action( 'admin_init', function () {
 		},
 		'default'           => '',
 	) );
+	register_setting( 'ewent_settings', 'ewent_paid_on', array(
+		'type'              => 'string',
+		'sanitize_callback' => function ( $v ) {
+			return $v ? '1' : '';
+		},
+		'default'           => '',
+	) );
 	register_setting( 'ewent_settings', 'ewent_notify_email', array(
 		'type'              => 'string',
 		'sanitize_callback' => 'sanitize_email',
@@ -63,6 +70,11 @@ function ewent_settings_page() {
 						<option value="instant" <?php selected( get_option( 'ewent_notify_mode', 'instant' ), 'instant' ); ?>>Sofort bei jedem neuen Event</option>
 						<option value="daily" <?php selected( get_option( 'ewent_notify_mode', 'instant' ), 'daily' ); ?>>Einmal täglich als Zusammenfassung</option>
 					</select></td>
+				</tr>
+				<tr>
+					<th>Bezahlpakete</th>
+					<td><label><input type="checkbox" name="ewent_paid_on" value="1" <?php checked( get_option( 'ewent_paid_on', '' ), '1' ); ?>> <b>Plus, Top und Premium verkaufen</b></label>
+					<p class="description"><?php echo ewent_shop_active() ? 'An: Ticket-Button und mehrtägige Events brauchen Plus, am Ende des Formulars und auf jeder Event-Seite werden Top und Premium angeboten. Events von vor dem Einschalten bleiben, wie sie sind. Aus: Startaktion, alles gratis. Vorher eine Testbestellung mit Stripe machen.' : 'WooCommerce ist nicht aktiv, deshalb wirkt der Schalter nicht.'; ?></p></td>
 				</tr>
 				<?php if ( function_exists( 'ewent_newsletter_settings_rows' ) ) { ewent_newsletter_settings_rows(); } ?>
 			</table>

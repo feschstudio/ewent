@@ -3,7 +3,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'EWENT_THEME_VERSION', '0.9.4' );
+define( 'EWENT_THEME_VERSION', '0.10.0' );
 
 add_action( 'after_setup_theme', function () {
 	add_theme_support( 'title-tag' );
@@ -61,6 +61,7 @@ function ewent_theme_data() {
 			'blink' => (string) get_option( 'ewent_banner_link', '' ),
 			'wk'   => ewent_picks(),
 			'top'  => ewent_top_titles(),
+			'paid' => function_exists( 'ewent_paid_on' ) && ewent_paid_on(),
 			'ts'   => ( function_exists( 'ewent_turnstile_on' ) && ewent_turnstile_on() ) ? EWENT_TURNSTILE_SITE : '',
 		),
 		'events' => $events,
@@ -242,13 +243,18 @@ add_action( 'init', function () {
 } );
 
 
+/** AGB: der Hinweis auf die Startaktion verschwindet, sobald die Bezahlpakete eingeschaltet sind. */
+add_filter( 'the_content', function ( $c ) {
+	return is_page( 'agb' ) && function_exists( 'ewent_paid_on' ) && ewent_paid_on() ? str_replace( '; beides ist während der Startaktion bereits im Gratis-Eintrag enthalten', '', $c ) : $c;
+} );
+
 /** Haftung für Inhalte und Bildrechte: wird an Impressum und AGB angehängt (auch bei schon bestehenden Seiten). */
 add_filter( 'the_content', function ( $c ) {
 	if ( ! is_page( array( 'impressum', 'agb', 'datenschutz' ) ) || false !== strpos( $c, 'ewent-haftung' ) ) {
 		return $c;
 	}
 	return $c . '<div class="ewent-haftung"><h4>Haftung für Inhalte und Bildrechte</h4>'
-		. '<p>Die Veranstaltungen, Texte und Bilder auf ewent. werden von den Veranstaltern selbst eingetragen oder von uns in ihrem Namen übernommen. Für Inhalt, Richtigkeit, Aktualität und Vollständigkeit der Angaben sowie für die Rechte an Texten und Bildern sind ausschließlich die jeweiligen Veranstalter verantwortlich, nicht der Betreiber der Website.</p>'
+		. '<p>Wir suchen Veranstaltungen in der Region heraus und tragen sie nach bestem Wissen ein. Veranstalter können diese Einträge ergänzen oder fehlende Veranstaltungen selbst anlegen. Alle Angaben ohne Gewähr auf Richtigkeit, Aktualität und Vollständigkeit; im Zweifel gilt die Auskunft des Veranstalters. Für Texte und Bilder, die Veranstalter selbst eintragen oder hochladen, sind die Veranstalter verantwortlich.</p>'
 		. '<p>Bildnachweis: Ist beim Event kein Urheber angegeben, wird der Veranstalter als Bildquelle genannt. Wer eine Rechtsverletzung vermutet, schreibt bitte an <a href="mailto:info@ewent.at">info@ewent.at</a>. Wir prüfen den Hinweis und entfernen Inhalte, wenn nötig, rasch.</p>'
 		. '<p>Für Inhalte externer Seiten (z. B. Ticket-Links) sind allein deren Betreiber verantwortlich.</p></div>';
 } );
@@ -272,6 +278,7 @@ function ewent_motif( $cat, $title = '' ) {
 		'Kulinarik' => 'M-900 150H173C213 150 241 124 241 88H105C105 124 133 150 173 150H1300M151 68C139 56 163 44 151 32M195 68C183 56 207 44 195 32',
 		'Kultur' => 'M-900 150H106V100C106 34 240 34 240 100V150H1300M144 150V108C144 76 202 76 202 108V150',
 		'Fest' => 'M-900 150H146C166 150 173 140 173 118V96M173 118C173 140 180 150 200 150H1300M173 66V34M195 74L218 52M151 74L128 52M203 94H236M143 94H110',
+		'Sonstiges' => 'M-900 150H120C158 150 186 146 186 130C186 116 160 122 160 106C160 98 173 98 173 88M166 97L173 87L180 97ZM186 130C186 146 200 150 230 150H1300M207 49A34 38 0 1 1 139 49A34 38 0 1 1 207 49',
 		'Sport' => 'M-900 150H103C123 150 130 143 130 128V42H226L205 70L226 98H130V128C130 143 137 150 157 150H1300',
 		'Familie' => 'M-900 150H104V130C104 90 172 90 172 130V150H192V140C192 112 240 112 240 140V150H1300M158 66A20 20 0 1 1 118 66A20 20 0 1 1 158 66M230 93A14 14 0 1 1 202 93A14 14 0 1 1 230 93',
 	);

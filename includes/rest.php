@@ -147,12 +147,14 @@ function ewent_rest_submit( WP_REST_Request $r ) {
 	}
 	$pack = sanitize_text_field( $p['pack'] ?? 'free' );
 	$pack = in_array( $pack, array( 'free', 'plus', 'top', 'premium' ), true ) ? $pack : 'free';
-	// Plus ist aktuell gratis freigeschaltet (Filter ewent_plus_free), Top/Premium kommen später.
-	$tier = 'free';
-	if ( 'free' === $tier && ! apply_filters( 'ewent_start_promo', true ) ) {
-		$until     = '';
-		$p['link'] = '';
+	$tier = 'free'; // das Paket kommt erst mit der Zahlung
+	$paid = ewent_paid_on();
+	if ( ! $paid ) {
+		$pack = 'free';
+	} elseif ( 'free' === $pack && ( ( '' !== $until && $until > $date ) || '' !== trim( (string) ( $p['link'] ?? '' ) ) ) ) {
+		$pack = 'plus'; // Ticket-Button und mehrere Tage gibt es ab Plus
 	}
+	$need = $paid && ( ( '' !== $until && $until > $date ) || '' !== trim( (string) ( $p['link'] ?? '' ) ) );
 	$time  = preg_match( '/^\d{2}:\d{2}$/', $time ) ? $time : '00:00';
 	$dates = array( array( $date, $time ) );
 	if ( preg_match( '/^\d{4}-\d{2}-\d{2}$/', $until ) && $until > $date ) {
@@ -216,7 +218,11 @@ function ewent_rest_submit( WP_REST_Request $r ) {
 		'meta_query'     => array( array( 'key' => '_ew_owner_email', 'value' => $mail ) ),
 	) );
 	$live = false;
-	if ( apply_filters( 'ewent_autopublish', true ) && ! $links && ( $ts_ok || $known ) ) {
+	$auto = apply_filters( 'ewent_autopublish', true ) && ! $links && ( $ts_ok || $known );
+	update_post_meta( $id, '_ew_auto', $auto ? '1' : '' );
+	if ( $need ) {
+		update_post_meta( $id, '_ew_await', $pack );
+	} elseif ( $auto ) {
 		$live = ! is_wp_error( wp_update_post( array( 'ID' => $id, 'post_status' => 'publish' ), true ) );
 	}
 	$edit = admin_url( 'post.php?post=' . $id . '&action=edit' );
@@ -226,14 +232,19 @@ function ewent_rest_submit( WP_REST_Request $r ) {
 		wp_mail(
 			ewent_notify_email(),
 			( $live ? 'Neues Event ist live: ' : 'Neues Event zur Prüfung: ' ) . $title,
-			"Es wurde ein neues Event eingereicht.\n\nTitel: {$title}\nVeranstalter: " . ( $p['org'] ?? '' ) . "\nE-Mail: {$mail}\nStatus: " . ( $live ? 'live' : 'ausstehend, wartet auf deine Freigabe' ) . "\n\n" . ( $live ? 'Ansehen: ' . get_permalink( $id ) . "\n" : '' ) . 'Bearbeiten: ' . $edit
+			"Es wurde ein neues Event eingereicht.\n\nTitel: {$title}\nVeranstalter: " . ( $p['org'] ?? '' ) . "\nE-Mail: {$mail}\nStatus: " . ( $live ? 'live' : ( $need ? 'wartet auf die Zahlung (' . ucfirst( $pack ) . ')' : 'ausstehend, wartet auf deine Freigabe' ) ) . "\n\n" . ( $live ? 'Ansehen: ' . get_permalink( $id ) . "\n" : '' ) . 'Bearbeiten: ' . $edit
 		);
 	}
-	return rest_ensure_response( array( 'ok' => true, 'live' => $live ) );
+	$pay = 'free' !== $pack ? ewent_pay_url( $id, $pack ) : '';
+	if ( $pay ) {
+		// Falls die Zahlung unterbrochen wird: Der Link führt 24 Stunden lang direkt zur Kasse.
+		wp_mail( $mail, 'Dein Event auf ewent.: ' . $title, "Hallo,\n\n„{$title}“ ist bei uns eingegangen. " . ( $need ? 'Nach der Zahlung geht es online.' : 'Nach der Zahlung wird es hervorgehoben.' ) . "\n\nPaket: " . ucfirst( $pack ) . ', € ' . ewent_pack_prices()[ $pack ] . " inkl. 20 % USt\nHier geht es zur Kasse (24 Stunden gültig):\n" . ewent_pay_url( $id, $pack ) . "\n\nSchon bezahlt? Dann passt alles. Bearbeiten kannst du dein Event hier:\n" . home_url( '/konto/' ) . "\n\newent. by fesch." );
+	}
+	return rest_ensure_response( array( 'ok' => true, 'live' => $live, 'pay' => $pay ) );
 }
 
 function ewent_rest_claim( WP_REST_Request $r ) {
-	if ( ! apply_filters( 'ewent_allow_claims', false ) ) {
+	if ( ! apply_filters( 'ewent_allow_claims', true ) ) {
 		return new WP_Error( 'ewent_claims_off', 'Bitte schick Änderungen per Mail an info@ewent.at.', array( 'status' => 403 ) );
 	}
 	$p = $r->get_json_params();
@@ -249,7 +260,7 @@ function ewent_rest_claim( WP_REST_Request $r ) {
 	$event_id = (int) ( $p['event'] ?? 0 );
 	$mail     = sanitize_email( $p['mail'] ?? '' );
 	$event    = $event_id ? get_post( $event_id ) : null;
-	if ( ! $event || 'ewent_event' !== $event->post_type || 'publish' !== $event->post_status || ! is_email( $mail ) ) {
+	if ( ! $event || 'ewent_event' !== $event->post_type || 'publish' !== $event->post_status || ! is_email( $mail ) || '1' !== get_post_meta( $event_id, '_ew_manual', true ) ) {
 		return new WP_Error( 'ewent_invalid', 'Bitte eine gültige E-Mail angeben.', array( 'status' => 400 ) );
 	}
 	$cid = wp_insert_post( array(
@@ -263,7 +274,7 @@ function ewent_rest_claim( WP_REST_Request $r ) {
 		wp_mail(
 			ewent_notify_email(),
 			'Übernahme-Anfrage: ' . $event->post_title,
-			"{$mail} möchte das Event „{$event->post_title}“ übernehmen.\n\nPrüfen: " . admin_url( 'edit.php?post_type=ewent_claim' )
+			"{$mail} möchte das Event „{$event->post_title}“ ergänzen.\n\nGehört die Adresse zum Veranstalter? Dann bestätigen, danach kann die Person das Event selbst bearbeiten.\n\nPrüfen: " . admin_url( 'edit.php?post_type=ewent_claim' )
 		);
 	}
 	return rest_ensure_response( array( 'ok' => true ) );

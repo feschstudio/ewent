@@ -14,14 +14,16 @@
   function flowWatch(box,sel){if(!box)return;flow(box,sel);if(window.ResizeObserver)new ResizeObserver(function(){flow(box,sel)}).observe(box)}
   flowWatch(document.querySelector('.evpage .facts'),':scope>div');
   if(!document.getElementById('list'))return;
-  var CATS=['Wein','Kulinarik','Musik','Markt','Kultur','Familie','Sport'];
+  var CATS=['Wein','Kulinarik','Musik','Markt','Kultur','Familie','Sport','Sonstiges'];
   var TOWNS=['Krems','Stein','Dürnstein','Spitz','Weißenkirchen','Furth bei Göttweig','Langenlois','Gobelsburg','Traismauer','Herzogenburg'];
-  var PROMO=true;
+  var C=(window.EWENT&&window.EWENT.config)||{};
+  /* C.paid: Schalter „Bezahlpakete“ in den Einstellungen. Aus = Startaktion, alles gratis. */
+  var PAID=!!C.paid,PROMO=!PAID;
   var PACKS=[
-    {id:'free',name:'Gratis',price:0,live:1,desc:'Startaktion: inklusive Ticket-Link und mehrtägigen Events.',from:'Höhepunkte',items:['Eintrag in der Liste','Eigene Event-Seite','Foto und Flyer/Plakat hochladen','Teilen, Kalender und Karte','Bearbeiten im Kundenkonto']},
-    {id:'plus',name:'Plus',price:19,from:'Alles aus Gratis',items:['Ticket-Button zu deinem Ticket- oder Anmelde-Link','Mehrtägige Events']},
-    {id:'top',name:'Top',price:49,hot:1,from:'Alles aus Plus',items:['Hervorgehoben in der Liste','Top-Platzierung Startseite']},
-    {id:'premium',name:'Premium',price:89,from:'Alles aus Top',items:['Newsletter-Erwähnung','Social-Post von ewent.','Wir melden uns persönlich und besprechen die Inhalte mit dir']}
+    {id:'free',name:'Gratis',price:0,live:1,desc:PAID?'':'Startaktion: inklusive Ticket-Link und mehrtägigen Events.',from:'Höhepunkte',items:['Eintrag in der Liste','Eigene Event-Seite','Foto und Flyer/Plakat hochladen','Teilen, Kalender und Karte','Bearbeiten im Kundenkonto']},
+    {id:'plus',name:'Plus',price:19,live:PAID,from:'Alles aus Gratis',items:['Ticket-Button zu deinem Ticket- oder Anmelde-Link','Mehrtägige Events']},
+    {id:'top',name:'Top',price:49,hot:1,live:PAID,from:'Alles aus Plus',items:['Hervorgehoben in der Liste','Top-Platzierung Startseite']},
+    {id:'premium',name:'Premium',price:89,live:PAID,from:'Alles aus Top',items:['Newsletter-Erwähnung','Social-Post von ewent.','Wir melden uns persönlich und besprechen die Inhalte mit dir']}
   ];
 
 
@@ -37,7 +39,7 @@
 
   var F={q:'',time:'all',date:'',cats:[],towns:[],reg:'',free:false},LASTKEY='';
   var $=function(s){return document.querySelector(s)};
-  var T0=Date.now(),TS='',MORE=false,C=(window.EWENT&&window.EWENT.config)||{},S={banner:!!C.btxt};
+  var T0=Date.now(),TS='',MORE=false,S={banner:!!C.btxt};
   function thumb(e){return e.image?'<img src="'+esc(e.thumb||e.image)+'" alt="'+esc(e.title)+'" loading="lazy" decoding="async">':art(e)}
   function post(route,data){return fetch(((window.EWENT&&window.EWENT.rest)||'/wp-json/ewent/v1/')+route,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}).then(function(r){return r.json().catch(function(){return {}}).then(function(j){if(!r.ok)throw new Error(j&&j.message||'Das hat leider nicht geklappt. Bitte versuch es nochmal.');return j})})}
   function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
@@ -49,8 +51,9 @@
   function iso(d){return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())}
 
   /* Linien-Zeichnungen: kleine Symbole und große Motive pro Kategorie. Die Linie läuft links und rechts weiter, Grundlinie y=150, Mitte x=173. */
-  var ICON={Musik:'M24 48V12H50V42M24 48A7 7 0 1 1 10 48A7 7 0 1 1 24 48M50 42A7 7 0 1 1 36 42A7 7 0 1 1 50 42',Markt:'M10 12H54V22A7.33 7.33 0 0 1 39.33 22A7.33 7.33 0 0 1 24.67 22A7.33 7.33 0 0 1 10 22ZM15 34V54H49V34',Wein:'M20 10H44V23A12 12 0 0 1 20 23ZM32 35V54M22 54H42',Kulinarik:'M4 54H60M8 30H56C56 44 46 54 32 54C18 54 8 44 8 30ZM24 22C19 17 29 13 24 8M40 22C35 17 45 13 40 8',Kultur:'M10 54V32A22 22 0 0 1 54 32V54M24 54V36A8 8 0 0 1 40 36V54',Fest:'M10 54H22C29 54 32 51 32 45V38M54 54H42C35 54 32 51 32 45M32 28V12M39 31L50 20M25 31L14 20M43 41H54M21 41H10',Sport:'M16 54V10H50L42 21L50 32H16',Familie:'M31 18A8 8 0 1 1 15 18A8 8 0 1 1 31 18M9 54V46A14 14 0 0 1 37 46V54M55.5 34A5.5 5.5 0 1 1 44.5 34A5.5 5.5 0 1 1 55.5 34M43.500 54V52.5A6.500 6.500 0 0 1 56.500 52.5V54'};
+  var ICON={Musik:'M24 48V12H50V42M24 48A7 7 0 1 1 10 48A7 7 0 1 1 24 48M50 42A7 7 0 1 1 36 42A7 7 0 1 1 50 42',Markt:'M10 12H54V22A7.33 7.33 0 0 1 39.33 22A7.33 7.33 0 0 1 24.67 22A7.33 7.33 0 0 1 10 22ZM15 34V54H49V34',Wein:'M20 10H44V23A12 12 0 0 1 20 23ZM32 35V54M22 54H42',Kulinarik:'M4 54H60M8 30H56C56 44 46 54 32 54C18 54 8 44 8 30ZM24 22C19 17 29 13 24 8M40 22C35 17 45 13 40 8',Kultur:'M10 54V32A22 22 0 0 1 54 32V54M24 54V36A8 8 0 0 1 40 36V54',Sonstiges:'M47 23A15 16 0 1 1 17 23A15 16 0 1 1 47 23M32 39L28 44H36ZM32 44C32 49 38 49 38 53C38 57 32 56 32 60',Fest:'M10 54H22C29 54 32 51 32 45V38M54 54H42C35 54 32 51 32 45M32 28V12M39 31L50 20M25 31L14 20M43 41H54M21 41H10',Sport:'M16 54V10H50L42 21L50 32H16',Familie:'M31 18A8 8 0 1 1 15 18A8 8 0 1 1 31 18M9 54V46A14 14 0 0 1 37 46V54M55.5 34A5.5 5.5 0 1 1 44.5 34A5.5 5.5 0 1 1 55.5 34M43.500 54V52.5A6.500 6.500 0 0 1 56.500 52.5V54'};
   var MOTIF={
+    Sonstiges:'M-900 150H120C158 150 186 146 186 130C186 116 160 122 160 106C160 98 173 98 173 88M166 97L173 87L180 97ZM186 130C186 146 200 150 230 150H1300M207 49A34 38 0 1 1 139 49A34 38 0 1 1 207 49',
     Musik:'M-900 150H112C140 150 146 138 146 122C146 106 104 102 104 128C104 154 146 150 146 122V44H226V112C226 96 184 92 184 118C184 144 226 140 226 112C226 140 234 150 256 150H1300',
     Markt:'M-900 150H112V96H90L173 40L256 96H234V150H1300M152 150V122C152 100 194 100 194 122V150',
     Wein:'M-900 150H140C158 150 164 144 164 130V108C140 104 132 84 134 42H212C214 84 206 104 182 108V130C182 144 188 150 206 150H1300M136 70H210',
@@ -61,14 +64,14 @@
     Familie:'M-900 150H104V130C104 90 172 90 172 130V150H192V140C192 112 240 112 240 140V150H1300M158 66A20 20 0 1 1 118 66A20 20 0 1 1 158 66M230 93A14 14 0 1 1 202 93A14 14 0 1 1 230 93'
   };
   /* Feste Farbe pro Bereich: b = Donaublau, r = Morgenrosa, w = Weiß, n = Tiefwasser */
-  var TONE={Musik:'b',Markt:'r',Wein:'w',Kulinarik:'n',Kultur:'w',Fest:'n',Sport:'b',Familie:'r'};
+  var TONE={Musik:'b',Markt:'r',Wein:'w',Kulinarik:'n',Kultur:'w',Fest:'n',Sport:'b',Familie:'r',Sonstiges:'b'};
   var REG={Wachau:['Dürnstein','Spitz','Weißenkirchen','Rossatz-Arnsdorf','Rossatz','Mautern'],Kremstal:['Krems','Krems-Stein','Stein','Furth bei Göttweig','Gföhl','Droß','Albrechtsberg an der Großen Krems'],Kamptal:['Langenlois','Gobelsburg','Schiltern','Zöbing','Reith','Grafenegg'],Traisental:['Traismauer','Herzogenburg']};
   function icon(c){return '<svg class="ci" viewBox="0 0 64 64" aria-hidden="true"><path d="'+(ICON[c]||ICON.Kultur)+'"/></svg>'}
   function kind(e){return !/Kulinarik|Familie/.test(e.cat)&&/silvester|feuerwerk|jahreswechsel|stadtfest/i.test(e.title)?'Fest':MOTIF[e.cat]?e.cat:'Kultur'}
   function art(e){return '<span class="noimg" role="img" aria-label="'+esc(e.cat)+'">'+icon(e.cat)+'</span>'}
   function clock(t){return !t?'':t.slice(-3)===':00'?(+t.slice(0,2))+' Uhr':t+' Uhr'}
   function when(e){var n=days(e);return (n===0?'Heute':n===1?'Morgen':short(e.date))+(e.t?' · '+clock(e.t):'')}
-  function ad(e){return e.tier!=='free'?' <span class="ad">Anzeige</span>':''}
+  function ad(e){return e.tier==='top'||e.tier==='premium'?' <span class="ad">Anzeige</span>':''}
   /* Lange Titel sauber umbrechen: nach Klammer oder Schrägstrich, sonst mit Trennstrich. */
   function brk(t){return esc(t).replace(/([)\/])(?=[A-Za-zÄÖÜäöü])/g,'$1<wbr>')}
   function tip(e){return '<a class="ev tip c-'+TONE[kind(e)]+'" href="'+esc(e.url||'#')+'" data-i="'+e.i+'"><svg viewBox="35 10 276 165" aria-hidden="true"><path d="'+MOTIF[kind(e)]+'"/></svg><span class="tt"><span class="tw">'+when(e)+'</span><b>'+brk(e.title)+'</b><span class="to">'+esc(e.town||e.place)+cost(e)+ad(e)+'</span></span></a>'}
@@ -140,12 +143,12 @@
     var pe=$('#pills');pe.hidden=!pl.length;
     pe.innerHTML=pl.map(function(p){return '<button class="pill" data-k="'+p[0]+'" data-v="'+esc(p[1])+'">'+esc(p[2])+'<b aria-hidden="true">×</b></button>'}).join('');
     pe.querySelectorAll('.pill').forEach(function(b){b.onclick=function(){var k=b.dataset.k,v=b.dataset.v;if(k==='q'){F.q='';$('#q').value=''}else if(k==='time'){F.time='all';F.date=''}else if(k==='cat')toggle(F.cats,v);else if(k==='town')toggle(F.towns,v);else if(k==='reg')F.reg='';else F.free=false;render()}});
-    var fe=[];
+    /* Bezahlte Top-Plätze kommen immer zuerst, danach die eigenen Tipps. */
+    var fe=uniq(EV.filter(function(e){return e.tier==='top'||e.tier==='premium'})).slice(0,8),mx=Math.max(4,fe.length);
     (C.top||[]).forEach(function(t){t=String(t).toLowerCase();var m=EV.filter(function(e){return e.title.toLowerCase().indexOf(t)>-1})[0];if(m&&!fe.some(function(x){return x.title===m.title}))fe.push(m)});
-    if(fe.length<4)EV.filter(function(e){return e.tier==='top'||e.tier==='premium'}).forEach(function(e){if(fe.length<4&&!fe.some(function(x){return x.title===e.title}))fe.push(e)});
     /* Sind Tipps vorbei oder keine eingetragen, rücken die nächsten Events nach: jeder Bereich zuerst einmal. */
     [1,0].forEach(function(mix){EV.forEach(function(e){if(fe.length<4&&!e.long&&!fe.some(function(x){return x.title===e.title||(mix&&x.cat===e.cat)}))fe.push(e)})});
-    fe=fe.slice(0,4);
+    fe=fe.slice(0,mx);
     function wire(box){var sw=box&&box.querySelector('.snapwrap');if(!sw)return;var sn=sw.querySelector('.snap'),pv=sw.querySelector('.prev'),nx=sw.querySelector('.next');var upd=function(){pv.hidden=sn.scrollLeft<8;nx.hidden=sn.scrollLeft+sn.clientWidth>=sn.scrollWidth-8};pv.onclick=function(){sn.scrollBy({left:-sn.clientWidth*.8,behavior:'smooth'})};nx.onclick=function(){sn.scrollBy({left:sn.clientWidth*.8,behavior:'smooth'})};sn.addEventListener('scroll',upd,{passive:true});setTimeout(upd,50)}
     function row(items,fn,head,mt){return '<div class="section-head" style="margin-top:'+mt+'px">'+head+'</div><div class="snapwrap"><button type="button" class="snapnav prev" aria-label="Zurück" hidden>‹</button><div class="snap sm">'+items.map(fn).join('')+'</div><button type="button" class="snapnav next" aria-label="Weiter">›</button></div>'}
     var fb=$('#featuredBox');if(!fb.innerHTML&&fe.length){fb.innerHTML='<h2>Unsere Tipps</h2><div class="snapwrap"><button type="button" class="snapnav prev" aria-label="Zurück" hidden>‹</button><div class="snap tips">'+fe.map(tip).join('')+'</div><button type="button" class="snapnav next" aria-label="Weiter" hidden>›</button></div>';wire(fb)}
@@ -244,7 +247,7 @@
       (e.link?'<a class="btn block" target="_blank" rel="noopener nofollow" href="'+esc(e.link)+'">Tickets / Anmeldung</a>':'')+
       '<div class="dact"><button class="btn ghost" id="d_share" type="button">Teilen</button><button class="btn ghost" id="d_cal" type="button">Kalender</button><a class="btn ghost" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(e.place+', '+e.town)+'">Anfahrt</a></div>'+
       (more.length?'<div class="agrp"><span class="label">Mehr von '+esc(e.org)+'</span>'+more.map(function(x){return '<button class="wk" data-mi="'+x.i+'"><span class="wkpic">'+thumb(x)+'</span><span><b>'+esc(x.title)+'</b><small>'+short(x.date)+' · '+x.t+' Uhr</small></span></button>'}).join('')+'</div>':'')+
-      '<p class="small">'+(e.image&&(e.credit||e.org)?'Bild: © '+esc(e.credit||e.org)+'. ':'')+'Angaben und Bilder stammen von den Veranstaltern. Für Inhalt, Richtigkeit und Bildrechte sind allein diese verantwortlich, nicht ewent. bzw. der Betreiber der Website.</p></div>';
+      '<p class="small">'+(e.image&&(e.credit||e.org)?'Bild: © '+esc(e.credit||e.org)+'. ':'')+'Wir suchen Events in der Region heraus und tragen sie ein. Veranstalter können sie ergänzen oder ein fehlendes Event selbst anlegen. Angaben ohne Gewähr, im Zweifel gilt die Auskunft vom Veranstalter.</p></div>';
     $('#dx').onclick=function(){closeScrim('#detailScrim')};
     var shareIc=$('#d_shareic');$('#d_share').onclick=shareIc.onclick=function(){var b=this,txt=e.title+' · '+lbl(e.date);if(navigator.share){navigator.share({url:e.url||location.href}).catch(function(){})}else{try{navigator.clipboard.writeText(txt+' '+(e.url||location.href))}catch(x){}if(b.id==='d_share'){b.textContent='Kopiert';setTimeout(function(){b.textContent='Teilen'},1600)}}};
     $('#d_cal').onclick=function(){var b=this;try{var blob=new Blob([ics(e)],{type:'text/calendar'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='event.ics';document.body.appendChild(a);a.click();a.remove()}catch(x){}b.textContent='Geladen';setTimeout(function(){b.textContent='Kalender'},1600)};
@@ -256,16 +259,20 @@
   function packHTML(p){
     return '<div class="pack'+(p.hot?' hot':'')+(p.live?'':' soon')+'"><div class="row"><h3>'+p.name+'</h3>'+(p.hot&&p.live?'<span class="badge">Beliebt</span>':'')+'</div>'+
       '<div class="price">'+'€ '+p.price+'</div><small class="psub">'+'pro Event'+'</small>'+(p.desc?'<p class="pdesc">'+esc(p.desc)+'</p>':'')+'<div class="from"><span>'+p.from+'</span></div><ul>'+p.items.map(function(i){return '<li>'+esc(i)+'</li>'}).join('')+'</ul>'+
-      (!p.live?'<button class="btn ghost block" disabled>Demnächst verfügbar</button>':'<button class="btn ghost block" data-pack="'+p.id+'">Gratis eintragen</button>')+'</div>';
+      (!p.live?'<button class="btn ghost block" disabled>Demnächst verfügbar</button>':'<button class="btn ghost block" data-pack="'+p.id+'">'+(p.price?p.name+' wählen':'Gratis eintragen')+'</button>')+'</div>';
   }
   $('#packGrid').innerHTML=PACKS.map(packHTML).join('');
 
   /* Eintragen: eine Frage pro Schritt, am Ende ein Überblick */
-  var form,step,back2,MULTI=PACKS.filter(function(p){return p.live}).length>1;
-  var ST=(MULTI?['pack']:[]).concat(['title','cat','date','time','place','desc','price','pics','org','mail','check']);
+  var form,step,back2;
+  var ST=['title','cat','date','time','place','desc','price','pics','org','mail'].concat(PAID?['pack','check']:['check']);
+  function pk(id){return PACKS.filter(function(p){return p.id===id})[0]}
+  /* Ticket-Button und mehrere Tage gibt es ab Plus. */
+  function braucht(){return PAID?[form.until?'mehrere Tage':'',form.link?'Ticket-Button':''].filter(Boolean):[]}
+  function paket(){if(!PAID)form.pack='free';else if(braucht().length){if(form.pack==='free')form.pack='plus'}else if(form.pack==='plus')form.pack='free'}
   function openSubmit(pack){
     if(!form||step==='done'){form={title:'',date:'',time:'',place:'',town:'',cat:'',tend:'',desc:'',price:'',paid:null,link:'',org:'',credit:'',mail:'',tel:'',pack:'free',img:'',fly:'',until:''};step=ST[0]}
-    if(pack&&MULTI)form.pack=pack;back2='';renderForm();openScrim('#submitScrim');window.ewentTrack&&ewentTrack('submit_start')}
+    if(pack&&PAID&&pk(pack))form.pack=pack;back2='';renderForm();openScrim('#submitScrim');window.ewentTrack&&ewentTrack('submit_start')}
   function pFmt(r){r=(r||'').replace(/[^\d,]/g,'');return !r||/^0+(,0*)?$/.test(r)?'Frei':'€ '+r}
   document.addEventListener('input',function(ev){var t=ev.target;if(t.classList&&t.classList.contains('pin')){var v=t.value.replace(/[.]/g,',').replace(/[^\d,]/g,'');var i=v.indexOf(',');if(i>=0)v=v.slice(0,i+1)+v.slice(i+1).replace(/,/g,'').slice(0,2);t.value=v}});
   function val(id){var el=$('#'+id);return el?el.value.trim():''}
@@ -285,27 +292,34 @@
       box.querySelectorAll('[data-v]').forEach(function(b){b.onclick=function(){pick(b.dataset.v)}});
     })()}
   function save(){['title','place','town','desc','link','org','credit','mail','tel'].forEach(function(k){if($('#f_'+k))form[k]=val('f_'+k)});if($('#f_price'))form.price=val('f_price');if($('#f_time'))form.time=val('f_time');if($('#f_tend'))form.tend=val('f_tend')}
+  /* Gibt es das Event schon? Dann ergänzen statt doppelt anlegen. */
+  function schonDa(){var N=function(s){return String(s).toLowerCase().replace(/[^a-z0-9äöüß]+/g,' ').trim()},q=N(val('f_title')),bx=$('#dup'),w=q.split(' ').filter(function(x){return x.length>3}),hit=q.length<4?[]:uniq(EV.filter(function(e){var t=N(e.title);return t.indexOf(q)>-1||q.indexOf(t)>-1||(w.length>1&&w.filter(function(x){return t.indexOf(x)>-1}).length>=Math.max(2,Math.ceil(w.length*.6)))})).slice(0,2);
+    bx.innerHTML=hit.length?'<p class="note">Ist es schon da? Dann kannst du es dort ergänzen.</p>'+hit.map(function(e){return '<a class="dupl" href="'+esc(e.url||'#')+'"><b>'+esc(e.title)+'</b><small>'+short(e.date)+' · '+esc(e.town||e.place)+'</small></a>'}).join(''):''}
   function need(ids){var bad=null;ids.forEach(function(id){var el=$('#'+id),v=el?el.value.trim():'',bx=el&&el.closest('.field');if(bx)bx.classList.toggle('bad',!v);if(!v&&!bad)bad=el});if(bad){bad.focus();say('Das brauchen wir noch.');return false}return true}
   function fld(id,label,attr,ph){return '<div class="field"><label for="f_'+id+'">'+label+'</label><input class="in" id="f_'+id+'" value="'+esc(form[id])+'" placeholder="'+(ph||'')+'" '+(attr||'')+'></div>'}
-  function plus(k,t){return '<button type="button" class="qplus" data-more="'+k+'"><i aria-hidden="true">+</i>'+t+'</button>'}
+  function plus(k,t,z){return '<button type="button" class="qplus" data-more="'+k+'"><i aria-hidden="true">+</i><span>'+t+(z&&PAID?'<small>Teil von Plus, € '+pk('plus').price+' pro Event</small>':'')+'</span></button>'}
   function pic1(key,t){return '<div class="uplp"><img src="'+form[key]+'" alt="Vorschau"><b>'+t+'</b><button type="button" class="btn ghost" data-rm="'+key+'">Entfernen</button></div>'}
   var Q={
-    pack:function(){return ['Wie sichtbar?','<div class="opt">'+PACKS.map(function(p){return '<button type="button" data-p="'+p.id+'"'+(p.live?'':' disabled class="soon"')+' aria-pressed="'+(form.pack===p.id)+'"><span><b>'+p.name+'</b><small>'+esc(p.desc||p.from)+'</small></span><span class="p">'+(p.live?'€ '+p.price:'Demnächst')+'</span></button>'}).join('')+'</div>']},
+    /* Verkauf am Schluss: Pflicht nur mit Ticket-Button oder mehreren Tagen, sonst ein Angebot. */
+    pack:function(){paket();var n=braucht(),L=n.length?['plus','top','premium']:['free','top','premium'],T={free:'Normaler Eintrag, alles Wichtige ist drin.',plus:'Mit '+n.join(' und ').replace('mehrere Tage','mehreren Tagen')+'.',top:'Ganz oben auf der Startseite und in der Liste hervorgehoben.',premium:'Wie Top, dazu Newsletter und Social-Post von ewent.'};
+      return [n.length?'Dein Event braucht Plus':'Soll dein Event herausstechen?',(n.length?'<p class="note">'+(n.length>1?'Mehrere Tage und Ticket-Button gibt':n[0]==='Ticket-Button'?'Den Ticket-Button gibt':'Mehrtägige Events gibt')+' es ab Plus. Du zahlst einmal pro Event.</p>':'<p class="note">Gratis passt immer. Mit Top sehen es mehr Leute.</p>')+
+      '<div class="opt">'+L.map(function(id){var p=pk(id);return '<button type="button" data-p="'+id+'" aria-pressed="'+(form.pack===id)+'"><span><b>'+p.name+'</b><small>'+T[id]+'</small></span><span class="p">'+(p.price?'€ '+p.price:'€ 0')+'</span></button>'}).join('')+'</div>'+
+      (n.length?'<button type="button" class="qplus" data-gratis><i aria-hidden="true">×</i><span>Doch gratis eintragen<small>'+(form.until?'Dann nur am '+fmtD(form.date):'')+(form.until&&form.link?' und ohne':form.link?'Dann ohne':'')+(form.link?' Ticket-Button':'')+'</small></span></button>':'')+'<p class="note">Preise pro Event, inkl. 20 % USt.</p>']},
     title:function(){return ['Wie heißt dein Event?',fld('title','Titel','maxlength="120" enterkeyhint="next"','z. B. Hofheuriger im Herbst')+'<p class="note">Du hast nur einen Flyer? Schick ihn an <a href="mailto:info@ewent.at">info@ewent.at</a>, wir tragen das Event für dich ein.</p>']},
     cat:function(){return ['Was passt am besten?','<div class="fcats qcats">'+CATS.map(function(c){return '<button type="button" data-c="'+c+'" aria-pressed="'+(form.cat===c)+'">'+icon(c)+(c==='Markt'?'Märkte':c)+'</button>'}).join('')+'</div>',1]},
-    date:function(){return ['Wann ist es?','<div class="cal" id="qcal"></div><p class="qsel">'+(form.date?fmtD(form.date)+(form.until?' bis '+fmtD(form.until):form.multi?' bis … letzten Tag wählen':''):'Tippe auf den Tag.')+'</p>'+(PROMO||form.pack!=='free'?(form.multi?'<button type="button" class="qplus" data-one><i aria-hidden="true">×</i>Doch nur ein Tag</button>':plus('multi','Dauert mehrere Tage')):'')]},
+    date:function(){return ['Wann ist es?','<div class="cal" id="qcal"></div><p class="qsel">'+(form.date?fmtD(form.date)+(form.until?' bis '+fmtD(form.until):form.multi?' bis … letzten Tag wählen':''):'Tippe auf den Tag.')+'</p>'+((form.multi?'<button type="button" class="qplus" data-one><i aria-hidden="true">×</i>Doch nur ein Tag</button>':plus('multi','Dauert mehrere Tage',1)))]},
     time:function(){var T=['10:00','14:00','18:00','19:00','19:30','20:00'];return ['Um wie viel Uhr?','<div class="qtimes">'+T.map(function(t){return '<button type="button" class="chip'+(form.time===t?' on':'')+'" data-t="'+t+'">'+t+'</button>'}).join('')+'</div>'+fld('time','Oder andere Beginnzeit','type="time"')+(form.tend||form.mtend?fld('tend','Ende','type="time"'):plus('mtend','Ende angeben'))+(form.until?'<p class="note">Gibt es pro Tag andere Zeiten? Schreib sie im nächsten Schritt einfach in die Beschreibung.</p>':'')]},
     place:function(){return ['Wo findet es statt?',fld('place','Location','enterkeyhint="next"','z. B. Kesselhaus')+'<div class="field"><label for="f_town">Ort</label><input class="in" id="f_town" list="townlist" value="'+esc(form.town)+'" placeholder="z. B. Krems" autocomplete="off" enterkeyhint="next"><datalist id="townlist">'+TOWNS.map(function(t){return '<option value="'+esc(t)+'">'}).join('')+'</datalist></div>']},
     desc:function(){return ['Was erwartet die Gäste?','<div class="field"><label for="f_desc">Beschreibung</label><textarea class="in" id="f_desc" rows="6" placeholder="Zwei, drei Sätze reichen.">'+esc(form.desc)+'</textarea></div>']},
-    price:function(){return ['Was kostet der Eintritt?','<div class="opt"><button type="button" data-paid="0" aria-pressed="'+(form.paid===false)+'"><b>Eintritt frei</b></button><button type="button" data-paid="1" aria-pressed="'+(form.paid===true)+'"><b>Kostet etwas</b></button></div>'+(form.paid?'<div class="field"><label for="f_price">Preis in Euro</label><div class="pricebox"><span>€</span><input class="in pin" id="f_price" inputmode="decimal" autocomplete="off" value="'+esc(form.price)+'" placeholder="z. B. 12"></div></div>':'')+(PROMO||form.pack!=='free'?(form.link||form.mlink?fld('link','Link zu Tickets oder Anmeldung','inputmode="url" autocapitalize="off"','https://'):plus('mlink','Ticket- oder Anmelde-Link')):'')]},
+    price:function(){return ['Was kostet der Eintritt?','<div class="opt"><button type="button" data-paid="0" aria-pressed="'+(form.paid===false)+'"><b>Eintritt frei</b></button><button type="button" data-paid="1" aria-pressed="'+(form.paid===true)+'"><b>Kostet etwas</b></button></div>'+(form.paid?'<div class="field"><label for="f_price">Preis in Euro</label><div class="pricebox"><span>€</span><input class="in pin" id="f_price" inputmode="decimal" autocomplete="off" value="'+esc(form.price)+'" placeholder="z. B. 12"></div></div>':'')+((form.link||form.mlink?fld('link','Link zu Tickets oder Anmeldung','inputmode="url" autocapitalize="off"','https://'):plus('mlink','Ticket- oder Anmelde-Link',1)))]},
     pics:function(){return ['Magst du ein Bild dazugeben?',(form.img?pic1('img','Vorschaubild'):'<label class="upl" for="f_img"><svg class="qmot" viewBox="35 22 276 134" aria-hidden="true"><path d="'+(MOTIF[form.cat]||MOTIF.Musik)+'"/></svg><b>Vorschaubild hochladen</b><small>Freiwillig. Ohne Bild zeigen wir dieses Motiv.</small></label>')+'<input type="file" id="f_img" accept="image/jpeg,image/png,image/webp" hidden>'+
       (form.fly?pic1('fly','Flyer'):'<label class="qplus" for="f_fly"><i aria-hidden="true">+</i>Flyer hochladen</label>')+'<input type="file" id="f_fly" accept="image/jpeg,image/png,image/webp" hidden>'+
       (form.img||form.fly?fld('credit','Foto von (optional)','','leer = Veranstalter')+'<p class="note">Mit dem Einreichen bestätigst du, dass du die Rechte an den Bildern hast.</p>':'')]},
     org:function(){return ['Wer veranstaltet?',fld('org','Veranstalter','enterkeyhint="next" autocomplete="organization"','Name, Betrieb oder Verein')]},
     mail:function(){return ['Wie erreichen wir dich?',fld('mail','E-Mail','type="email" autocomplete="email" enterkeyhint="next"')+fld('tel','Telefon','type="tel" autocomplete="tel" enterkeyhint="next"')+'<p class="note">Nur für Rückfragen, beides wird nicht veröffentlicht. Mit der E-Mail kannst du dein Event später bearbeiten.</p>']},
     check:function(){function r(k,l,v){return '<button type="button" class="qrow" data-go="'+k+'"><span><small>'+l+'</small><b>'+v+'</b></span><i>Ändern</i></button>'}
-      return ['Passt alles?',r('title','Titel',esc(form.title))+r('cat','Kategorie',form.cat==='Markt'?'Märkte':form.cat)+r('date','Datum',fmtD(form.date)+(form.until?' bis '+fmtD(form.until):''))+r('time','Uhrzeit',form.time+(form.tend?' bis '+form.tend:'')+' Uhr')+r('place','Wo',esc(form.place+', '+form.town))+r('desc','Beschreibung',esc(form.desc.length>90?form.desc.slice(0,88)+' …':form.desc))+r('price','Eintritt',priceOut()+(form.link?', mit Link':''))+r('pics','Bilder',[form.img?'Vorschaubild':'',form.fly?'Flyer':''].filter(Boolean).join(' und ')||'Unser Motiv')+r('org','Veranstalter',esc(form.org))+r('mail','Kontakt',esc(form.mail))+
-        '<p class="note" style="margin-top:18px">Dein Eintrag geht meist sofort online. Für Inhalt und Bildrechte bist du verantwortlich, nicht ewent. bzw. der Betreiber der Website.</p>'+(C.ts?'<div id="tsBox" style="min-height:65px"></div>':'')]}
+      return ['Passt alles?',r('title','Titel',esc(form.title))+r('cat','Kategorie',form.cat==='Markt'?'Märkte':form.cat)+r('date','Datum',fmtD(form.date)+(form.until?' bis '+fmtD(form.until):''))+r('time','Uhrzeit',form.time+(form.tend?' bis '+form.tend:'')+' Uhr')+r('place','Wo',esc(form.place+', '+form.town))+r('desc','Beschreibung',esc(form.desc.length>90?form.desc.slice(0,88)+' …':form.desc))+r('price','Eintritt',priceOut()+(form.link?', mit Link':''))+r('pics','Bilder',[form.img?'Vorschaubild':'',form.fly?'Flyer':''].filter(Boolean).join(' und ')||'Unser Motiv')+r('org','Veranstalter',esc(form.org))+r('mail','Kontakt',esc(form.mail))+(PAID?r('pack','Paket',pk(form.pack).name+' · € '+pk(form.pack).price):'')+
+        '<p class="note" style="margin-top:18px">'+(form.pack!=='free'?(braucht().length?'Nach der Zahlung geht dein Event online.':'Dein Event wird nach der Zahlung hervorgehoben.'):'Dein Eintrag geht meist sofort online.')+' Für Inhalt und Bildrechte bist du verantwortlich, nicht ewent. bzw. der Betreiber der Website.</p>'+(C.ts?'<div id="tsBox" style="min-height:65px"></div>':'')]}
   };
   function priceOut(){return form.paid?pFmt(form.price):'Frei'}
   function ok(){
@@ -320,20 +334,22 @@
     if(step==='mail'){if(!need(['f_mail','f_tel']))return false;if(!/^\S+@\S+\.\S+$/.test(form.mail)){say('Bitte eine gültige E-Mail angeben.');return false}}
     return true}
   function go(k){toast('');step=k;renderForm();$('#submitScrim .sheet').scrollTop=0;var f=$('#submitPad .qb input:not([type=file]):not([type=time]),#submitPad .qb textarea');if(f&&k!=='pics'&&!(k==='price'&&!form.paid)&&!f.value)f.focus({preventScroll:true})}
-  function weiter(){save();if(!ok())return;if(back2){back2='';go('check')}else go(ST[ST.indexOf(step)+1])}
+  function weiter(){save();if(!ok())return;if(back2){var f0=form.pack;back2='';paket();go(PAID&&step!=='pack'&&f0!==form.pack?'pack':'check')}else{paket();go(ST[ST.indexOf(step)+1])}}
   function renderForm(){
     var s=$('#submitPad');
     if(step==='done'){
       s.innerHTML='<div class="sheet-top"><span class="label">Eingegangen</span><button class="x" id="sx" aria-label="Schließen">×</button></div><div class="done qb"><div class="ok">✓</div><h2>'+(form.live?'Danke, dein Event ist online.':'Danke, wir schauen drüber.')+'</h2><p class="note">„'+esc(form.title)+'“ '+(form.live?'ist jetzt auf ewent. zu sehen. Wir schauen noch kurz drüber und melden uns, falls etwas fehlt.':'ist bei uns eingegangen. Wir schalten es meist innerhalb eines Tages frei.')+'</p></div><div class="nav"><button class="btn" id="fin">Fertig</button></div>';
       $('#sx').onclick=$('#fin').onclick=function(){closeScrim('#submitScrim')};return}
     var n=ST.indexOf(step),q=Q[step](),last=step==='check',empty=step==='pics'&&!form.img&&!form.fly;
-    s.innerHTML='<div class="sheet-top"><div class="qbar" role="progressbar" aria-label="Fortschritt" aria-valuemin="1" aria-valuemax="'+ST.length+'" aria-valuenow="'+(n+1)+'"><i style="width:'+Math.round((n+1)/ST.length*100)+'%"></i></div><button class="x" id="sx" aria-label="Schließen">×</button></div><h2>'+q[0]+'</h2><div class="qb">'+q[1]+'</div><div class="nav">'+(n||back2?'<button type="button" class="btn ghost" id="back">Zurück</button>':'')+'<button type="button" class="btn" id="'+(last?'send':'next')+'">'+(last?'Einreichen':back2?'Übernehmen':empty?'Ohne Bild weiter':'Weiter')+'</button></div>';
+    s.innerHTML='<div class="sheet-top"><div class="qbar" role="progressbar" aria-label="Fortschritt" aria-valuemin="1" aria-valuemax="'+ST.length+'" aria-valuenow="'+(n+1)+'"><i style="width:'+Math.round((n+1)/ST.length*100)+'%"></i></div><button class="x" id="sx" aria-label="Schließen">×</button></div><h2>'+q[0]+'</h2><div class="qb">'+q[1]+'</div><div class="nav">'+(n||back2?'<button type="button" class="btn ghost" id="back">Zurück</button>':'')+'<button type="button" class="btn" id="'+(last?'send':'next')+'">'+(last?(form.pack!=='free'?'Weiter zur Zahlung':'Einreichen'):back2?'Übernehmen':empty?'Ohne Bild weiter':'Weiter')+'</button></div>';
     $('#sx').onclick=function(){save();closeScrim('#submitScrim')};
     if($('#next'))$('#next').onclick=weiter;
     if($('#back'))$('#back').onclick=function(){save();if(back2){back2='';go('check')}else go(ST[n-1])};
     s.querySelectorAll('input:not([type=file])').forEach(function(i){i.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();var a=[].slice.call(s.querySelectorAll('.qb input:not([type=file])')),x=a[a.indexOf(i)+1];if(x&&!x.value)x.focus();else weiter()}}});
+    if(step==='title'){$('#dup')||s.querySelector('.qb').insertAdjacentHTML('beforeend','<div id="dup" aria-live="polite"></div>');$('#f_title').addEventListener('input',schonDa);schonDa()}
     s.querySelectorAll('[data-c]').forEach(function(b){b.onclick=function(){form.cat=b.dataset.c;weiter()}});
     s.querySelectorAll('[data-p]:not([disabled])').forEach(function(b){b.onclick=function(){form.pack=b.dataset.p;renderForm()}});
+    var gr=s.querySelector('[data-gratis]');if(gr)gr.onclick=function(){form.until='';form.multi=0;form.link='';form.mlink=0;form.pack='free';renderForm()};
     s.querySelectorAll('[data-t]').forEach(function(b){b.onclick=function(){save();form.time=b.dataset.t;renderForm()}});
     if($('#f_time'))$('#f_time').onchange=function(){var v=this.value;s.querySelectorAll('[data-t]').forEach(function(b){b.classList.toggle('on',b.dataset.t===v)})};
     s.querySelectorAll('[data-paid]').forEach(function(b){b.onclick=function(){save();form.paid=b.dataset.paid==='1';if(!form.paid)form.price='';renderForm();if(form.paid)$('#f_price').focus()}});
@@ -347,7 +363,7 @@
       var z=s.querySelector('label[for='+id+']');if(z){['dragenter','dragover'].forEach(function(n){z.addEventListener(n,function(e){e.preventDefault();z.classList.add('drag')})});['dragleave','drop'].forEach(function(n){z.addEventListener(n,function(e){e.preventDefault();z.classList.remove('drag')})});z.addEventListener('drop',function(e){take(e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0])})}}
     bindUpl('f_img','img',1280,.8);bindUpl('f_fly','fly',1600,.85);
     if(C.ts&&last){TS='';var gt=function(){try{window.turnstile.render('#tsBox',{sitekey:C.ts,callback:function(t){TS=t},'expired-callback':function(){TS=''}})}catch(x){}};if(window.turnstile)gt();else{var sc=document.createElement('script');sc.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';sc.async=true;sc.onload=gt;document.head.appendChild(sc)}}
-    var sd=$('#send');if(sd)sd.onclick=function(){if(C.ts&&!TS){say('Bitte kurz die Sicherheitsprüfung abwarten.');return}sd.disabled=true;sd.textContent='Wird gesendet …';post('submit',{title:form.title,date:form.date,until:form.until||'',time:form.time,tend:form.tend||'',place:form.place,town:form.town,cat:form.cat,desc:form.desc,price:priceOut(),link:form.link,org:form.org,credit:form.credit||'',mail:form.mail,tel:form.tel,pack:form.pack,img:form.img||'',flyer:form.fly||'',el:Math.round((Date.now()-T0)/1000),cf:TS}).then(function(j){form.live=!!(j&&j.live);window.ewentTrack&&ewentTrack('submit_success',{package:form.pack});step='done';renderForm()}).catch(function(er){sd.disabled=false;sd.textContent='Einreichen';say(er.message);if(C.ts&&window.turnstile){TS='';try{window.turnstile.reset('#tsBox')}catch(x){}}})};
+    var sd=$('#send');if(sd)sd.onclick=function(){if(C.ts&&!TS){say('Bitte kurz die Sicherheitsprüfung abwarten.');return}sd.disabled=true;sd.textContent='Wird gesendet …';post('submit',{title:form.title,date:form.date,until:form.until||'',time:form.time,tend:form.tend||'',place:form.place,town:form.town,cat:form.cat,desc:form.desc,price:priceOut(),link:form.link,org:form.org,credit:form.credit||'',mail:form.mail,tel:form.tel,pack:form.pack,img:form.img||'',flyer:form.fly||'',el:Math.round((Date.now()-T0)/1000),cf:TS}).then(function(j){form.live=!!(j&&j.live);window.ewentTrack&&ewentTrack('submit_success',{package:form.pack});if(j&&j.pay){sd.textContent='Zur Kasse …';location.href=j.pay;form=null;return}step='done';renderForm()}).catch(function(er){sd.disabled=false;sd.textContent=form.pack!=='free'?'Weiter zur Zahlung':'Einreichen';say(er.message);if(C.ts&&window.turnstile){TS='';try{window.turnstile.reset('#tsBox')}catch(x){}}})};
   }
   ['dragover','drop'].forEach(function(n){window.addEventListener(n,function(e){if(!e.target.closest||!e.target.closest('label'))e.preventDefault()})});
   document.querySelectorAll('[data-open-submit]').forEach(function(b){b.onclick=function(){openSubmit()}});

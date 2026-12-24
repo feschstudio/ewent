@@ -12,6 +12,112 @@ function ewent_shop_active() {
 	return class_exists( 'WooCommerce' );
 }
 
+/**
+ * Schalter „Bezahlpakete“ (Einstellungen). Aus: Startaktion, Ticket-Link und mehrere Tage sind gratis.
+ * An: beides braucht Plus. Einträge von vor dem Einschalten behalten, was sie haben.
+ */
+function ewent_paid_on() {
+	return ewent_shop_active() && '1' === get_option( 'ewent_paid_on', '' );
+}
+add_filter( 'ewent_start_promo', function ( $v ) {
+	return $v && ! ewent_paid_on();
+}, 5 );
+function ewent_paid_mark() {
+	if ( '1' === get_option( 'ewent_paid_on', '' ) && ! get_option( 'ewent_paid_since' ) ) {
+		update_option( 'ewent_paid_since', time(), false );
+	}
+	if ( function_exists( 'ewent_purge_page_cache' ) ) {
+		ewent_purge_page_cache();
+	}
+}
+add_action( 'add_option_ewent_paid_on', 'ewent_paid_mark' );
+add_action( 'update_option_ewent_paid_on', 'ewent_paid_mark' );
+
+/** Darf dieses Event Ticket-Link und mehrere Tage haben? */
+function ewent_extras_ok( $id ) {
+	return apply_filters( 'ewent_start_promo', true )
+		|| 'free' !== ( get_post_meta( $id, '_ew_tier', true ) ?: 'free' )
+		|| get_post_meta( $id, '_ew_await', true )
+		// Von uns eingetragen und vom Veranstalter übernommen: Ticket-Link und Termine, die schon da sind, bleiben.
+		|| ( get_post_meta( $id, '_ew_from_us', true ) && ( get_post_meta( $id, '_ew_link', true ) || count( ewent_get_dates( $id ) ) > 1 ) )
+		|| (int) strtotime( get_gmt_from_date( get_post( $id )->post_date ) . ' UTC' ) < (int) get_option( 'ewent_paid_since', 0 );
+}
+
+/** Einmal-Link zur Kasse für ein Event, 24 Stunden gültig. Meldet niemanden im Konto an. */
+function ewent_pay_url( $id, $pack ) {
+	$t = wp_generate_password( 40, false, false );
+	set_transient( 'ewent_pay_' . hash( 'sha256', $t ), array( (int) $id, $pack ), DAY_IN_SECONDS );
+	return add_query_arg( 'ewent_pay', $t, ewent_account_url() );
+}
+
+function ewent_to_checkout( $id, $pack ) {
+	$map = ewent_ensure_products();
+	if ( function_exists( 'wc_load_cart' ) ) {
+		wc_load_cart();
+	}
+	WC()->cart->empty_cart();
+	WC()->cart->add_to_cart( (int) $map[ $pack ], 1, 0, array(), array( 'ewent_event' => (int) $id ) );
+	wp_safe_redirect( wc_get_checkout_url() );
+	exit;
+}
+
+function ewent_pack_buyable( $id, $pack ) {
+	return ewent_paid_on() && 'ewent_event' === get_post_type( $id ) && in_array( $pack, array( 'plus', 'top', 'premium' ), true )
+		&& ewent_pack_rank( $pack ) > ewent_pack_rank( (string) ( get_post_meta( $id, '_ew_tier', true ) ?: 'free' ) );
+}
+
+/** Letzter Termin noch nicht vorbei? */
+function ewent_event_upcoming( $id ) {
+	$d = ewent_get_dates( $id );
+	return $d && end( $d )[0] >= wp_date( 'Y-m-d' );
+}
+
+add_action( 'template_redirect', function () {
+	if ( ! get_query_var( 'ewent_konto' ) || ! ewent_shop_active() ) {
+		return;
+	}
+	// Link aus dem Formular oder der Mail
+	if ( ! empty( $_GET['ewent_pay'] ) ) {
+		$p = get_transient( 'ewent_pay_' . hash( 'sha256', sanitize_text_field( wp_unslash( $_GET['ewent_pay'] ) ) ) );
+		if ( is_array( $p ) && ewent_pack_buyable( $p[0], $p[1] ) ) {
+			ewent_to_checkout( $p[0], $p[1] );
+		}
+		wp_safe_redirect( add_query_arg( 'msg', 'payexpired', ewent_account_url() ) );
+		exit;
+	}
+	// Seite „Event hervorheben“: ohne Anmeldung, nur Top und Premium für öffentliche, kommende Events
+	if ( ! empty( $_POST['ewent_hl'] ) && ! empty( $_GET['hervorheben'] ) ) {
+		$id   = (int) $_GET['hervorheben'];
+		$pack = sanitize_key( $_POST['ewent_hl'] );
+		if ( in_array( $pack, array( 'top', 'premium' ), true ) && 'publish' === get_post_status( $id ) && ewent_event_upcoming( $id ) && ewent_pack_buyable( $id, $pack ) ) {
+			ewent_to_checkout( $id, $pack );
+		}
+		wp_safe_redirect( add_query_arg( 'msg', 'nopack', ewent_account_url() ) );
+		exit;
+	}
+	// Offene Zahlung im Konto: doch gratis veröffentlichen
+	if ( ! empty( $_GET['ewent_free'] ) ) {
+		$id = (int) $_GET['ewent_free'];
+		if ( ! ewent_owns( $id, ewent_session_mail() ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ?? '' ) ), 'ewent_free_' . $id ) || ! get_post_meta( $id, '_ew_await', true ) ) {
+			wp_safe_redirect( add_query_arg( 'msg', 'denied', ewent_account_url() ) );
+			exit;
+		}
+		ewent_set_dates( $id, array_slice( ewent_get_dates( $id ), 0, 1 ) );
+		update_post_meta( $id, '_ew_link', '' );
+		delete_post_meta( $id, '_ew_await' );
+		if ( get_post_meta( $id, '_ew_auto', true ) ) {
+			wp_update_post( array( 'ID' => $id, 'post_status' => 'publish' ) );
+		}
+		wp_safe_redirect( add_query_arg( array( 'msg' => 'saved', 'e' => $id ), ewent_account_url() ) );
+		exit;
+	}
+}, 5 );
+
+/** Pflichttext auf dem Bestell-Knopf (Button-Lösung). */
+add_filter( 'woocommerce_order_button_text', function () {
+	return 'Zahlungspflichtig bestellen';
+} );
+
 function ewent_pack_prices() {
 	return array( 'free' => 0, 'plus' => 19, 'top' => 49, 'premium' => 89 );
 }
@@ -61,7 +167,7 @@ add_action( 'admin_init', function () {
 /* ---------- Kaufen aus /konto/ ---------- */
 
 add_action( 'template_redirect', function () {
-	if ( ! ewent_shop_active() || ! get_query_var( 'ewent_konto' ) || empty( $_GET['ewent_buy'] ) ) {
+	if ( ! ewent_paid_on() || ! get_query_var( 'ewent_konto' ) || empty( $_GET['ewent_buy'] ) ) {
 		return;
 	}
 	$pack = sanitize_key( $_GET['ewent_buy'] );
@@ -74,12 +180,7 @@ add_action( 'template_redirect', function () {
 		wp_safe_redirect( add_query_arg( 'msg', 'denied', ewent_account_url() ) );
 		exit;
 	}
-	if ( function_exists( 'wc_load_cart' ) ) {
-		wc_load_cart();
-	}
-	WC()->cart->add_to_cart( (int) $map[ $pack ], 1, 0, array(), array( 'ewent_event' => $id ) );
-	wp_safe_redirect( wc_get_checkout_url() );
-	exit;
+	ewent_to_checkout( $id, $pack );
 } );
 
 /* ---------- Preis bei Upgrade: Differenz zum bisherigen Paket ---------- */
@@ -135,11 +236,21 @@ function ewent_apply_order( $order_id ) {
 			update_post_meta( $eid, '_ew_tier', $pack );
 		}
 		update_post_meta( $eid, '_ew_paid_order', $order_id );
+		// Hat das Event auf die Zahlung gewartet, geht es jetzt online (sofern es die Prüfung beim Eintragen bestanden hat).
+		if ( get_post_meta( $eid, '_ew_await', true ) ) {
+			delete_post_meta( $eid, '_ew_await' );
+			if ( get_post_meta( $eid, '_ew_auto', true ) && 'pending' === get_post_status( $eid ) ) {
+				wp_update_post( array( 'ID' => $eid, 'post_status' => 'publish' ) );
+			}
+		}
+		if ( function_exists( 'ewent_purge_page_cache' ) ) {
+			ewent_purge_page_cache();
+		}
 		$did = true;
 		wp_mail(
 			ewent_notify_email(),
 			'Paket gebucht: ' . ucfirst( $pack ) . ' für ' . get_the_title( $eid ),
-			"Bestellung #{$order_id}: Paket " . ucfirst( $pack ) . " für „" . get_the_title( $eid ) . "“.\n" . ( 'premium' === $pack ? "\nPremium: bitte beim Veranstalter melden und den Social-Post abstimmen.\n" : '' ) . "\nEvent: " . admin_url( 'post.php?post=' . $eid . '&action=edit' )
+			"Bestellung #{$order_id}: Paket " . ucfirst( $pack ) . " für „" . get_the_title( $eid ) . "“.\n" . ( 'premium' === $pack ? "\nPremium: bitte beim Veranstalter melden und den Social-Post abstimmen.\n" : '' ) . ( 'publish' === get_post_status( $eid ) ? '' : "\nNoch nicht online: Bitte prüfen und freigeben, es ist schon bezahlt.\n" ) . "\nEvent: " . admin_url( 'post.php?post=' . $eid . '&action=edit' )
 		);
 	}
 	if ( $did ) {
@@ -162,6 +273,14 @@ function ewent_revert_order( $order_id ) {
 		if ( $eid && (int) get_post_meta( $eid, '_ew_paid_order', true ) === (int) $order_id ) {
 			update_post_meta( $eid, '_ew_tier', 'free' );
 			delete_post_meta( $eid, '_ew_paid_order' );
+			// Ohne Paket keine mehreren Tage und kein Ticket-Button: zurück in die Warteschleife statt still weiterlaufen.
+			if ( ! ewent_extras_ok( $eid ) && ( get_post_meta( $eid, '_ew_link', true ) || count( ewent_get_dates( $eid ) ) > 1 ) ) {
+				update_post_meta( $eid, '_ew_await', 'plus' );
+				wp_update_post( array( 'ID' => $eid, 'post_status' => 'pending' ) );
+			}
+			if ( function_exists( 'ewent_purge_page_cache' ) ) {
+				ewent_purge_page_cache();
+			}
 		}
 	}
 	$order->delete_meta_data( '_ewent_applied' );

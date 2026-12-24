@@ -7,7 +7,7 @@ $h    = $home ? '' : esc_url( home_url( '/' ) );
   <div class="wrap foot">
     <div class="ftop">
       <div class="fbrand"><div class="brand"><?php echo ewent_logo(); ?><div class="by"><span>by</span><?php if ( file_exists( $logo ) ) : ?><span class="logo-tint" role="img" aria-label="fesch."><img class="logo-img" src="<?php echo esc_url( get_template_directory_uri() . '/assets/fesch-logo.png' ); ?>" alt="" loading="lazy" decoding="async"></span><?php else : ?><a href="https://fesch.co.at" style="font-family:var(--serif);font-size:24px;color:inherit;text-decoration:none">fesch.</a><?php endif; ?></div></div>
-        <p class="tagl">Was los ist in der Region Krems.<br>Gratis eintragen, einfach finden.</p>
+        <p class="tagl">Was los ist in der Region Krems.<br>Von uns gesammelt, von Veranstaltern ergänzt.</p>
         <div class="fsoc"><?php echo ewent_social( 'fs' ); ?></div>
       </div>
       <?php if ( $home ) : ?><button type="button" class="fcta" data-open-submit>Event eintragen</button><?php else : ?><a class="fcta" href="<?php echo $h; ?>#submit">Event eintragen</a><?php endif; ?>
