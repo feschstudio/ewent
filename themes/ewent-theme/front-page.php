@@ -8,6 +8,7 @@
   </div>
   <?php echo ewent_donau(); ?>
 </section>
+<?php echo ewent_heu_strip(); ?>
 
 <div class="wrap" id="featuredBox"></div>
 <main>
@@ -36,7 +37,6 @@
   </div>
 </div>
   <div class="wrap">
-  <?php if ( ewent_heu_show() ) : ?><a class="hcard" id="hcard" href="<?php echo esc_url( get_post_type_archive_link( 'ewent_heuriger' ) ); ?>"><?php echo ewent_heu_kranz(); ?><div><h2>Heute ausg’steckt</h2><p>Welche Heurigen in der Region Krems offen haben.</p><span class="btn block">Heurigenkalender öffnen</span></div></a><?php endif; ?>
   <div id="longBox"></div><div id="weekBox"></div>
   <?php if ( apply_filters( 'ewent_show_newsletter', false ) ) : ?>
   <section class="nlbox" id="newsletter"><svg class="nlart" viewBox="35 30 276 135" aria-hidden="true"><path d="M-900 150H98V58L173 112L248 58V150H1300M98 58H248"/></svg><div class="nltxt"><span class="label">Newsletter</span><h2>Was ist los?<br>Wir schreiben dir.</h2><p>Unsere Tipps für die Region Krems, direkt in dein Postfach. Kostenlos und jederzeit abbestellbar.</p></div><div class="nlform">

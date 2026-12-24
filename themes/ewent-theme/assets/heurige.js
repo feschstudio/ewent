@@ -1,4 +1,4 @@
-/* Heurigenkalender: Karte auf der Startseite, Übersicht, Seite eines Heurigen. */
+/* Heurigenkalender: Streifen auf der Startseite, Übersicht, Seite eines Heurigen. */
 (function(){
 'use strict';
 var X=window.EWENT_HEU||{},H=X.list||[],$=function(s,e){return(e||document).querySelector(s)},TAL=['Wachau','Kremstal','Kamptal','Traisental'];
@@ -41,11 +41,10 @@ function hang(v){var a=$('.ka',v),b=$('.kb',v),g=$('.kg',v);if(!a.animate||match
   k[0].transform='rotate(-24deg)';k.forEach(function(f){f.easing='cubic-bezier(.4,0,.6,1)'});
   g.animate(k,{duration:4600,delay:1050,fill:'backwards'}).onfinish=function(){g.animate([{transform:'rotate(0deg)'},{transform:'rotate(1.8deg)'},{transform:'rotate(0deg)'},{transform:'rotate(-1.8deg)'},{transform:'rotate(0deg)'}].map(function(f){f.easing='ease-in-out';return f}),{duration:6000,iterations:Infinity})}}
 
-/* Startseite */
-function karte(){var c=$('#hcard'),k=X.card;if(!c||!k)return;var d=k.days[T],p=$('p',c);if(!d)return;
-  if(d[0])p.textContent=d[0]+(d[0]===1?' Heuriger hat':' Heurige haben')+' heute offen'+(d[1].length===4?', verteilt auf alle vier Täler':': '+(d[1].length>1?d[1].slice(0,-1).join(', ')+' und ':'')+d[1][d[1].length-1])+'.';
-  else if(k.next>T){$('h2',c).textContent='Bald ausg’steckt';p.textContent='Ab '+WL[wd(k.next)]+', '+kd(k.next)+(k.nextn===1?' hat wieder ein Heuriger':' haben wieder '+k.nextn+' Heurige')+' offen.'}
-  else{$('h2',c).textContent='Heurigenkalender';p.textContent='Wer wann ausg’steckt hat, auf einen Blick.'}}
+/* Startseite: Streifen unter dem Header */
+function karte(){var c=$('#hcard'),k=X.card;if(!c||!k)return;var d=k.days[T],t=$('h2',c),p=$('p',c),n=function(x){return x===1?'1 Heuriger offen':x+' Heurige offen'};if(!d)return;
+  if(d[0]){t.textContent='Heute ausg’steckt';p.textContent=n(d[0])}
+  else if(k.next>T){t.textContent='Bald ausg’steckt';p.textContent=(k.next===add(T,1)?'Ab morgen ':diff(T,k.next)<7?'Ab '+WL[wd(k.next)]+' ':'Ab '+kd(k.next)+' ')+n(k.nextn)}}
 
 /* Übersicht */
 var S={d:'',t:'',q:''};

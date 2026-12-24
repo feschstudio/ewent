@@ -49,17 +49,19 @@ button.region::after{content:"";width:7px;height:7px;border-right:2px solid;bord
 .hr .ibtn{width:44px;height:44px;background:none;color:#fff;margin-right:-10px}
 .hcta{display:none}
 .hero{background:var(--accent);color:#fff;overflow:hidden}
-.hero .wrap{position:relative;padding-top:4px;padding-bottom:16px}
-.hero h1{font-size:clamp(32px,9vw,46px);line-height:.98;letter-spacing:-.045em}
-.hq{position:relative;display:flex;gap:8px;margin-top:140px}
-.hq button{min-height:46px;padding:0 18px;border:0;border-radius:999px;background:rgba(255,255,255,.17);color:#fff;font-size:16px;font-weight:600;transition:background .15s,color .15s}
+.hero .wrap{position:relative;padding-top:12px;padding-bottom:22px}
+.hero h1{max-width:6.7em;font-size:clamp(40px,12.8vw,66px);line-height:.96;letter-spacing:-.045em;text-wrap:initial}
+.hq{position:relative;display:flex;gap:8px;margin-top:calc(14px + 190*var(--u))}
+.hq button{min-height:48px;padding:0 clamp(9px,calc(17vw - 47px),20px);border:0;border-radius:999px;background:rgba(255,255,255,.17);color:#fff;font-size:17px;font-weight:600;transition:background .15s,color .15s}
 .hq button:active{background:var(--rose);color:var(--ink)}
 @media(hover:hover){.hq button:hover{background:var(--rose);color:var(--ink)}}
-.hero{position:relative;--u:.605px}
-.skyline{position:absolute;right:14px;bottom:102px;width:calc(390*var(--u));height:calc(152*var(--u));overflow:visible;color:var(--paper)}
+/* --u = eine Einheit der Zeichnung: am Handy füllt die Stadt (390 Einheiten) die ganze Breite */
+.hero{position:relative;--u:min(.25641vw,1.3px)}
+.skyline{position:absolute;right:0;bottom:calc(86px + 40*var(--u));width:calc(390*var(--u));height:calc(152*var(--u));overflow:visible;color:var(--paper)}
 /* Donau: zwei Linien, die gegeneinander fließen. Eine Welle = 195 Einheiten. */
-.donau{position:absolute;left:0;right:0;bottom:71px;height:calc(36*var(--u));overflow:hidden}
-.wv{position:absolute;left:0;top:0;width:calc(2340*var(--u));height:calc(16*var(--u));overflow:visible;fill:none;stroke:var(--paper);stroke-width:5.5;animation:wv 5s linear infinite;will-change:transform}
+.skyline g{stroke-width:4.6}
+.donau{position:absolute;left:0;right:0;bottom:86px;height:calc(36*var(--u));overflow:hidden}
+.wv{position:absolute;left:0;top:0;width:calc(2340*var(--u));height:calc(16*var(--u));overflow:visible;fill:none;stroke:var(--paper);stroke-width:3.4;animation:wv 5s linear infinite;will-change:transform}
 .wv.w2{top:calc(18*var(--u));animation-duration:6.5s;animation-direction:reverse}
 @keyframes wv{to{transform:translateX(calc(-195*var(--u)))}}
 @keyframes fade{from{opacity:0}to{opacity:1}}
@@ -568,6 +570,7 @@ select.in{appearance:none;-webkit-appearance:none;padding-right:46px;background:
   .hq button{min-height:52px;padding:0 24px;font-size:17px}
   .hero h1{font-size:clamp(72px,7vw,92px);max-width:none;width:9.2em}
   .hero{--u:1.436px}
+  .skyline g,.wv{stroke-width:5.5}
   .skyline{right:var(--gutter);bottom:78px}
   .donau{bottom:18px}
   #featuredBox{padding-top:60px}
@@ -634,29 +637,27 @@ select.in{appearance:none;-webkit-appearance:none;padding-right:46px;background:
 
 /* Heurigenkalender */
 .kr{display:block;fill:none;stroke:currentColor;stroke-width:6.5;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
-/* Karte Startseite */
-.hcard{display:block;margin:48px 0 0;border-radius:var(--r);background:var(--card);overflow:hidden;color:inherit;text-decoration:none}
-.hcard .kr{width:100%;height:196px;color:var(--accent)}
-.hcard div{padding:10px 24px 24px}
-.hcard h2{font-size:clamp(34px,8.6vw,46px)}
-.hcard p{margin:10px 0 20px;color:var(--muted)}
-.hcard:hover .btn{background:var(--accent-dark)}
+/* Streifen auf der Startseite */
+.hstrip{display:flex;align-items:center;gap:14px;min-height:76px;margin-top:20px;padding:12px 22px 12px 16px;border-radius:var(--r);background:var(--card);color:inherit;text-decoration:none;transition:background .15s}
+.hstrip:hover{background:var(--accent-soft)}
+.hstrip svg{flex:none;fill:none;stroke:var(--accent);stroke-linecap:round;stroke-linejoin:round}
+.hstrip .hk{width:46px;height:43px;stroke-width:3.4}
+.hstrip .hp1{width:11px;height:18px;stroke-width:3}
+.hstrip div{flex:1;min-width:0}
+.hstrip h2{font-weight:500;font-size:clamp(18px,5.7vw,22px);line-height:1.1;letter-spacing:-.03em}
+.hstrip p{margin-top:3px;font-size:15px;line-height:1.3;color:var(--muted)}
 /* Kopf */
 .hzh{background:var(--accent);color:#fff;overflow:hidden}
 .hzh h1{padding-top:4px;font-size:clamp(38px,10.4vw,72px);line-height:.98;letter-spacing:-.045em}
 .hzh .kr{width:236px;margin:10px 0 0 auto;color:var(--rose);transform:translateY(1.9%)}
 .kg{transform-origin:200px 28px;transform-box:view-box}
 .kr.wart path{opacity:0}
-/* Heurigen-Knopf im Kopf */
-.hheu{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px 0 9px;border-radius:999px;background:var(--rose);color:var(--ink);font-size:15px;font-weight:600;text-decoration:none;white-space:nowrap}
-.hheu:hover{background:var(--rose-dark)}
-.hheu svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:3.8;stroke-linecap:round}
+/* Kopf: Region und Zurück-Link */
 .head .region{padding:0 8px;white-space:nowrap}
 .head .lang{margin-right:-9px;white-space:pre}
 button.region{min-width:44px;justify-content:center;gap:6px}
 .ortsym{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-@media(max-width:480px){.hheu~.region .lang{display:none}}
-@media(min-width:900px){.hheu{min-height:48px;padding:0 20px 0 14px;font-size:16px}.head .hr{gap:10px}.head .region{padding:0 12px}.hheu~.hcta{background:rgba(255,255,255,.17);color:#fff}.hheu~.hcta:hover{background:rgba(255,255,255,.28)}}
+@media(min-width:900px){.head .hr{gap:10px}.head .region{padding:0 12px}}
 /* Auswahl */
 .hzf{position:sticky;top:0;z-index:20;background:var(--paper);padding:14px 0 10px}
 .days{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 calc(var(--gutter)*-1);padding:3px var(--gutter)}
@@ -719,7 +720,7 @@ button.region{min-width:44px;justify-content:center;gap:6px}
 .hmiss{margin-top:64px}
 .post-type-archive-ewent_heuriger footer{padding-bottom:calc(116px + env(safe-area-inset-bottom))!important}
 @media(min-width:900px){
-  .hcard{display:grid;grid-template-columns:1fr 1fr;align-items:end}.hcard .kr{height:300px}.hcard div{padding:44px 44px 44px 10px;align-self:center}.hcard .btn{width:auto}
+  .hstrip{min-height:92px;margin-top:28px;padding:16px 32px 16px 26px;gap:20px}.hstrip .hk{width:58px;height:54px}.hstrip h2{font-size:28px}.hstrip p{font-size:17px}
   .hzh .wrap{display:flex;align-items:flex-end;justify-content:space-between;gap:40px}.hzh h1{padding-bottom:52px;max-width:11ch}.hzh .kr{flex:none;width:400px}
   .hzf .chips{margin-left:0;padding-left:0}
   .hzr{display:grid;grid-template-columns:1fr 1fr;gap:0 56px}

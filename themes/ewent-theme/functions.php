@@ -3,7 +3,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'EWENT_THEME_VERSION', '0.10.1' );
+define( 'EWENT_THEME_VERSION', '0.10.2' );
 
 add_action( 'after_setup_theme', function () {
 	add_theme_support( 'title-tag' );
@@ -118,12 +118,12 @@ function ewent_heu_show() {
 	return function_exists( 'ewent_heu_visible' ) && ewent_heu_visible();
 }
 
-/** Knopf „Heurige“ im Kopf. Im Heurigenbereich selbst nicht nötig. */
-function ewent_heu_button() {
-	if ( ! ewent_heu_show() || ( ewent_is_heurige() && ! is_404() ) ) {
+/** Streifen „Heute ausg’steckt“ unter dem Header der Startseite. heurige.js setzt den aktuellen Text ein. */
+function ewent_heu_strip() {
+	if ( ! ewent_heu_show() ) {
 		return '';
 	}
-	return '<a class="hheu" href="' . esc_url( get_post_type_archive_link( 'ewent_heuriger' ) ) . '"><svg viewBox="3 5 58 54" aria-hidden="true"><path d="M46 32A14 14 0 1 1 18 32A14 14 0 1 1 46 32M36.5 32A4.5 4.5 0 1 1 27.5 32A4.5 4.5 0 1 1 36.5 32M34.2 28.1L39 19.9M36.5 32L46 32M34.2 35.9L39 44.1M29.8 35.9L25 44.1M27.5 32L18 32M29.8 28.1L25 19.9M37.9 19.3L42.4 7.9M40 20.5L47.6 11M45.9 30.8L58 29M45.9 33.2L58 35M40 43.5L47.6 53M37.9 44.7L42.4 56.1M26.1 44.7L21.6 56.1M24 43.5L16.4 53M18.1 33.2L6 35M18.1 30.8L6 29M24 20.5L16.4 11M26.1 19.3L21.6 7.9"/></svg>Heurige</a>';
+	return '<div class="wrap"><a class="hstrip" id="hcard" href="' . esc_url( get_post_type_archive_link( 'ewent_heuriger' ) ) . '"><svg class="hk" viewBox="3 5 58 54" aria-hidden="true"><path d="M46 32A14 14 0 1 1 18 32A14 14 0 1 1 46 32M36.5 32A4.5 4.5 0 1 1 27.5 32A4.5 4.5 0 1 1 36.5 32M34.2 28.1L39 19.9M36.5 32L46 32M34.2 35.9L39 44.1M29.8 35.9L25 44.1M27.5 32L18 32M29.8 28.1L25 19.9M37.9 19.3L42.4 7.9M40 20.5L47.6 11M45.9 30.8L58 29M45.9 33.2L58 35M40 43.5L47.6 53M37.9 44.7L42.4 56.1M26.1 44.7L21.6 56.1M24 43.5L16.4 53M18.1 33.2L6 35M18.1 30.8L6 29M24 20.5L16.4 11M26.1 19.3L21.6 7.9"/></svg><div><h2>Heurigenkalender</h2><p>Wer hat wann ausg’steckt?</p></div><svg class="hp1" viewBox="0 0 12 20" aria-hidden="true"><path d="M2 2L10 10L2 18"/></svg></a></div>';
 }
 
 /** Heurigenkranz am Arm: feste Zeichnung, heurige.js lässt ihn einhängen und auspendeln. */
