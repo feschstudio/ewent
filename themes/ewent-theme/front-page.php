@@ -43,6 +43,7 @@
   <form class="nlwrap" id="nlform" novalidate><fieldset class="nlint"><legend>Deine Themen <span>optional</span></legend><div class="nlrow"><?php foreach ( ewent_nl_interests() as $k => $label ) : ?><label class="nlchip"><input type="checkbox" name="interests" value="<?php echo esc_attr( $k ); ?>"><span><?php echo esc_html( $label ); ?></span></label><?php endforeach; ?></div></fieldset><div class="nl"><input type="email" id="nlmail" placeholder="Deine E-Mail" aria-label="E-Mail für den Newsletter" autocomplete="email"><button class="btn accent" type="submit">Anmelden</button></div><input type="text" name="website" id="nlhp" tabindex="-1" autocomplete="off" aria-hidden="true" class="hp"></form><small id="nlmsg">Du bekommst gleich eine Mail zum Bestätigen. Mehr dazu in der <a href="<?php echo esc_url( ewent_page_url( 'datenschutz' ) ); ?>" style="color:inherit">Datenschutzerklärung</a>.</small>
   <?php endif; ?></div></section>
   <?php endif; ?>
+  <?php $soc = ewent_social(); if ( $soc ) : ?><section class="follow"><h2>Jetzt folgen und nichts verpassen</h2><div class="socs"><?php echo $soc; ?></div></section><?php endif; ?>
   <section class="cats"><h2>Was interessiert dich?</h2><div class="catband" id="catBox"></div></section>
   </div>
   <section class="valleys"><div class="wrap"><h2>Vier Täler, ein Kalender</h2><div class="vline" id="regBox"></div></div></section>

@@ -109,7 +109,7 @@
   function activeCount(){return (F.time!=='all'?1:0)+F.cats.length+F.towns.length+(F.reg?1:0)+(F.free?1:0)}
   function timeName(){return {today:'Heute',tomorrow:'Morgen',weekend:'Wochenende','7':'Nächste 7 Tage','30':'Nächste 30 Tage','long':'Mehrtägig'}[F.time]||(F.time==='date'&&F.date?F.date.split('-').reverse().join('.'):'')}
   function toggle(arr,v){var i=arr.indexOf(v);if(i<0)arr.push(v);else arr.splice(i,1)}
-  function resetAll(){F.time='all';F.date='';F.cats=[];F.towns=[];F.reg='';F.free=false;F.q='';$('#q').value='';render();if($('#filterScrim').classList.contains('open'))renderFilter()}
+  function resetAll(){F.time='all';F.date='';F.cats=[];F.towns=[];F.reg='';F.free=false;F.q='';$('#q').value='';render();if($('#filterScrim').classList.contains('open'))syncFilter()}
 
   function mk(txt,pressed,cls,fn){var b=document.createElement('button');b.className='chip '+(cls||'');b.innerHTML=txt;b.setAttribute('aria-pressed',pressed);b.onclick=fn;return b}
   /* Die Zeit-Reihe nur einmal aufbauen: sonst springt sie bei jeder Auswahl an den Anfang zurück. */
@@ -181,26 +181,41 @@
   ['#detailScrim','#submitScrim','#filterScrim','#regionScrim'].forEach(function(id){$(id).addEventListener('click',function(ev){if(ev.target===$(id))closeScrim(id)})});
   document.addEventListener('keydown',function(ev){if(ev.key==='Escape'){['#detailScrim','#submitScrim','#filterScrim','#regionScrim'].forEach(closeScrim)}});
 
-  /* Filter-Sheet */
+  /* Filter: Das Fenster wird einmal aufgebaut, danach ändern sich nur Auswahl, Orte und Zahl. So springt beim Antippen nichts. */
+  var TIMES=[['all','Alle'],['today','Heute'],['tomorrow','Morgen'],['weekend','Wochenende'],['7','7 Tage'],['30','30 Tage'],['long','Mehrtägig'],['date','Datum']];
+  function name(c){return c==='Markt'?'Märkte':c}
+  function townCount(t){var u={};EV.forEach(function(e){if(e.town===t)u[e.title]=1});return Object.keys(u).length}
+  function sync(){render();syncFilter()}
   function renderFilter(){
-    var s=$('#filterSheet'),top=s.scrollTop,cnt=(F.time==='long'?uniq(visible()):visible()).length;
-    var times=[['all','Alle'],['today','Heute'],['tomorrow','Morgen'],['weekend','Wochenende'],['7','7 Tage'],['30','30 Tage'],['long','Mehrtägig'],['date','Datum wählen']];
-    function townCount(t){return EV.filter(function(e,i,a){return e.town===t&&a.findIndex(function(x){return x.title===e.title})===i}).length}
-    s.innerHTML='<div class="pad"><div class="sheet-top"><h2 style="margin:0">Filter</h2><button class="x" id="fx" aria-label="Schließen">×</button></div>'+
-      '<div class="fgroup"><span class="label">Wann</span><div class="wrapchips" id="ft"></div><div id="fdate"></div></div>'+
-      '<div class="fgroup"><span class="label">Was</span><div class="wrapchips" id="fc"></div></div>'+
-      '<div class="fgroup"><span class="label">Wo</span><div class="wrapchips" id="fw"></div></div>'+
-      '<div class="fgroup"><span class="label">Eintritt</span><div class="wrapchips" id="fp"></div></div></div>'+
-      '<div class="stickybtns"><button class="btn ghost" id="fr">Zurücksetzen</button><button class="btn accent" id="fs">'+cnt+(cnt===1?' Event':' Events')+' anzeigen</button></div>';
-    var ft=$('#ft');times.forEach(function(t){ft.appendChild(mk(t[1],F.time===t[0],'',function(){F.time=t[0];if(t[0]!=='date')F.date='';render();renderFilter()}))});
-    if(F.time==='date'){$('#fdate').innerHTML='<input type="date" id="fd" min="'+iso(base)+'" value="'+esc(F.date)+'" aria-label="Datum">';$('#fd').onchange=function(){F.date=this.value;render();renderFilter()}}
-    var fc=$('#fc');CATS.forEach(function(c){fc.appendChild(mk(c==='Markt'?'Märkte':c,F.cats.indexOf(c)>-1,'cat',function(){toggle(F.cats,c);render();renderFilter()}))});
-    var fw=$('#fw');fw.className='';[['Krems und Umgebung',['Krems','Stein','Furth bei Göttweig']],['Wachau',['Dürnstein','Spitz','Weißenkirchen']],['Kamptal',['Langenlois','Gobelsburg']],['Traisental',['Traismauer','Herzogenburg']]].forEach(function(g){var l=document.createElement('span');l.className='sublabel';l.textContent=g[0];fw.appendChild(l);var w=document.createElement('div');w.className='wrapchips';g[1].forEach(function(t){w.appendChild(mk(esc(t)+'<small>'+townCount(t)+'</small>',F.towns.indexOf(t)>-1,'cat',function(){toggle(F.towns,t);render();renderFilter()}))});fw.appendChild(w)});
-    $('#fp').appendChild(mk('Nur Eintritt frei',F.free,'',function(){F.free=!F.free;render();renderFilter()}));
-    $('#fx').onclick=function(){closeScrim('#filterScrim')};
-    $('#fs').onclick=function(){closeScrim('#filterScrim');toList()};
+    var s=$('#filterSheet');
+    s.innerHTML='<div class="pad"><div class="sheet-top"><h2>Filter</h2><button class="x" id="fx" aria-label="Schließen">×</button></div>'+
+      '<section class="fgroup"><h3>Wann?</h3><div class="wrapchips" id="ft"></div><input type="date" id="fd" min="'+iso(base)+'" aria-label="Datum wählen" hidden></section>'+
+      '<section class="fgroup"><h3>Was?</h3><div class="fcats" id="fc"></div></section>'+
+      '<section class="fgroup"><h3>Wo?</h3><div class="wrapchips" id="fw"></div><div class="ftowns" id="fo" hidden></div></section>'+
+      '<section class="fgroup"><label class="fsw"><span><b>Nur Eintritt frei</b></span><input type="checkbox" id="ff"><i aria-hidden="true"></i></label></section></div>'+
+      '<div class="stickybtns"><button class="btn ghost" id="fr">Zurücksetzen</button><button class="btn accent" id="fs"></button></div>';
+    TIMES.forEach(function(t){var b=mk(t[1],false,'',function(){F.time=t[0];if(t[0]!=='date')F.date='';else if(!F.date)F.date=iso(base);sync()});b.dataset.v=t[0];$('#ft').appendChild(b)});
+    $('#fc').innerHTML=CATS.map(function(c){return '<button type="button" data-v="'+c+'" aria-pressed="false">'+icon(c)+'<span>'+name(c)+'</span></button>'}).join('');
+    $('#fc').onclick=function(ev){var b=ev.target.closest('button');if(b){toggle(F.cats,b.dataset.v);sync()}};
+    Object.keys(REG).forEach(function(k){var b=mk(k,false,'',function(){F.reg=F.reg===k?'':k;F.towns=[];sync()});b.dataset.v=k;$('#fw').appendChild(b)});
+    $('#fo').onclick=function(ev){var b=ev.target.closest('button');if(b){toggle(F.towns,b.dataset.v);sync()}};
+    $('#fd').onchange=function(){if(this.value){F.date=this.value;sync()}};
+    $('#ff').onchange=function(){F.free=this.checked;sync()};
+    $('#fx').onclick=$('#fs').onclick=function(){closeScrim('#filterScrim');toList()};
     $('#fr').onclick=resetAll;
-    s.scrollTop=top;
+    syncFilter();s.scrollTop=0;
+  }
+  function syncFilter(){
+    function press(id,on){[].forEach.call($(id).children,function(b){b.setAttribute('aria-pressed',on(b.dataset.v))})}
+    press('#ft',function(v){return F.time===v});press('#fc',function(v){return F.cats.indexOf(v)>-1});press('#fw',function(v){return F.reg===v});
+    var d=$('#fd');d.hidden=F.time!=='date';d.value=F.date;$('#ff').checked=F.free;
+    /* Orte erst zeigen, wenn ein Tal gewählt ist, und nur solche mit Events. */
+    var o=$('#fo'),list=F.reg?REG[F.reg].map(function(t){return [t,townCount(t)]}).filter(function(x){return x[1]}).sort(function(a,b){return b[1]-a[1]}):[];
+    o.hidden=list.length<2;
+    if(o.dataset.r!==F.reg){o.dataset.r=F.reg;o.innerHTML=list.map(function(x){return '<button type="button" class="chip" data-v="'+esc(x[0])+'">'+esc(x[0])+'<small>'+x[1]+'</small></button>'}).join('')}
+    press('#fo',function(v){return F.towns.indexOf(v)>-1});
+    var c=(F.time==='long'?uniq(visible()):visible()).length;$('#fs').textContent=c?(c===1?'1 Termin':c+' Termine')+' anzeigen':'Keine Treffer';
+    $('#fr').disabled=!activeCount()&&!F.q;
   }
   $('#fopen').onclick=function(){renderFilter();openScrim('#filterScrim')};
   var qt;$('#q').addEventListener('input',function(){var v=this.value;clearTimeout(qt);qt=setTimeout(function(){F.q=v.trim();render()},120)});
@@ -235,7 +250,7 @@
 
   function ics(e){var p=function(n){return (n<10?'0':'')+n},h=e.t.split(':'),ymd=e.date.getFullYear()+p(e.date.getMonth()+1)+p(e.date.getDate()),st=ymd+'T'+h[0]+h[1]+'00',en=ymd+'T'+p((+h[0]+2)%24)+h[1]+'00';return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//ewent.//DE','BEGIN:VEVENT','UID:'+e.i+'@ewent.','DTSTAMP:'+st,'DTSTART:'+st,'DTEND:'+en,'SUMMARY:'+e.title,'LOCATION:'+e.place+', '+e.town,'DESCRIPTION:'+e.desc,'END:VEVENT','END:VCALENDAR'].join('\r\n')}
   function packHTML(p){
-    return '<div class="pack'+(p.hot?' hot':'')+(p.live?'':' soon')+'"><div class="row"><h3>'+p.name+'</h3>'+(p.hot?'<span class="badge">Beliebt</span>':'')+'</div>'+
+    return '<div class="pack'+(p.hot?' hot':'')+(p.live?'':' soon')+'"><div class="row"><h3>'+p.name+'</h3>'+(p.hot&&p.live?'<span class="badge">Beliebt</span>':'')+'</div>'+
       '<div class="price">'+'€ '+p.price+'</div><small class="psub">'+'pro Event'+'</small>'+(p.desc?'<p class="pdesc">'+esc(p.desc)+'</p>':'')+'<div class="from"><span>'+p.from+'</span></div><ul>'+p.items.map(function(i){return '<li>'+esc(i)+'</li>'}).join('')+'</ul>'+
       (!p.live?'<button class="btn ghost block" disabled>Demnächst verfügbar</button>':'<button class="btn ghost block" data-pack="'+p.id+'">Gratis eintragen</button>')+'</div>';
   }
@@ -357,8 +372,32 @@
   window.addEventListener('online',function(){toast('');render()});
   /* Jede neue Auswahl beginnt oben bei „Alle Events“. Sofort statt weich, damit nichts hin- und herläuft. */
   function toList(){var l=document.querySelector('.evlist');if(!l)return;window.scrollTo({top:Math.ceil(l.getBoundingClientRect().top+window.scrollY),behavior:'instant'})}
-  /* Endloses Band: Alle Motive hängen an derselben Linie (Grundlinie y=150), zwei gleiche Stücke laufen hintereinander. */
-  $('#catBox').innerHTML='<div class="crun">'+[0,1].map(function(n){return '<div class="cset"'+(n?' aria-hidden="true"':'')+'>'+CATS.map(function(c){return '<button type="button" data-cat="'+c+'" aria-pressed="false"'+(n?' tabindex="-1"':'')+'><svg viewBox="35 22 276 134" aria-hidden="true"><path d="'+MOTIF[c]+'"/></svg><span>'+(c==='Markt'?'Märkte':c)+'</span></button>'}).join('')+'</div>'}).join('')+'</div>';
+  /* Laufband „Was interessiert dich?“: Alle Motive hängen an derselben Linie. Rechts zeichnet der rosa Punkt immer das nächste Motiv. */
+  $('#catBox').innerHTML='<div class="crun">'+[0,1].map(function(n){return CATS.map(function(c){
+    var m=MOTIF[c].replace('M-900','M35').replace('H1300','H311'),k=m.indexOf('M',1);
+    return '<button type="button" data-cat="'+c+'" aria-pressed="false"'+(n?' tabindex="-1" aria-hidden="true"':'')+'><svg viewBox="35 22 276 134" aria-hidden="true"><path d="'+(k<0?m:m.slice(0,k))+'"/>'+(k<0?'':'<path pathLength="1" d="'+m.slice(k)+'"/>')+'</svg><span>'+(c==='Markt'?'Märkte':c)+'</span></button>'}).join('')}).join('')+'</div><i class="pen" hidden></i>';
+  (function(){
+    var box=$('#catBox'),run=box.firstChild,pen=box.lastChild,on=false,hold=false,last=0,pos=0,act=-1,W,S,P;
+    if(!window.IntersectionObserver||matchMedia('(prefers-reduced-motion:reduce)').matches){box.classList.add('still');return}
+    var T=[].map.call(run.children,function(b){var p=b.querySelectorAll('path'),L=p[0].getTotalLength();p[0].style.strokeDasharray=L+' '+(L+20);return {b:b,m:p[0],x:p[1],L:L}});
+    function set(t,f,g){t.m.style.strokeDashoffset=t.L*(1-f);t.m.style.opacity=f?1:0;if(t.x){t.x.style.strokeDasharray='1 2';t.x.style.strokeDashoffset=1-g;t.x.style.opacity=g?1:0}t.b.classList.toggle('done',f>.55)}
+    function size(){W=T[0].b.offsetWidth;S=W*CATS.length;P=box.clientWidth*(box.clientWidth<700?.8:.88);act=-1}
+    /* Gezeichnet wird nur am aktiven Motiv, der Rest steht fertig oder ist noch leer. */
+    function frame(now){
+      if(!on)return;
+      var d=Math.min(now-last,60);last=now;if(!hold)pos=(pos+d*W/4300)%S;
+      var a=Math.floor((P+pos)/W),f=(P+pos)/W-a,t=T[a],z=W/276;
+      if(a!==act){T.forEach(function(q,n){if(n!==a&&n!==a-1)set(q,n<a?1:0,n<a?1:0)});act=a}
+      set(t,f,0);if(a)set(T[a-1],1,Math.min(1,f/.3));
+      var o=t.m.getPointAtLength(t.L*f);
+      run.style.transform='translate3d('+(-pos)+'px,0,0)';
+      pen.style.transform='translate3d('+(a*W-pos+(o.x-35)*z)+'px,'+(o.y-22)*z+'px,0)';
+      requestAnimationFrame(frame);
+    }
+    size();pen.hidden=false;window.addEventListener('resize',size);
+    box.addEventListener('mouseenter',function(){hold=true});box.addEventListener('mouseleave',function(){hold=false});
+    new IntersectionObserver(function(e){var v=e[0].isIntersecting;if(v&&!on){on=true;last=performance.now();requestAnimationFrame(frame)}on=v}).observe(box);
+  })();
   $('#catBox').onclick=function(ev){var b=ev.target.closest('[data-cat]');if(!b)return;var on=F.cats.length===1&&F.cats[0]===b.dataset.cat;F.cats=on?[]:[b.dataset.cat];F.time='all';F.date='';F.reg='';F.towns=[];render();toList()};
   $('#regBox').innerHTML='<svg viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="M-400 30H50C100 30 100 70 150 70C200 70 200 30 250 30C300 30 300 70 350 70H800"/></svg>'+Object.keys(REG).map(function(r){return '<button type="button" data-reg="'+r+'" aria-pressed="false"><i></i><span>'+r+'</span></button>'}).join('');
   $('#regBox').onclick=function(ev){var b=ev.target.closest('[data-reg]');if(!b)return;F.reg=F.reg===b.dataset.reg?'':b.dataset.reg;F.cats=[];F.towns=[];F.time='all';F.date='';render();toList()};
@@ -370,8 +409,6 @@
     function upd(){wait=0;var t=l.getBoundingClientRect().top,n='golist'+(t<0?' up':'')+(t<=40&&t>-160?' off':'');if(n!==st){st=n;go.className=n;go.tabIndex=/off/.test(n)?-1:0}}
     go.onclick=function(){var t=l.getBoundingClientRect().top;if(Math.abs(t)>innerHeight*2)toList();else window.scrollTo({top:Math.ceil(t+window.scrollY),behavior:'smooth'})};
     upd();window.addEventListener('scroll',function(){if(!wait)wait=requestAnimationFrame(upd)},{passive:true});
-    /* Das Band der Bereiche läuft nur, wenn man es sieht. */
-    var v=$('#catBox');if(window.IntersectionObserver)new IntersectionObserver(function(e){v.classList.toggle('on',e[0].isIntersecting)}).observe(v);else v.classList.add('on');
   })();
   if(location.hash==='#submit'){openSubmit()}
   function hashWeekend(){if(location.hash==='#wochenende'){F.time='weekend';render();toList()}}
