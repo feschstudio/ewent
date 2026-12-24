@@ -403,7 +403,8 @@
     go.onclick=function(){var t=l.getBoundingClientRect().top;if(Math.abs(t)>innerHeight*2)toList();else window.scrollTo({top:Math.ceil(t+window.scrollY),behavior:'smooth'})};
     upd();window.addEventListener('scroll',function(){if(!wait)wait=requestAnimationFrame(upd)},{passive:true});
   })();
-  if(location.hash==='#submit'){openSubmit()}
+  function hashSubmit(){if(location.hash==='#submit'){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}openSubmit()}}
+  hashSubmit();window.addEventListener('hashchange',hashSubmit);
   function hashWeekend(){if(location.hash==='#wochenende'){F.time='weekend';render();toList()}}
   hashWeekend();window.addEventListener('hashchange',hashWeekend);
 })();
