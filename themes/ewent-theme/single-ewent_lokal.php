@@ -20,7 +20,7 @@ $std  = array( 2 => $m( '_el_ok' ), 1 => $m( '_el_check' ), 0 => '' )[ $x['g'] ]
 $sp   = array();
 foreach ( $x['sp'] as $d => $z ) {
 	if ( $d >= wp_date( 'Y-m-d' ) ) {
-		$sp[] = array( $d, $wd[ (int) wp_date( 'w', strtotime( $d . ' 12:00' ) ) ] . ', ' . $day( $d ) . ( ewent_feiertag( $d ) ? ' · ' . ewent_feiertag( $d ) : '' ), $z ? ewent_lok_text( $z, true ) : 'geschlossen' );
+		$sp[] = array( $d, $wd[ (int) wp_date( 'w', strtotime( $d . ' 12:00' ) ) ] . ', ' . $day( $d ) . ( ( ewent_feiertag( $d ) ?: ewent_lok_halbtag( $d ) ) ? ' · ' . ( ewent_feiertag( $d ) ?: ewent_lok_halbtag( $d ) ) : '' ), $z ? ewent_lok_text( $z, true ) : 'geschlossen' );
 	}
 }
 foreach ( $x['ur'] as $u ) {

@@ -4,7 +4,7 @@
  * Sichtbar wird der Bereich erst, wenn er unter ewent. > Wer hat offen? eingeschaltet ist.
  *
  * Zeiten: Woche = 7 Tage (0 = Sonntag), je Tag eine Liste aus [von, bis] in „HH:MM“, bis leer = Ende offen.
- * Reihenfolge pro Tag: Sonderzeit, Urlaub, Feiertag (eigene Zeiten oder „keine Zeiten“), normale Woche. Gleich in lokale.js.
+ * Reihenfolge pro Tag: Sonderzeit, Urlaub, 24. und 31. Dezember („keine Zeiten“), Feiertag (eigene Zeiten oder „keine Zeiten“), normale Woche. Gleich in lokale.js.
  */
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -101,6 +101,11 @@ function ewent_feiertag( $d ) {
 	return '';
 }
 
+/** 24. und 31. Dezember: kein Feiertag, aber viele sperren früher zu. Normale Zeiten und Feiertagszeiten gelten da nicht. */
+function ewent_lok_halbtag( $d ) {
+	return array( '12-24' => 'Heiliger Abend', '12-31' => 'Silvester' )[ substr( $d, 5 ) ] ?? '';
+}
+
 /** „11–14:30, 17–22“, „ab 17“ oder „zu“ -> Liste aus [von, bis]. null = nicht lesbar. */
 function ewent_lok_parse( $s ) {
 	$s = trim( preg_replace( '/\s*uhr\b/iu', '', (string) $s ) );
@@ -144,7 +149,7 @@ function ewent_lok_text( $z, $uhr = false ) {
 	return implode( ', ', $p ) . ( $uhr ? ' Uhr' : '' );
 }
 
-/** Zeiten an einem Tag. null = Feiertag ohne Angabe. */
+/** Zeiten an einem Tag. null = Feiertag, 24. oder 31. Dezember ohne Angabe. */
 function ewent_lok_day( $x, $d ) {
 	if ( isset( $x['sp'][ $d ] ) ) {
 		return $x['sp'][ $d ];
@@ -154,10 +159,14 @@ function ewent_lok_day( $x, $d ) {
 			return array();
 		}
 	}
+	$w = $x['w'][ (int) gmdate( 'w', strtotime( $d . ' 12:00 UTC' ) ) ];
+	if ( ewent_lok_halbtag( $d ) ) {
+		return $w ? null : array(); // Am Ruhetag bleibt es bei „zu“.
+	}
 	if ( 'w' !== $x['f'] && ewent_feiertag( $d ) ) {
 		return is_array( $x['f'] ) ? $x['f'] : null;
 	}
-	return $x['w'][ (int) gmdate( 'w', strtotime( $d . ' 12:00 UTC' ) ) ];
+	return $w;
 }
 
 /* ------------------------------------------------------------------

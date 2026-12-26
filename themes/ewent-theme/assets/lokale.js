@@ -18,8 +18,11 @@ function uhrzeit(){var n=new Date();try{T=n.toLocaleDateString('sv-SE',{timeZone
 uhrzeit();
 var OST={};
 function feiertag(s){if(FIX[s.slice(5)])return FIX[s.slice(5)];var y=+s.slice(0,4);if(!OST[y]){var a=y%19,b=Math.floor(y/100),c=y%100,h=(19*a+b-Math.floor(b/4)-Math.floor((8*b+13)/25)+15)%30,l=(32+2*(b%4)+2*Math.floor(c/4)-h-c%4)%7,m=Math.floor((a+11*h+22*l)/451),n=h+l-7*m+114;OST[y]=iso(new Date(y,Math.floor(n/31)-1,n%31+1,12))}return BEW[diff(OST[y],s)]||''}
+/* 24. und 31. Dezember: kein Feiertag, aber viele sperren früher zu */
+function halbtag(s){return{'12-24':'Heiliger Abend','12-31':'Silvester'}[s.slice(5)]||''}
 function tag(x,d){if(x.sp[d])return{z:x.sp[d]};
   for(var i=0;i<x.ur.length;i++)if(x.ur[i][0]<=d&&d<=x.ur[i][1])return{z:[],u:x.ur[i]};
+  if(halbtag(d))return x.w[wd(d)].length?{z:[],f:1}:{z:[]};
   if(x.f!=='w'&&feiertag(d))return x.f===''?{z:[],f:1}:{z:x.f};
   return{z:x.w[wd(d)]}}
 function uhr(t){return t.replace(/^0(?=\d)/,'').replace(':00','')}
@@ -49,7 +52,7 @@ function passt(x){var q=norm(S.q.trim());return!q||norm(x.n+' '+x.o+' '+x.k).ind
 function auf(x,d){return zeiten(x,d).length>0}
 /* Anzeigen: nur wer an dem Tag offen hat, höchstens drei, bei mehr täglich im Wechsel */
 function anzeige(d,l){var a=l.filter(function(x){return x.p});var n=a.length?Math.floor(D(d)/864e5)%a.length:0;return a.slice(n).concat(a.slice(0,n)).slice(0,3)}
-function liste(){var d=S.d,f=feiertag(d);
+function liste(){var d=S.d,hb=halbtag(d),f=feiertag(d)||hb;
   $('#lkt').textContent='Wer hat '+(d===T?'heute':d===add(T,1)?'morgen':'am '+WL[wd(d)])+' offen?';
   var von=d>=T&&diff(T,d)<21?T:d,h='';if(von!==T)h='<button type="button" data-d="'+T+'" aria-pressed="false"><small>Heute</small>'+D(T).getDate()+'</button>';
   for(var i=0;i<21;i++){var y=add(von,i);h+='<button type="button" data-d="'+y+'" aria-pressed="'+(y===d)+'" aria-label="'+WL[wd(y)]+', '+kd(y)+'"><small>'+(y===T?'Heute':WD[wd(y)])+'</small>'+D(y).getDate()+'</button>'}
@@ -61,10 +64,10 @@ function liste(){var d=S.d,f=feiertag(d);
   /* Bestätigte zuerst, darin jetzt offen vor später offen. Was heute schon zu hat, ganz unten. */
   var rg=function(x){var z=d!==T||jetzt(x)?0:spaeter(x)?1:9;return z+(2-x.g)*2};
   var r=o.filter(function(x){return a.indexOf(x)<0}).map(function(x,i){return[rg(x),i,x]}).sort(function(p,q){return p[0]-q[0]||p[1]-q[1]}).map(function(p){return p[2]}),ohne=l.filter(function(x){return!auf(x,d)});
-  var out=f?'<p class="hinw"><b>'+f+' ist ein Feiertag.</b> Fix offen haben nur Lokale, von denen wir Feiertagszeiten kennen.</p>':'';
+  var out=f?'<p class="hinw"><b>'+(hb?(hb==='Silvester'?'Zu Silvester':'Am Heiligen Abend')+' sperren viele früher zu.':f+' ist ein Feiertag.')+'</b> Fix offen haben nur Lokale, von denen wir die Zeiten für diesen Tag kennen.</p>':'';
   if(a.length){var C=window.EWFARBEN?window.EWFARBEN(a.map(function(y){return y.k}),TON):['b','r','n'];out+='<div class="lkas">'+a.map(function(x,i){return'<a class="lka" href="'+esc(x.u)+'">'+illu(x.k,C[i])+'<span class="lkx"><small class="anz">Anzeige</small><b>'+esc(x.n)+'</b><span>'+esc(x.k+' · '+x.o)+'</span><i'+(d===T&&!jetzt(x)&&!spaeter(x)?' class="zu">für heute schon zu':'>'+zeit(zeiten(x,d)))+'</i></span><svg class="p" viewBox="0 0 12 20" aria-hidden="true"><path d="M2 2L10 10L2 18"/></svg></a>'}).join('')+'</div>'}
   if(r.length)out+='<div class="hzr lkl">'+r.map(function(x){return row(x,d)}).join('')+'</div>';
-  if(ohne.length)out+='<section class="lks"><h3>Keine Feiertagszeiten</h3><p>Für '+f+' liegen uns keine Zeiten vor. Bitte beim Lokal nachfragen.</p><div class="hzr">'+ohne.map(function(x){return row(x,d)}).join('')+'</div></section>';
+  if(ohne.length)out+='<section class="lks"><h3>'+(hb?'Zeiten nicht bekannt':'Keine Feiertagszeiten')+'</h3><p>Für '+(hb&&hb!=='Silvester'?'den Heiligen Abend':f)+' liegen uns keine Zeiten vor. Bitte beim Lokal nachfragen.</p><div class="hzr">'+ohne.map(function(x){return row(x,d)}).join('')+'</div></section>';
   if(!l.length){var zu=S.q.trim()?da.filter(function(x){return!S.k||x.k===S.k}):[],e=zu.length===1&&naechst(zu[0],d);
     out='<div class="empty"><h3>'+(zu.length===1?esc(zu[0].n)+' hat '+(S.j&&auf(zu[0],d)?'gerade ':'')+'zu':zu.length?'Hier ist alles zu':'Nichts gefunden')+'</h3><p>'+(zu.length===1?(e?'Wieder offen am '+WL[wd(e[0])]+', '+kd(e[0])+', '+zeit(e[1])+'. ':'')+'<a href="'+esc(zu[0].u)+'">Zum Lokal</a>':'Probier einen anderen Tag, eine andere Art oder einen anderen Namen.')+'</p><div class="row2"><button type="button" class="btn ghost" id="lkr">Alle zeigen</button></div></div>'}
   $('#lko').innerHTML=out;var b=$('#lkr');if(b)b.onclick=function(){S.k='';S.j=false;S.q='';$('#hq').value='';$('#hx').hidden=true;liste()};
@@ -81,7 +84,7 @@ function uebersicht(){if(!$('#lko'))return;var h=location.hash.slice(1);S.d=/^\d
 function eins(){var x=X.one,st=$('#lkst');if(!x||!st)return;var t=tag(x,T),j=jetzt(x),s=spaeter(x),b,p,n;
   if(j){b='Jetzt offen';p=j[1]?'Bis '+uhr(j[1])+' Uhr':'Seit '+uhr(j[0])+' Uhr, Ende offen'}
   else if(s){b='Heute ab '+uhr(s[0])+' Uhr';p=s[1]?'Offen '+zeit([s]):'Ende offen'}
-  else if(t.f){b=feiertag(T)+', keine Zeiten';p='Für den Feiertag liegen uns keine Zeiten vor. Bitte beim Lokal nachfragen.'}
+  else if(t.f){b=(feiertag(T)||halbtag(T))+', keine Zeiten';p='Für heute liegen uns keine Zeiten vor. Bitte beim Lokal nachfragen.'}
   else{n=naechst(x,T);b=t.u?t.u[2]||'Betriebsurlaub':t.z.length?'Für heute schon zu':'Heute zu';p=n?(diff(T,n[0])===1?'Wieder morgen':'Wieder am '+WL[wd(n[0])]+', '+kd(n[0]))+', '+zeit(n[1]):''}
   st.className='hstat'+(j||s?'':' zu');st.innerHTML='<b>'+esc(b)+'</b><span>'+esc(p)+'</span>';
   var h=$('.wt [data-w="'+wd(T)+'"]');if(h)h.className='h';
