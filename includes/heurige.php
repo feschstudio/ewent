@@ -9,8 +9,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 const EWENT_VALLEYS = array( 'Wachau', 'Kremstal', 'Kamptal', 'Traisental' );
 const EWENT_HEU_VALLEY = array(
-	'Weißenkirchen in der Wachau' => 'Wachau', 'Rossatz-Arnsdorf' => 'Wachau', 'Dürnstein' => 'Wachau', 'Spitz' => 'Wachau', 'Mautern an der Donau' => 'Wachau',
-	'Krems an der Donau' => 'Kremstal', 'Furth bei Göttweig' => 'Kremstal', 'Gedersdorf' => 'Kremstal', 'Rohrendorf bei Krems' => 'Kremstal', 'Paudorf' => 'Kremstal', 'Senftenberg' => 'Kremstal', 'Stratzing' => 'Kremstal', 'Lengenfeld' => 'Kremstal', 'Droß' => 'Kremstal', 'Bergern im Dunkelsteinerwald' => 'Kremstal',
+	'Weißenkirchen in der Wachau' => 'Wachau', 'Rossatz-Arnsdorf' => 'Wachau', 'Dürnstein' => 'Wachau', 'Spitz' => 'Wachau', 'Mautern an der Donau' => 'Wachau', 'Bergern im Dunkelsteinerwald' => 'Wachau',
+	'Krems an der Donau' => 'Kremstal', 'Furth bei Göttweig' => 'Kremstal', 'Gedersdorf' => 'Kremstal', 'Rohrendorf bei Krems' => 'Kremstal', 'Paudorf' => 'Kremstal', 'Senftenberg' => 'Kremstal', 'Stratzing' => 'Kremstal', 'Lengenfeld' => 'Kremstal', 'Droß' => 'Kremstal',
 	'Langenlois' => 'Kamptal', 'Straß im Straßertale' => 'Kamptal', 'Grafenegg' => 'Kamptal', 'Schönberg am Kamp' => 'Kamptal', 'Hadersdorf-Kammern' => 'Kamptal',
 	'Traismauer' => 'Traisental', 'Nußdorf ob der Traisen' => 'Traisental', 'Statzendorf' => 'Traisental', 'Herzogenburg' => 'Traisental', 'Inzersdorf-Getzersdorf' => 'Traisental', 'Wölbling' => 'Traisental',
 );
@@ -238,6 +238,15 @@ function ewent_heu_tel( $s ) {
 	return trim( str_replace( '/', ' ', preg_replace( '/^(\+|00)43\s?(\(0\))?/', '0', $s ) ) );
 }
 
+/** Quelle: Link oder Text wie „Gedruckter Heurigenkalender“. Aus Text darf kein Link werden, auch nicht aus schon gespeichertem „http://Gedruckter%20…“. */
+function ewent_heu_src( $s ) {
+	$s = trim( (string) $s );
+	if ( preg_match( '#^https?://[^/\s%]+\.[a-z]{2,}(?:[/:?\#]|$)#i', $s ) ) {
+		return esc_url_raw( $s );
+	}
+	return trim( rawurldecode( preg_replace( '#^https?://#i', '', $s ) ) );
+}
+
 function ewent_heu_sort( $runs ) {
 	usort( $runs, function ( $a, $b ) { return strcmp( $a[0] . $a[1], $b[0] . $b[1] ); } );
 	return $runs;
@@ -300,7 +309,7 @@ function ewent_heu_import( $csv ) {
 		}
 		$key = mb_strtolower( $name . '|' . $muni );
 		if ( ! isset( $list[ $key ] ) ) {
-			$list[ $key ] = array( 'name' => $name, 'meta' => array( '_eh_town' => $g( 'ort' ), '_eh_muni' => $muni, '_eh_valley' => $tal, '_eh_addr' => $g( 'adresse' ), '_eh_tel' => ewent_heu_tel( $g( 'telefon' ) ), '_eh_source' => esc_url_raw( $g( 'quelle' ) ) ), 'runs' => array() );
+			$list[ $key ] = array( 'name' => $name, 'meta' => array( '_eh_town' => $g( 'ort' ), '_eh_muni' => $muni, '_eh_valley' => $tal, '_eh_addr' => $g( 'adresse' ), '_eh_tel' => ewent_heu_tel( $g( 'telefon' ) ), '_eh_source' => ewent_heu_src( $g( 'quelle' ) ) ), 'runs' => array() );
 		}
 		$list[ $key ]['runs'][ $a . $b ] = array( $a, $b, $g( 'uhrzeit' ), $g( 'hinweis' ) );
 	}
@@ -463,7 +472,7 @@ add_action( 'add_meta_boxes_ewent_heuriger', function () {
 	add_meta_box( 'ewent_heu', 'Angaben und Termine', function ( $post ) {
 		wp_nonce_field( 'ewent_heu_edit', 'ewent_heu_edit' );
 		$m = function ( $k ) use ( $post ) { return (string) get_post_meta( $post->ID, $k, true ); };
-		foreach ( array( '_eh_town' => 'Ort', '_eh_muni' => 'Gemeinde', '_eh_addr' => 'Adresse', '_eh_tel' => 'Telefon', '_eh_source' => 'Quelle (Link)' ) as $k => $l ) {
+		foreach ( array( '_eh_town' => 'Ort', '_eh_muni' => 'Gemeinde', '_eh_addr' => 'Adresse', '_eh_tel' => 'Telefon', '_eh_source' => 'Quelle (Link oder Text)' ) as $k => $l ) {
 			echo '<p><label><b>' . esc_html( $l ) . '</b><br><input type="text" class="large-text" name="' . esc_attr( $k ) . '" value="' . esc_attr( $m( $k ) ) . '"></label></p>';
 		}
 		echo '<p><label><b>Tal</b><br><select name="_eh_valley">';
@@ -487,7 +496,7 @@ add_action( 'save_post_ewent_heuriger', function ( $id ) {
 		update_post_meta( $id, $k, sanitize_text_field( $_POST[ $k ] ?? '' ) );
 	}
 	update_post_meta( $id, '_eh_tel', wp_slash( ewent_heu_tel( sanitize_text_field( wp_unslash( $_POST['_eh_tel'] ?? '' ) ) ) ) );
-	update_post_meta( $id, '_eh_source', esc_url_raw( wp_unslash( $_POST['_eh_source'] ?? '' ) ) );
+	update_post_meta( $id, '_eh_source', wp_slash( ewent_heu_src( sanitize_text_field( wp_unslash( $_POST['_eh_source'] ?? '' ) ) ) ) );
 	$v = sanitize_text_field( wp_unslash( $_POST['_eh_valley'] ?? '' ) );
 	update_post_meta( $id, '_eh_valley', in_array( $v, EWENT_VALLEYS, true ) ? $v : 'Kremstal' );
 	$runs = array();

@@ -8,7 +8,7 @@ $muni = $m( '_eh_muni' );
 $tal  = $m( '_eh_valley' );
 $addr = $m( '_eh_addr' );
 $tel  = $m( '_eh_tel' );
-$src  = $m( '_eh_source' );
+$src  = ewent_heu_src( $m( '_eh_source' ) );
 $in   = array( $town );
 if ( $muni && false === strpos( $muni, $town ) ) {
 	$in[] = $muni;
@@ -28,7 +28,7 @@ get_header(); ?>
 <details class="all"><summary>Alle Zeiten als Liste</summary><ul class="zl" id="hzl"><?php foreach ( ewent_heu_runs( $id ) as $r ) : ?><li><b><?php echo esc_html( wp_date( 'j. n. Y', strtotime( $r[0] . ' 12:00' ) ) . ' – ' . wp_date( 'j. n. Y', strtotime( $r[1] . ' 12:00' ) ) ); ?></b><span><?php echo esc_html( $r[2] ); ?></span></li><?php endforeach; ?></ul></details>
 </div><div>
 <h2>Gut zu wissen</h2><dl class="hdl"><div><dt>Adresse</dt><dd><?php echo esc_html( $addr ?: $town . ( $muni && false === strpos( $muni, $town ) ? ', ' . $muni : '' ) ); ?></dd></div><?php if ( $tel ) : ?><div><dt>Telefon</dt><dd><?php echo esc_html( $tel ); ?></dd></div><?php endif; ?><div><dt>Uhrzeit</dt><dd id="huz"></dd></div></dl>
-<p class="hznote"><?php if ( $src ) : ?>Quelle: <a href="<?php echo esc_url( $src ); ?>" target="_blank" rel="noopener"><?php echo esc_html( $sn ); ?></a>. <?php endif; ?>Termine können sich ändern, <?php echo $tel ? 'ruf vor der Fahrt am besten kurz an' : 'frag vor der Fahrt am besten kurz beim Betrieb nach'; ?>.</p>
+<p class="hznote"><?php if ( $src ) : ?>Quelle: <?php if ( 0 === strpos( $src, 'http' ) ) : ?><a href="<?php echo esc_url( $src ); ?>" target="_blank" rel="noopener"><?php echo esc_html( $sn ); ?></a><?php else : echo esc_html( $src ); endif; ?>. <?php endif; ?>Termine können sich ändern, <?php echo $tel ? 'ruf vor der Fahrt am besten kurz an' : 'frag vor der Fahrt am besten kurz beim Betrieb nach'; ?>.</p>
 </div></div></main>
 <section class="hnear" id="hnear" hidden><div class="wrap"><h2>In der Nähe offen</h2><div class="hzr"></div></div></section>
 <?php get_footer(); ?>
