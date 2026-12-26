@@ -228,7 +228,7 @@ function ewent_lok_js( $x ) {
 }
 
 /**
- * Für die Kacheln auf der Startseite: pro Tag die Anzahl der Heurigen und, je Viertelstunde, der gerade offenen Lokale.
+ * Für den Streifen auf der Startseite: pro Tag die Anzahl der Heurigen und, je Viertelstunde, der gerade offenen Lokale.
  * Eine Woche voraus, damit die Zahl auch aus dem Seiten-Cache stimmt. Ende offen wie in lokale.js: bis Mitternacht, bei spätem Beginn bis 2 Uhr.
  */
 function ewent_lok_card_data( $heu ) {

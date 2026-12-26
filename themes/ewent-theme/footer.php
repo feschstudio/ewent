@@ -27,6 +27,7 @@ $h    = $home ? '' : esc_url( home_url( '/' ) );
 <div class="toast" id="toast" role="status" hidden></div>
 <div class="dock"><button type="button" class="golist off" id="goList"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>Alle Events</button><div class="dockbar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="text" inputmode="search" enterkeyhint="search" placeholder="Event, Ort oder Veranstalter" autocomplete="off" aria-label="Suche"><button class="clr" id="qclr" type="button" hidden aria-label="Suche löschen">×</button><button class="plus" data-open-submit aria-label="Event eintragen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div></div>
 
+<?php echo ewent_lok_wahl(); ?>
 <div class="scrim" id="detailScrim" role="dialog" aria-modal="true" aria-label="Event-Details"><div class="sheet" id="detailSheet"></div></div>
 <div class="scrim" id="filterScrim" role="dialog" aria-modal="true" aria-label="Filter"><div class="sheet" id="filterSheet"></div></div>
 <div class="scrim" id="regionScrim" role="dialog" aria-modal="true" aria-label="Region"><div class="sheet" id="regionSheet"></div></div>

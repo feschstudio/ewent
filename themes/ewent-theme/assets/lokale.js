@@ -1,4 +1,4 @@
-/* Lokale „Wer hat offen?“: Kacheln auf der Startseite, Übersicht, Seite eines Lokals, „Danach noch offen“ beim Event.
+/* Lokale „Wer hat offen?“: Streifen und Auswahl auf der Startseite, Übersicht, Seite eines Lokals, „Danach noch offen“ beim Event.
    Reihenfolge pro Tag wie in includes/lokale.php: Sonderzeit, Urlaub, Feiertag, normale Woche. */
 (function(){
 'use strict';
@@ -110,9 +110,19 @@ function eins(){var x=X.one,st=$('#lkst');if(!x||!st)return;var t=tag(x,T),j=jet
     .then(function(){l.outerHTML='<p role="status" style="margin:0"><b>Der Link ist unterwegs.</b> Schau in dein Postfach, auch in den Spam-Ordner.</p>'})
     .catch(function(e){l.disabled=false;l.textContent='Link schicken';toast(e instanceof TypeError?'Keine Verbindung. Bitte versuch es nochmal.':e.message)})}}}
 
-/* Startseite: Zahlen in den beiden Kacheln, Heurige für heute, Lokale für diese Viertelstunde */
-function kacheln(){var l=$('#wzl'),h=$('#wzh'),k=X.card&&X.card[T];if(!l||!k)return;var n=k[1][Math.floor(min(Z)/15)];
-  l.textContent=n?n+' offen':'Alle zu';if(h)h.textContent=k[0]?k[0]+' heute':'Heute keiner'}
+/* Startseite: Zahlen im Streifen, Heurige für heute, Lokale für diese Viertelstunde */
+function zahlen(){var c=$('#hcard'),k=X.card&&X.card[T];if(!c||!k)return;var h=k[0],l=k[1][Math.floor(min(Z)/15)],w=$('#wahlScrim');
+  $('p',c).textContent=[h?h+(h===1?' Heuriger':' Heurige'):'',l?l+(l===1?' Lokal':' Lokale'):''].filter(Boolean).join(', ')||'Gerade alles zu';
+  if(w){$('#wzh').textContent=h?h+' heute ausg’steckt':'Heute keiner ausg’steckt';$('#wzl').textContent=l?l+' jetzt offen':'Gerade alle zu'}}
+/* Antippen fragt, was man sehen möchte */
+function auswahl(){var c=$('#hcard'),w=$('#wahlScrim');if(!c||!w)return;
+  var zu=function(){w.classList.remove('open');document.documentElement.style.overflow='';c.focus({preventScroll:true})};
+  c.setAttribute('role','button');c.setAttribute('aria-haspopup','dialog');
+  c.addEventListener('click',function(e){if(e.metaKey||e.ctrlKey)return;e.preventDefault();w.classList.add('open');document.documentElement.style.overflow='hidden';$('.wahl a',w).focus({focusVisible:false,preventScroll:true})});
+  c.addEventListener('keydown',function(e){if(e.key===' '){e.preventDefault();c.click()}});
+  w.addEventListener('click',function(e){if(e.target===w||e.target.closest('.x'))zu()});
+  addEventListener('pageshow',function(){if(w.classList.contains('open'))zu()});
+  addEventListener('keydown',function(e){if(!w.classList.contains('open'))return;if(e.key==='Escape')zu();if(e.key==='Tab'){var f=w.querySelectorAll('button,a'),v=f[0],n=f[f.length-1];if(e.shiftKey&&document.activeElement===v){e.preventDefault();n.focus()}else if(!e.shiftKey&&document.activeElement===n){e.preventDefault();v.focus()}}})}
 
 /* Event-Seite: wer hat danach noch mindestens eine Stunde offen. Gleicher Ort zuerst, täglich in anderer Reihenfolge. */
 function danach(){var e=$('#lkdanach'),a=X.after;if(!e||!a)return;var m=a.m,o=Math.floor(D(a.d)/864e5);
@@ -122,7 +132,7 @@ function danach(){var e=$('#lkdanach'),a=X.after;if(!e||!a)return;var m=a.m,o=Ma
   e.hidden=!l.length;$('.hzr',e).innerHTML=l.map(function(x){return row(x,a.d)}).join('')}
 /* Schüssel: Linie zeichnet sich einmal */
 function schale(){var v=$('.schale');if(!v||!v.animate||matchMedia('(prefers-reduced-motion:reduce)').matches)return;var p=$('path',v),d=$('.dampf',v),n=p.getTotalLength(),off=900;p.style.strokeDasharray=n;p.animate([{strokeDashoffset:n-off*.75},{strokeDashoffset:0}],{duration:1700,easing:'cubic-bezier(.45,0,.25,1)'}).onfinish=function(){p.style.strokeDasharray=''};d.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:700,delay:1100,fill:'backwards',easing:'ease-out'})}
-uebersicht();eins();kacheln();danach();schale();
+uebersicht();eins();zahlen();auswahl();danach();schale();
 /* Wer die Seite später wieder öffnet, sieht den aktuellen Stand */
-document.addEventListener('visibilitychange',function(){if(document.hidden)return;var a=T,b=Z;uhrzeit();if(a===T&&b===Z)return;if($('#lko')){if(S.d===a||S.d<T)tagw(T);liste()}eins();kacheln()});
+document.addEventListener('visibilitychange',function(){if(document.hidden)return;var a=T,b=Z;uhrzeit();if(a===T&&b===Z)return;if($('#lko')){if(S.d===a||S.d<T)tagw(T);liste()}eins();zahlen()});
 })();

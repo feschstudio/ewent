@@ -860,18 +860,28 @@ button.region{min-width:44px;justify-content:center;gap:6px}
 #lkdanach .hz i{color:var(--accent)}
 #lkdanach .hz span,#lkdanach .hz small{color:var(--muted)}
 #lkdanach h2{margin-bottom:8px}
-/* Startseite: zwei Kacheln Heurige und Lokale */
-.wko{margin-top:22px}
-.wko h2{font-size:22px;font-weight:500;letter-spacing:-.03em;line-height:1.1}
-.wk2{display:flex;gap:10px;margin-top:10px}
-.wk2 a{position:relative;flex:1;min-width:0;height:116px;padding:14px 16px;border-radius:24px;overflow:hidden;text-decoration:none;transition:transform .15s}
-.wk2 a:active{transform:scale(.98)}
-.wk2 b{display:block;font-family:var(--serif);font-weight:500;font-size:24px;letter-spacing:-.03em;line-height:1.1}
-.wk2 span{display:block;margin-top:3px;font-size:16px;line-height:1.25}
-.wk2 .km{position:absolute;right:-14px;bottom:10px;width:auto;height:52px;fill:none;stroke:currentColor;stroke-width:9;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
-.wk2 .kh{background:var(--rose);color:var(--ink)}.wk2 .kh .km{color:var(--accent)}
-.wk2 .kl{background:var(--accent);color:#fff}.wk2 .kl .km{color:var(--rose)}
-@media(min-width:900px){.wko{margin-top:30px}.wko h2{font-size:32px}.wk2{gap:14px;margin-top:14px}.wk2 a{height:128px;padding:22px 28px}.wk2 b{font-size:32px}.wk2 span{font-size:17px}.wk2 .km{right:20px;bottom:14px;height:92px;stroke-width:7}}
+/* Startseite: Streifen mit Kranz und Schüssel, Auswahl Heurige oder Lokale */
+.hstrip.beide{gap:13px;padding:12px 18px 12px 14px}
+.hstrip.beide .paar{flex:none;display:flex}
+.hstrip.beide i{display:grid;place-items:center;width:50px;height:50px;border-radius:50%;background:var(--rose)}
+.hstrip.beide i+i,.hstrip.beide i:only-child{background:var(--accent)}
+.hstrip.beide i+i{margin-left:-6px;box-shadow:0 0 0 4px var(--card);transition:box-shadow .15s}
+.hstrip.beide:hover i+i{box-shadow:0 0 0 4px var(--accent-soft)}
+.hstrip.beide i svg{width:31px;height:31px;stroke-width:4.4}
+.hstrip.beide i+i svg,.hstrip.beide i:only-child svg{stroke:var(--rose)}
+.hstrip.beide h2{font-size:clamp(17px,5.1vw,21px)}
+#wahlScrim .sheet{padding:22px var(--gutter) calc(26px + env(safe-area-inset-bottom))}
+#wahlScrim .sheet-top h2{margin:0}
+.wahl{display:grid;gap:10px}
+.wahl a{display:flex;align-items:center;gap:18px;min-height:104px;padding:16px 22px;border-radius:var(--r);background:var(--card);color:var(--ink);text-decoration:none;transition:background .15s}
+.wahl a:hover{background:var(--accent-soft)}
+.wahl svg{flex:none;fill:none;stroke:var(--accent);stroke-linecap:round;stroke-linejoin:round}
+.wahl .s{width:58px;height:58px;stroke-width:4}
+.wahl .p{width:11px;height:18px;stroke-width:3}
+.wahl span{flex:1;min-width:0;color:var(--muted);font-size:16px;line-height:1.35}
+.wahl i{font-style:normal}
+.wahl b{display:block;margin-bottom:2px;font-family:var(--serif);font-weight:500;font-size:27px;letter-spacing:-.03em;line-height:1.1;color:var(--ink)}
+@media(min-width:900px){.hstrip.beide{gap:22px;padding:16px 32px 16px 24px}.hstrip.beide i{width:62px;height:62px}.hstrip.beide i svg{width:39px;height:39px}.hstrip.beide h2{font-size:28px}#wahlScrim .sheet{padding:30px 32px 32px}}
 @media(max-width:480px){#lk1 .hact .btn:first-child:nth-last-child(3){grid-column:1/-1}}
 @media(min-width:1000px){.lkas{grid-template-columns:repeat(auto-fit,minmax(340px,1fr))}.lkt{margin-top:14px}}
 /* Lokale: Uhrzeit wählen */
