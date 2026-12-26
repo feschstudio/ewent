@@ -261,7 +261,7 @@ function ewent_heu_sort( $runs ) {
  * Bei Heurigen in der Datei werden die Termine der enthaltenen Jahre ersetzt. Alle anderen bleiben unverändert.
  */
 function ewent_heu_import( $csv ) {
-	$res = array( 'new' => 0, 'upd' => 0, 'runs' => 0, 'err' => array() );
+	$res = array( 'new' => 0, 'upd' => 0, 'runs' => 0, 'wirt' => 0, 'err' => array() );
 	$csv = ltrim( preg_replace( '/^\xEF\xBB\xBF/', '', $csv ) );
 	if ( ! mb_check_encoding( $csv, 'UTF-8' ) ) {
 		$csv = mb_convert_encoding( $csv, 'UTF-8', 'Windows-1252' );
@@ -325,6 +325,13 @@ function ewent_heu_import( $csv ) {
 		if ( isset( $have[ $key ] ) ) {
 			$id = $have[ $key ];
 			$res['upd']++;
+			// Vom Betrieb geänderte Jahre bleiben, wie sie sind.
+			$wirt  = array_filter( (array) get_post_meta( $id, '_eh_wirt', true ) );
+			$n     = count( $runs );
+			$runs  = array_values( array_filter( $runs, function ( $r ) use ( $wirt ) { return ! in_array( substr( $r[0], 0, 4 ), $wirt, true ); } ) );
+			if ( count( $runs ) < $n ) {
+				$res['wirt']++;
+			}
 			$years = array_unique( array_map( function ( $r ) { return substr( $r[0], 0, 4 ); }, $runs ) );
 			foreach ( ewent_heu_runs( $id ) as $r ) {
 				if ( ! in_array( substr( $r[0], 0, 4 ), $years, true ) ) {
@@ -407,7 +414,7 @@ function ewent_heu_page() {
 					$extra = ' Langenlois ist vorerst ausgeblendet, bis die Freigabe da ist.';
 				}
 				$r    = ewent_heu_import( $text );
-				$note = '<div class="notice notice-success"><p><b>' . esc_html( 'Fertig: ' . ( $r['new'] + $r['upd'] ) . ' Heurige mit ' . $r['runs'] . ' Zeiträumen importiert.' . $extra ) . '</b></p></div>';
+				$note = '<div class="notice notice-success"><p><b>' . esc_html( 'Fertig: ' . ( $r['new'] + $r['upd'] ) . ' Heurige mit ' . $r['runs'] . ' Zeiträumen importiert.' . ( $r['wirt'] ? ' Bei ' . $r['wirt'] . ' davon blieben die Termine, weil sie der Betrieb selbst geändert hat.' : '' ) . $extra ) . '</b></p></div>';
 			}
 		} elseif ( isset( $_POST['import'] ) ) {
 			$f    = isset( $_FILES['csv'] ) ? $_FILES['csv'] : null;
@@ -424,7 +431,7 @@ function ewent_heu_page() {
 					@set_time_limit( 300 );
 				}
 				$r    = ewent_heu_import( $text );
-				$note = '<div class="notice notice-' . ( $r['runs'] ? 'success' : 'error' ) . '"><p>' . esc_html( $r['new'] . ' Heurige neu, ' . $r['upd'] . ' aktualisiert, ' . $r['runs'] . ' Zeiträume übernommen.' ) . '</p>' . ( $r['err'] ? '<ul style="list-style:disc;padding-left:20px"><li>' . implode( '</li><li>', array_map( 'esc_html', array_slice( $r['err'], 0, 30 ) ) ) . '</li></ul>' : '' ) . '</div>';
+				$note = '<div class="notice notice-' . ( $r['runs'] ? 'success' : 'error' ) . '"><p>' . esc_html( $r['new'] . ' Heurige neu, ' . $r['upd'] . ' aktualisiert, ' . $r['runs'] . ' Zeiträume übernommen.' . ( $r['wirt'] ? ' Bei ' . $r['wirt'] . ' davon blieben die Termine, weil sie der Betrieb selbst geändert hat.' : '' ) ) . '</p>' . ( $r['err'] ? '<ul style="list-style:disc;padding-left:20px"><li>' . implode( '</li><li>', array_map( 'esc_html', array_slice( $r['err'], 0, 30 ) ) ) . '</li></ul>' : '' ) . '</div>';
 			}
 		}
 	}
@@ -485,6 +492,10 @@ add_action( 'add_meta_boxes_ewent_heuriger', function () {
 			$t .= rtrim( implode( '.', array_reverse( explode( '-', $r[0] ) ) ) . ' - ' . implode( '.', array_reverse( explode( '-', $r[1] ) ) ) . ' | ' . $r[2] . ' | ' . $r[3], ' |' ) . "\n";
 		}
 		echo '<p><label><b>Ausg’steckt</b><br>Eine Zeile pro Zeitraum: <code>29.01.2027 - 14.02.2027 | ab 15 Uhr | Hinweis</code>. Uhrzeit und Hinweis können fehlen.<br><textarea name="eh_runs" rows="14" class="large-text code">' . esc_textarea( $t ) . '</textarea></label></p>';
+		$w = array_filter( (array) get_post_meta( $post->ID, '_eh_wirt', true ) );
+		if ( $w ) {
+			echo '<p><label><input type="checkbox" name="eh_wirt" value="1" checked> <b>Termine ' . esc_html( implode( ', ', $w ) ) . ' vom Betrieb geändert</b></label><br>Solange das angehakt ist, überschreibt sie kein Import.</p>';
+		}
 	}, 'ewent_heuriger', 'normal', 'high' );
 } );
 
@@ -499,6 +510,9 @@ add_action( 'save_post_ewent_heuriger', function ( $id ) {
 	update_post_meta( $id, '_eh_source', wp_slash( ewent_heu_src( sanitize_text_field( wp_unslash( $_POST['_eh_source'] ?? '' ) ) ) ) );
 	$v = sanitize_text_field( wp_unslash( $_POST['_eh_valley'] ?? '' ) );
 	update_post_meta( $id, '_eh_valley', in_array( $v, EWENT_VALLEYS, true ) ? $v : 'Kremstal' );
+	if ( empty( $_POST['eh_wirt'] ) ) {
+		delete_post_meta( $id, '_eh_wirt' );
+	}
 	$runs = array();
 	$bad  = 0;
 	foreach ( preg_split( '/\r?\n/', sanitize_textarea_field( wp_unslash( $_POST['eh_runs'] ?? '' ) ) ) as $l ) {

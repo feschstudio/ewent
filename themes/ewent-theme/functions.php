@@ -3,7 +3,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'EWENT_THEME_VERSION', '0.10.12' );
+define( 'EWENT_THEME_VERSION', '0.11.0' );
 
 add_action( 'after_setup_theme', function () {
 	add_theme_support( 'title-tag' );
@@ -34,7 +34,11 @@ add_action( 'wp_enqueue_scripts', function () {
 			$d['card'] = ewent_heu_card_data();
 		} elseif ( is_singular() ) {
 			$one       = ewent_heu_row( get_queried_object_id() );
-			$d['one']  = $one;
+			$d['one']  = $one + array( 'id' => get_queried_object_id() );
+			if ( function_exists( 'ewent_rest_heuriger' ) && ewent_heu_public() ) {
+				$d['wirt'] = 1;
+				wp_enqueue_script( 'ewent-heurige-wirt', $u . 'heurige-wirt.js', array( 'ewent-heurige' ), EWENT_THEME_VERSION, array( 'in_footer' => true, 'strategy' => 'defer' ) );
+			}
 			$d['list'] = array_values( array_filter( ewent_heu_list_data(), function ( $h ) use ( $one ) { return $h['t'] === $one['t'] && $h['u'] !== $one['u']; } ) );
 		} else {
 			$d['list'] = ewent_heu_list_data();

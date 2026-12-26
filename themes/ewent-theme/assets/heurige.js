@@ -80,7 +80,7 @@ function einer(){var h=X.one,st=$('#hst');if(!h||!st)return;
   st.innerHTML=b?'<b>Heute ausg’steckt</b><span>'+esc([zeit(b.z,T)||OHNE,bis(b,T)].join(', '))+'</span>':'<b>Heute zu</b><span>'+(n?'Wieder ab '+WL[wd(n[0])]+', '+kd(n[0])+(zeit(nb.z,n[0])?', '+esc(zeit(nb.z,n[0])):''):'Aktuell ist kein weiterer Termin eingetragen.')+'</span>';
   var akt=b||nb||h.b[h.b.length-1],hi=(b||nb||{}).i;if(!akt)return;
   if(hi){$('#hin').textContent=(hi.charAt(0).toUpperCase()+hi.slice(1)).replace(/\.?$/,'.');$('#hin').hidden=false}
-  $('#huz').textContent=akt.z||'Nicht angegeben, bitte beim Betrieb nachfragen.';
+  if(!akt.z&&X.wirt)$('#huz').innerHTML='Nicht angegeben, bitte beim Betrieb nachfragen.<br><button type="button" class="lnk" data-heu="zeit">Bist du der Wirt? Uhrzeit eintragen</button>';else $('#huz').textContent=akt.z||'Nicht angegeben, bitte beim Betrieb nachfragen.';
   /* Jahr: heuer, oder das nächste, sobald heuer nichts mehr kommt. */
   var Y=+(b||n?(b?T:n[0]):akt.b).slice(0,4),m='';$('#hja').textContent='Ausg’steckt '+Y;
   for(var i=0;i<12;i++){var len=new Date(Y,i+1,0).getDate(),a=Y+'-'+('0'+(i+1)).slice(-2)+'-01',e=add(a,len-1);
