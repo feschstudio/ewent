@@ -47,7 +47,7 @@ function toast(s){var t=$('.toast');if(!t){t=document.createElement('div');t.cla
 
 /* Übersicht */
 /* u: gewählte Uhrzeit, leer = jetzt (nur heute) */
-var S={d:'',u:'',k:'',q:''},ABEND='18:00';
+var S={d:'',u:'',k:'',q:'',g:''},ABEND='18:00';
 function um(){return S.u||Z}
 /* Runde, in der das Lokal an dem Tag um die Uhrzeit offen hat, samt Minuten bis zum Zusperren */
 function bei(x,d,t){var m=min(t),r=null;
@@ -59,7 +59,7 @@ function stunden(){var h=S.d===T?'<button type="button" data-u="" aria-pressed="
   for(var i=von;i<24;i++)a.push(('0'+i).slice(-2)+':00');if(S.u&&a.indexOf(S.u)<0)a.push(S.u);a.sort();
   $('#std').innerHTML=h+a.map(function(t){return'<button type="button" data-u="'+t+'" aria-pressed="'+(t===S.u)+'">'+uhr(t)+' Uhr</button>'}).join('');$('#zp').value=um()}
 function norm(s){s=String(s).toLowerCase();return s.normalize?s.normalize('NFD').replace(/[\u0300-\u036f’'.]/g,''):s}
-function passt(x){var q=norm(S.q.trim());return!q||norm(x.n+' '+x.o+' '+x.k).indexOf(q)>-1}
+function passt(x){if(S.g&&x.t!==S.g)return false;var q=norm(S.q.trim());return!q||norm(x.n+' '+x.o+' '+x.k).indexOf(q)>-1}
 /* Anzeigen: nur wer an dem Tag offen hat, höchstens drei, bei mehr täglich im Wechsel */
 function anzeige(d,l){var a=l.filter(function(x){return x.p});var n=a.length?Math.floor(D(d)/864e5)%a.length:0;return a.slice(n).concat(a.slice(0,n)).slice(0,3)}
 function liste(){var d=S.d,t=um(),hb=halbtag(d),f=feiertag(d)||hb;
@@ -77,10 +77,10 @@ function liste(){var d=S.d,t=um(),hb=halbtag(d),f=feiertag(d)||hb;
   if(a.length){var C=window.EWFARBEN?window.EWFARBEN(a.map(function(y){return y.k}),TON):['b','r','n'];out+='<div class="lkas">'+a.map(function(x,i){var e=bei(x,d,t);return'<a class="lka" href="'+esc(x.u)+'">'+illu(x.k,C[i])+'<span class="lkx"><small class="anz">Anzeige</small><b>'+esc(x.n)+'</b><span>'+esc(x.k+' · '+x.o)+'</span><i>'+(e.q[1]?'bis '+uhr(e.q[1])+' Uhr':'Ende offen')+'</i></span><svg class="p" viewBox="0 0 12 20" aria-hidden="true"><path d="M2 2L10 10L2 18"/></svg></a>'}).join('')+'</div>'}
   if(r.length)out+='<div class="hzr lkl">'+r.map(zeile).join('')+'</div>';
   if(!o.length){var zu=S.q.trim()?da.filter(art):[],e=zu.length===1&&(d===T&&spaeter(zu[0])?[T,[spaeter(zu[0])]]:naechst(zu[0],d)),nx='';
-    if(!zu.length&&!S.q.trim())for(i=min(t)-min(t)%60+60;i<min(t)+1440&&!nx;i+=60){var nd=i<1440?d:add(d,1),nt=('0'+Math.floor(i%1440/60)).slice(-2)+':00';if(L.some(function(x){return art(x)&&bei(x,nd,nt)}))nx='<button type="button" class="btn" data-hin="'+nd+' '+nt+'">'+(nd===T?'Heute':nd===add(T,1)?'Morgen':WL[wd(nd)])+' um '+uhr(nt)+' Uhr ansehen</button>'}
+    if(!zu.length&&!S.q.trim())for(i=min(t)-min(t)%60+60;i<min(t)+1440&&!nx;i+=60){var nd=i<1440?d:add(d,1),nt=('0'+Math.floor(i%1440/60)).slice(-2)+':00';if(L.some(function(x){return passt(x)&&art(x)&&bei(x,nd,nt)}))nx='<button type="button" class="btn" data-hin="'+nd+' '+nt+'">'+(nd===T?'Heute':nd===add(T,1)?'Morgen':WL[wd(nd)])+' um '+uhr(nt)+' Uhr ansehen</button>'}
     out='<div class="empty"><h3>'+(zu.length===1?esc(zu[0].n)+' hat da zu':S.q.trim()&&!zu.length?'Nichts gefunden':'Da hat alles zu')+'</h3><p>'+(zu.length===1?(tag(zu[0],d).f?'Für '+(hb&&hb!=='Silvester'?'den Heiligen Abend':f)+' kennen wir keine Zeiten. ':e?'Offen '+(e[0]===T?'heute':'am '+WL[wd(e[0])]+', '+kd(e[0]))+', '+zeit(e[1])+'. ':'')+'<a href="'+esc(zu[0].u)+'">Zum Lokal</a>':S.q.trim()&&!zu.length?'Probier einen anderen Namen oder Ort.':'Wähl eine andere Uhrzeit oder einen anderen Tag.')+'</p><div class="row2">'+(nx||'<button type="button" class="btn ghost" id="lkr">Alle zeigen</button>')+'</div></div>'}
   if(ohne.length&&!(S.q.trim()&&!o.length))out+='<details class="all lko"><summary>'+ohne.length+' Lokale, deren '+(hb?'Zeiten für '+(hb==='Silvester'?hb:'den Heiligen Abend'):'Feiertagszeiten')+' wir nicht kennen</summary><p>'+(hb?'Viele sperren an dem Tag früher zu.':f+' ist ein Feiertag.')+' Ruf dort am besten kurz an.</p><div class="hzr">'+ohne.map(function(x){return'<a class="hz" href="'+esc(x.u)+'"><div><b>'+esc(x.n)+'</b></div><div><span>'+esc(x.k+' · '+x.o)+'</span></div></a>'}).join('')+'</div></details>';
-  $('#lko').innerHTML=out;var b=$('#lkr');if(b)b.onclick=function(){S.k='';S.q='';$('#hq').value='';$('#hx').hidden=true;liste()};
+  $('#lko').innerHTML=out;var b=$('#lkr');if(b)b.onclick=function(){S.k='';S.q='';S.g='';$('#lkg').value='';$('#hq').value='';$('#hx').hidden=true;liste()};
   b=$('[data-hin]');if(b)b.onclick=function(){var q=this.dataset.hin.split(' ');S.d=q[0];S.u=q[1];liste();mitte()};
   if(!liste.k){mitte();scrollTo(0,0)}liste.k=1}
 /* Gewählten Tag und gewählte Uhrzeit in den sichtbaren Bereich holen */
@@ -94,7 +94,8 @@ function uebersicht(){if(!$('#lko'))return;var h=location.hash.slice(1);S.d=/^\d
   $('#std').onclick=function(e){var b=e.target.closest('button');if(!b)return;S.u=b.dataset.u;liste();rauf()};
   $('#zp').onchange=function(){if(!this.value)return;S.u=S.d===T&&this.value<=Z?'':this.value;liste();mitte();rauf()};
   $('#art').onclick=function(e){var b=e.target.closest('button');if(!b)return;var s=this.scrollLeft;S.k=b.dataset.k;liste();this.scrollLeft=s;rauf()};
-  $('#hq').oninput=function(){S.q=this.value;$('#hx').hidden=!S.q;liste();rauf()};
+  var g=$('#lkg');g.hidden=g.options.length<3;g.value='';g.onchange=function(){S.g=this.value;liste();rauf()};
+  $('#hq').oninput=function(){S.q=this.value;if(S.q&&S.g){S.g='';g.value=''}$('#hx').hidden=!S.q;liste();rauf()};
   $('#hx').onclick=function(){S.q='';$('#hq').value='';this.hidden=true;liste();$('#hq').focus()}}
 
 /* Ein Lokal: Zeiten kommen fertig vom Server, hier nur der Status von jetzt */

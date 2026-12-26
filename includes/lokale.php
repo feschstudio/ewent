@@ -12,6 +12,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 const EWENT_LOK_ARTEN = array( 'Restaurant' => 'Restaurants & Wirtshäuser', 'Café' => 'Cafés & Konditoreien', 'Bar' => 'Bars & Weinbars' );
 const EWENT_LOK_WD    = array( 1 => 'Montag', 2 => 'Dienstag', 3 => 'Mittwoch', 4 => 'Donnerstag', 5 => 'Freitag', 6 => 'Samstag', 0 => 'Sonntag' );
+// Orte je Gegend, dazu die Gemeinde für Suchmaschinen. Ein Ort, der hier fehlt, erscheint nur unter „Alle Orte“.
+const EWENT_LOK_ORTE = array(
+	'Krems & Mautern' => array( 'Krems' => 'Krems an der Donau', 'Stein' => 'Krems an der Donau', 'Mautern' => 'Mautern an der Donau', 'Egelsee' => 'Krems an der Donau', 'Gneixendorf' => 'Krems an der Donau', 'Hollenburg' => 'Krems an der Donau', 'Lerchenfeld' => 'Krems an der Donau', 'Rehberg' => 'Krems an der Donau', 'Thallern' => 'Krems an der Donau', 'Angern' => 'Krems an der Donau' ),
+	'Wachau'          => array( 'Dürnstein' => 'Dürnstein', 'Unterloiben' => 'Dürnstein', 'Oberloiben' => 'Dürnstein', 'Weißenkirchen' => 'Weißenkirchen in der Wachau', 'Joching' => 'Weißenkirchen in der Wachau', 'Wösendorf' => 'Weißenkirchen in der Wachau', 'St. Michael' => 'Weißenkirchen in der Wachau', 'Spitz' => 'Spitz', 'Rossatzbach' => 'Rossatz-Arnsdorf', 'Rossatz' => 'Rossatz-Arnsdorf', 'Rührsdorf' => 'Rossatz-Arnsdorf', 'Mitterarnsdorf' => 'Rossatz-Arnsdorf' ),
+	'Kremstal'        => array( 'Furth' => 'Furth bei Göttweig', 'Palt' => 'Furth bei Göttweig', 'Klein-Wien' => 'Furth bei Göttweig', 'Paudorf' => 'Paudorf', 'Rohrendorf' => 'Rohrendorf bei Krems', 'Gedersdorf' => 'Gedersdorf', 'Senftenberg' => 'Senftenberg', 'Imbach' => 'Senftenberg', 'Stratzing' => 'Stratzing', 'Lengenfeld' => 'Lengenfeld' ),
+	'Kamptal'         => array( 'Langenlois' => 'Langenlois', 'Zöbing' => 'Langenlois', 'Schiltern' => 'Langenlois', 'Gobelsburg' => 'Langenlois', 'Schönberg' => 'Schönberg am Kamp', 'Straß' => 'Straß im Straßertale', 'Elsarn' => 'Straß im Straßertale', 'Hadersdorf' => 'Hadersdorf-Kammern', 'Grafenegg' => 'Grafenegg', 'Haitzendorf' => 'Grafenegg' ),
+);
 const EWENT_LOK_GILT  = 92; // So viele Tage gilt eine Bestätigung bzw. unsere Prüfung.
 
 function ewent_lok_register() {
@@ -77,6 +84,19 @@ add_filter( 'wp_sitemaps_post_types', function ( $t ) {
 /* ------------------------------------------------------------------
  * Zeiten rechnen
  * ------------------------------------------------------------------ */
+
+/** Ort eines Lokals oder Events -> [Gegend, Gemeinde, Ort] oder null. Auch „Furth bei Göttweig“ und „Rossatz-Arnsdorf“ werden erkannt. */
+function ewent_lok_ort( $s ) {
+	$s = trim( (string) $s );
+	foreach ( EWENT_LOK_ORTE as $g => $l ) {
+		foreach ( $l as $o => $gem ) {
+			if ( preg_match( '/^' . preg_quote( $o, '/' ) . '(?![\p{L}])/u', $s ) ) {
+				return array( $g, $gem, $o );
+			}
+		}
+	}
+	return null;
+}
 
 /** Name des Feiertags in Österreich oder leer. */
 function ewent_feiertag( $d ) {
@@ -193,6 +213,7 @@ function ewent_lok_row( $id ) {
 		'u'  => get_permalink( $id ),
 		'k'  => isset( EWENT_LOK_ARTEN[ $m( '_el_kind' ) ] ) ? $m( '_el_kind' ) : 'Restaurant',
 		'o'  => (string) $m( '_el_town' ),
+		't'  => ewent_lok_ort( $m( '_el_town' ) )[0] ?? '',
 		'w'  => $ww,
 		'f'  => is_array( $f ) ? array_values( $f ) : ( 'w' === $f ? 'w' : '' ),
 		'ur' => array_values( array_filter( is_array( $ur ) ? $ur : array(), function ( $u ) use ( $min ) { return $u[1] >= $min; } ) ),
@@ -260,9 +281,9 @@ function ewent_lok_card_data( $heu ) {
 	return $out;
 }
 
-/** Event-Seite: Lokale, die an dem Abend danach noch offen haben. Nur in Orten, aus denen Lokale dabei sind. */
+/** Event-Seite: Lokale aus derselben Gegend, die an dem Abend danach noch offen haben. */
 function ewent_lok_after( $id ) {
-	if ( ! function_exists( 'ewent_get_dates' ) || ! ewent_lok_visible() || ! preg_match( '/^(Krems|Stein|Mautern)\b/u', trim( (string) get_post_meta( $id, '_ew_town', true ) ), $t ) ) {
+	if ( ! function_exists( 'ewent_get_dates' ) || ! ewent_lok_visible() || ! ( $t = ewent_lok_ort( get_post_meta( $id, '_ew_town', true ) ) ) ) {
 		return null;
 	}
 	$today = wp_date( 'Y-m-d' );
@@ -278,8 +299,8 @@ function ewent_lok_after( $id ) {
 		$min = (int) substr( $a, 0, 2 ) * 60 + (int) substr( $a, 3 );
 		$bis = preg_match( '/^\d\d:\d\d$/', $e ) ? (int) substr( $e, 0, 2 ) * 60 + (int) substr( $e, 3 ) : $min + 120;
 		$bis = $bis < $min ? $bis + 1440 : $bis;
-		$l   = array_values( array_filter( ewent_lokale(), function ( $x ) use ( $d ) { return (bool) ewent_lok_day( $x, $d[0] ); } ) );
-		return $l && $bis < 1440 ? array( 'd' => $d[0], 'm' => $bis, 'o' => $t[1], 'l' => array_map( 'ewent_lok_js', $l ) ) : null;
+		$l   = array_values( array_filter( ewent_lokale(), function ( $x ) use ( $d, $t ) { return $x['t'] === $t[0] && ewent_lok_day( $x, $d[0] ); } ) );
+		return $l && $bis < 1440 ? array( 'd' => $d[0], 'm' => $bis, 'o' => $t[2], 'l' => array_map( 'ewent_lok_js', $l ) ) : null;
 	}
 	return null;
 }
@@ -401,7 +422,7 @@ function ewent_lok_page() {
 	<?php if ( ewent_lok_pack_file() ) : ?>
 	<form method="post" action="<?php echo esc_url( admin_url( 'edit.php?post_type=ewent_event&page=ewent-lokale' ) ); ?>" style="margin:16px 0 24px;padding:20px;background:#fff;border-left:4px solid #1B39E0"><?php wp_nonce_field( 'ewent_lok', 'ewent_lok_nonce' ); ?>
 	<h2 style="margin-top:0">1. Lokale importieren</h2>
-	<p><?php echo $l ? 'Die Lokale sind importiert. Ein weiterer Klick ergänzt fehlende, deine Änderungen und die der Wirte bleiben.' : 'Ein Klick importiert alle Lokale aus Krems, Stein und Mautern. Sichtbar wird für Besucher noch nichts.'; ?></p>
+	<p><?php echo $l ? 'Die Lokale sind importiert. Ein weiterer Klick ergänzt neue und fehlende, deine Änderungen und die der Wirte bleiben.' : 'Ein Klick importiert alle Lokale aus Krems, der Wachau, dem Kremstal und dem Kamptal. Sichtbar wird für Besucher noch nichts.'; ?></p>
 	<p id="ewpack-c"<?php echo $code ? ' hidden' : ''; ?>><label>Code<br><input type="text" name="code" class="regular-text" autocomplete="off" autocapitalize="off" spellcheck="false"></label></p>
 	<button type="submit" name="pack" value="1" class="button <?php echo $l ? '' : 'button-primary'; ?>" style="min-height:52px;padding:6px 26px;font-size:17px">Alle Lokale importieren</button></form>
 	<script>(function f(){if(!f.on){f.on=1;addEventListener('hashchange',f)}var m=location.hash.match(/code=([A-Za-z0-9]+)/);if(!m)return;document.querySelector('[name=code]').value=m[1];document.getElementById('ewpack-c').hidden=true;history.replaceState(null,'',location.pathname+location.search)})();</script>

@@ -120,7 +120,7 @@ add_filter( 'pre_get_document_title', function ( $t ) {
 		return 'Heurigenkalender Region Krems: Wer hat heute ausg’steckt? | ewent.';
 	}
 	if ( is_post_type_archive( 'ewent_lokal' ) && ! is_404() ) {
-		return 'Wer hat jetzt offen? Restaurants, Cafés und Bars in Krems, Stein und Mautern | ewent.';
+		return 'Wer hat jetzt offen? Restaurants, Cafés und Bars in Krems und der Wachau | ewent.';
 	}
 	if ( is_singular( 'ewent_lokal' ) && ! is_404() ) {
 		$id = get_queried_object_id();
@@ -221,7 +221,7 @@ function ewent_seo_lokal_schema( $id ) {
 		'@type'    => $ty[ $x['k'] ],
 		'name'     => $x['n'],
 		'url'      => $m( '_el_web' ) ? 'https://' . $m( '_el_web' ) : $x['u'],
-		'address'  => array( '@type' => 'PostalAddress', 'streetAddress' => $m( '_el_addr' ), 'addressLocality' => 'Mautern' === $x['o'] ? 'Mautern an der Donau' : 'Krems an der Donau', 'addressCountry' => 'AT' ),
+		'address'  => array( '@type' => 'PostalAddress', 'streetAddress' => $m( '_el_addr' ), 'addressLocality' => ewent_lok_ort( $x['o'] )[1] ?? $x['o'], 'addressCountry' => 'AT' ),
 	);
 	if ( $m( '_el_tel' ) ) {
 		$ld['telephone'] = preg_replace( '/^0/', '+43 ', $m( '_el_tel' ) );
@@ -283,7 +283,7 @@ function ewent_seo_meta() {
 		$desc = html_entity_decode( get_the_title( $pid ), ENT_QUOTES, 'UTF-8' ) . ' in ' . get_post_meta( $pid, '_eh_town', true ) . ' (' . get_post_meta( $pid, '_eh_valley', true ) . '): Wann ist ausg’steckt? Alle Termine, Uhrzeiten, Adresse und Anfahrt.';
 	} elseif ( is_post_type_archive( 'ewent_lokal' ) ) {
 		$url  = get_post_type_archive_link( 'ewent_lokal' );
-		$desc = 'Welches Lokal hat jetzt offen? Öffnungszeiten von Restaurants, Cafés und Bars in Krems, Stein und Mautern, für jetzt oder jede andere Uhrzeit, auch an Feiertagen.';
+		$desc = 'Welches Lokal hat jetzt offen? Öffnungszeiten von Restaurants, Cafés und Bars in Krems, Wachau, Kremstal und Kamptal, für jetzt oder jede andere Uhrzeit, auch an Feiertagen.';
 		echo '<link rel="canonical" href="' . esc_url( $url ) . '">' . "\n";
 	} elseif ( is_singular( 'ewent_lokal' ) ) {
 		$pid  = get_queried_object_id();
