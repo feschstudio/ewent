@@ -59,17 +59,20 @@ function stunden(){var h=S.d===T?'<button type="button" data-u="" aria-pressed="
   for(var i=von;i<24;i++)a.push(('0'+i).slice(-2)+':00');if(S.u&&a.indexOf(S.u)<0)a.push(S.u);a.sort();
   $('#std').innerHTML=h+a.map(function(t){return'<button type="button" data-u="'+t+'" aria-pressed="'+(t===S.u)+'">'+uhr(t)+' Uhr</button>'}).join('');$('#zp').value=um()}
 function norm(s){s=String(s).toLowerCase();return s.normalize?s.normalize('NFD').replace(/[\u0300-\u036f’'.]/g,''):s}
-function passt(x){if(S.g&&x.t!==S.g)return false;var q=norm(S.q.trim());return!q||norm(x.n+' '+x.o+' '+x.k).indexOf(q)>-1}
+function passt(x,alle){if(S.g&&alle!==1&&x.c!==S.g)return false;var q=norm(S.q.trim());return!q||norm(x.n+' '+x.o+' '+x.k).indexOf(q)>-1}
 /* Anzeigen: nur wer an dem Tag offen hat, höchstens drei, bei mehr täglich im Wechsel */
 function anzeige(d,l){var a=l.filter(function(x){return x.p});var n=a.length?Math.floor(D(d)/864e5)%a.length:0;return a.slice(n).concat(a.slice(0,n)).slice(0,3)}
 function liste(){var d=S.d,t=um(),hb=halbtag(d),f=feiertag(d)||hb;
-  $('#lkt').textContent=S.u?'Wer hat um '+uhr(t)+' Uhr offen?':'Wer hat jetzt offen?';
+  $('#lkt').textContent=S.u?'Wer hat da offen?':'Wer hat jetzt offen?';
   var von=d>=T&&diff(T,d)<21?T:d,h='';if(von!==T)h='<button type="button" data-d="'+T+'" aria-pressed="false"><small>Heute</small>'+D(T).getDate()+'</button>';
   for(var i=0;i<21;i++){var y=add(von,i);h+='<button type="button" data-d="'+y+'" aria-pressed="'+(y===d)+'" aria-label="'+WL[wd(y)]+', '+kd(y)+'"><small>'+(y===T?'Heute':WD[wd(y)])+'</small>'+D(y).getDate()+'</button>'}
   $('#days').innerHTML=h;$('#dp').value=d;stunden();if($('#zuh'))$('#zuh').href=$('#zuh').href.split('#')[0]+'#'+d;
-  var da=L.filter(passt),art=function(x){return!S.k||x.k===S.k},offen=da.filter(function(x){return bei(x,d,t)}),o=offen.filter(art),ohne=da.filter(function(x){return art(x)&&tag(x,d).f&&!bei(x,d,t)}),a=anzeige(d,o);
-  $('#art').innerHTML=[['','Alle']].concat(ARTEN).map(function(q){return'<button type="button" class="chip" data-k="'+q[0]+'" aria-pressed="'+(S.k===q[0])+'">'+esc(q[1])+'<small>'+offen.filter(function(x){return!q[0]||x.k===q[0]}).length+'</small></button>'}).join('');
-  $('#lkd').textContent=(d===T?'Heute':WD[wd(d)]+', '+kd(d))+', '+uhr(t)+' Uhr';$('#lkc').textContent=o.length+' offen';
+  var da=L.filter(function(x){return passt(x)}),art=function(x){return!S.k||x.k===S.k},offen=da.filter(function(x){return bei(x,d,t)}),o=offen.filter(art),ohne=da.filter(function(x){return art(x)&&tag(x,d).f&&!bei(x,d,t)}),a=anzeige(d,o);
+  $('#art').innerHTML=[['','Alle Arten']].concat(ARTEN).map(function(q){return'<option value="'+q[0]+'"'+(S.k===q[0]?' selected':'')+'>'+esc(q[1])+' ('+offen.filter(function(x){return!q[0]||x.k===q[0]}).length+')</option>'}).join('');
+  var je={};L.forEach(function(x){if(passt(x,1)&&art(x)&&bei(x,d,t))je[x.c]=(je[x.c]||0)+1});[].forEach.call($('#lkg').options,function(p){if(p.value)p.textContent=p.value+' ('+(je[p.value]||0)+')'});
+  var tg=d===T?'Heute':diff(T,d)<7?WD[wd(d)]:D(d).getDate()+'.'+(D(d).getMonth()+1)+'.';
+  pille('#wann',S.u?tg+', '+uhr(t)+' Uhr':'Jetzt',!!S.u);pille('#lkgw',S.g||'Ort',!!S.g);pille('#artw',S.k?ARTEN.filter(function(q){return q[0]===S.k})[0][1].split(' & ')[0]:'Art',!!S.k);
+  $('#lkd').textContent=S.u?(d===T?'Heute':WL[wd(d)]+', '+kd(d))+', '+uhr(t)+' Uhr':'Jetzt gerade';$('#lkc').textContent=o.length+' offen';$('#wannOk').textContent=o.length?o.length+(o.length===1?' Lokal':' Lokale')+' ansehen':'Fertig';
   /* Bestätigte zuerst. Wer in der nächsten halben Stunde zusperrt, steht ganz unten. */
   var rg=function(x){return(2-x.g)+(bei(x,d,t).n<=30?9:0)};
   var r=o.filter(function(x){return a.indexOf(x)<0}).map(function(x,i){return[rg(x),i,x]}).sort(function(p,q){return p[0]-q[0]||p[1]-q[1]}).map(function(p){return p[2]});
@@ -83,6 +86,12 @@ function liste(){var d=S.d,t=um(),hb=halbtag(d),f=feiertag(d)||hb;
   $('#lko').innerHTML=out;var b=$('#lkr');if(b)b.onclick=function(){S.k='';S.q='';S.g='';$('#lkg').value='';$('#hq').value='';$('#hx').hidden=true;liste()};
   b=$('[data-hin]');if(b)b.onclick=function(){var q=this.dataset.hin.split(' ');S.d=q[0];S.u=q[1];liste();mitte()};
   if(!liste.k){mitte();scrollTo(0,0)}liste.k=1}
+function pille(k,s,an){var e=$(k);$('span',e).textContent=s;e.classList.toggle('an',an)}
+/* Tag und Uhrzeit liegen in einem eigenen Fenster, die Liste dahinter ändert sich gleich mit */
+function dialog(){var c=$('#wann'),w=$('#wannScrim'),zu=function(){w.classList.remove('open');document.documentElement.style.overflow='';c.focus({preventScroll:true})};
+  c.onclick=function(){w.classList.add('open');document.documentElement.style.overflow='hidden';mitte();$('#wannOk').focus({focusVisible:false,preventScroll:true})};
+  w.onclick=function(e){if(e.target===w||e.target.closest('.x')||e.target.closest('#wannOk'))zu()};
+  addEventListener('keydown',function(e){if(!w.classList.contains('open'))return;if(e.key==='Escape')zu();if(e.key==='Tab'){var f=[].filter.call(w.querySelectorAll('button,input'),function(x){return x.offsetWidth}),v=f[0],n=f[f.length-1];if(e.shiftKey&&document.activeElement===v){e.preventDefault();n.focus()}else if(!e.shiftKey&&document.activeElement===n){e.preventDefault();v.focus()}}})}
 /* Gewählten Tag und gewählte Uhrzeit in den sichtbaren Bereich holen */
 function mitte(n){(n?[n]:['.days','.std']).forEach(function(k){var c=$(k),p=$('[aria-pressed=true]',c);if(p)c.scrollLeft=p.offsetLeft-(c.clientWidth-p.offsetWidth)/2})}
 function rauf(){var y=$('.hzf').parentNode.getBoundingClientRect().top+scrollY;if(scrollY>y)scrollTo({top:y,behavior:'instant'})}
@@ -93,8 +102,9 @@ function uebersicht(){if(!$('#lko'))return;var h=location.hash.slice(1);S.d=/^\d
   $('#dp').onchange=function(){if(this.value){tagw(this.value);liste();mitte();rauf()}};
   $('#std').onclick=function(e){var b=e.target.closest('button');if(!b)return;S.u=b.dataset.u;liste();rauf()};
   $('#zp').onchange=function(){if(!this.value)return;S.u=S.d===T&&this.value<=Z?'':this.value;liste();mitte();rauf()};
-  $('#art').onclick=function(e){var b=e.target.closest('button');if(!b)return;var s=this.scrollLeft;S.k=b.dataset.k;liste();this.scrollLeft=s;rauf()};
-  var g=$('#lkg');g.hidden=g.options.length<3;g.value='';g.onchange=function(){S.g=this.value;liste();rauf()};
+  $('#art').onchange=function(){S.k=this.value;liste();rauf()};
+  dialog();
+  var g=$('#lkg');g.parentNode.hidden=g.options.length<3;g.value='';g.onchange=function(){S.g=this.value;liste();rauf()};
   $('#hq').oninput=function(){S.q=this.value;if(S.q&&S.g){S.g='';g.value=''}$('#hx').hidden=!S.q;liste();rauf()};
   $('#hx').onclick=function(){S.q='';$('#hq').value='';this.hidden=true;liste();$('#hq').focus()}}
 
@@ -131,9 +141,7 @@ function danach(){var e=$('#lkdanach'),a=X.after;if(!e||!a)return;var m=a.m,o=Ma
   if(l.length){o%=l.length;l=l.slice(o).concat(l.slice(0,o))}
   l=l.map(function(x,i){return[(x.o===a.o?0:10)-x.g,i,x]}).sort(function(p,q){return p[0]-q[0]||p[1]-q[1]}).slice(0,4).map(function(p){return p[2]});
   e.hidden=!l.length;$('.hzr',e).innerHTML=l.map(function(x){return row(x,a.d)}).join('')}
-/* Schüssel: Linie zeichnet sich einmal */
-function schale(){var v=$('.schale');if(!v||!v.animate||matchMedia('(prefers-reduced-motion:reduce)').matches)return;var p=$('path',v),d=$('.dampf',v),n=p.getTotalLength(),off=900;p.style.strokeDasharray=n;p.animate([{strokeDashoffset:n-off*.75},{strokeDashoffset:0}],{duration:1700,easing:'cubic-bezier(.45,0,.25,1)'}).onfinish=function(){p.style.strokeDasharray=''};d.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:700,delay:1100,fill:'backwards',easing:'ease-out'})}
-uebersicht();eins();zahlen();auswahl();danach();schale();
+uebersicht();eins();zahlen();auswahl();danach();
 /* Wer die Seite später wieder öffnet, sieht den aktuellen Stand */
 document.addEventListener('visibilitychange',function(){if(document.hidden)return;var a=T,b=Z;uhrzeit();if(a===T&&b===Z)return;if($('#lko')){if(S.d===a||S.d<T)tagw(T);liste()}eins();zahlen()});
 })();

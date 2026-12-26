@@ -98,6 +98,17 @@ function ewent_lok_ort( $s ) {
 	return null;
 }
 
+/** Ort für die Auswahl: kleine Ortsteile zählen zur Gemeinde, z. B. Joching zu Weißenkirchen. Stein bleibt eigen. */
+function ewent_lok_filterort( $s ) {
+	$o = ewent_lok_ort( $s );
+	return ! $o ? $s : ( 'Stein' === $o[2] ? 'Stein' : ewent_ort_kurz( $o[1] ) );
+}
+
+/** „Krems an der Donau“ -> „Krems“ */
+function ewent_ort_kurz( $g ) {
+	return preg_replace( '/( an der Donau| in der Wachau| bei .+| am Kamp| im .+| ob der .+|-Kammern)$/u', '', $g );
+}
+
 /** Name des Feiertags in Österreich oder leer. */
 function ewent_feiertag( $d ) {
 	$fix = array( '01-01' => 'Neujahr', '01-06' => 'Dreikönig', '05-01' => 'Staatsfeiertag', '08-15' => 'Mariä Himmelfahrt', '10-26' => 'Nationalfeiertag', '11-01' => 'Allerheiligen', '12-08' => 'Mariä Empfängnis', '12-25' => 'Christtag', '12-26' => 'Stefanitag' );
@@ -214,6 +225,7 @@ function ewent_lok_row( $id ) {
 		'k'  => isset( EWENT_LOK_ARTEN[ $m( '_el_kind' ) ] ) ? $m( '_el_kind' ) : 'Restaurant',
 		'o'  => (string) $m( '_el_town' ),
 		't'  => ewent_lok_ort( $m( '_el_town' ) )[0] ?? '',
+		'c'  => ewent_lok_filterort( (string) $m( '_el_town' ) ),
 		'w'  => $ww,
 		'f'  => is_array( $f ) ? array_values( $f ) : ( 'w' === $f ? 'w' : '' ),
 		'ur' => array_values( array_filter( is_array( $ur ) ? $ur : array(), function ( $u ) use ( $min ) { return $u[1] >= $min; } ) ),
