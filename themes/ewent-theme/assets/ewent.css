@@ -315,6 +315,8 @@ footer .wm{width:104px;color:var(--paper)}
 .agrp .label{display:block;margin-bottom:8px}
 details.all summary{min-height:44px;display:flex;align-items:center;font-weight:600;color:var(--accent);cursor:pointer}
 details.all div{font-size:16px;line-height:1.75;color:var(--muted)}
+details.all div a{display:inline-block;padding:4px 0;color:var(--accent);text-decoration:none}
+details.all div a:hover{text-decoration:underline}
 
 /* Fakten am Fluss */
 .facts{margin:26px 0 24px}
@@ -688,7 +690,6 @@ button.region{min-width:44px;justify-content:center;gap:6px}
 .dpick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 .dpick input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
 .dpick:focus-within{outline:3px solid var(--accent);outline-offset:3px}
-.hzf .chips{margin:8px calc(var(--gutter)*-1) 0;padding-right:var(--gutter)}
 /* Liste */
 .hzl{min-height:70vh}
 .hzl .lhead{padding-top:20px}
@@ -739,7 +740,6 @@ button.region{min-width:44px;justify-content:center;gap:6px}
 @media(min-width:900px){
   .hstrip{min-height:92px;margin-top:28px;padding:16px 32px 16px 26px;gap:20px}.hstrip .hk{width:58px;height:54px}.hstrip h2{font-size:28px}.hstrip p{font-size:17px}
   .hzh .wrap{display:flex;align-items:flex-end;justify-content:space-between;gap:40px}.hzh h1{padding-bottom:52px;max-width:11ch}.hzh .kr{flex:none;width:400px}
-  .hzf .chips{margin-left:0;padding-left:0}
   .hzr{display:grid;grid-template-columns:1fr 1fr;gap:0 56px}
   .hsg{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:0 72px}
   .hstat{padding:26px 32px}
@@ -794,9 +794,6 @@ button.region{min-width:44px;justify-content:center;gap:6px}
 .hfr s{display:block;font-size:16px;color:var(--muted)}
 
 /* Lokale: „Wer hat offen?“ */
-.lkt{display:inline-flex;gap:4px;margin:6px 0 14px;padding:4px;border-radius:999px;background:rgba(255,255,255,.17)}
-.lkt a{display:inline-flex;align-items:center;min-height:44px;padding:0 22px;border-radius:999px;color:#fff;font-size:17px;font-weight:600;text-decoration:none}
-.lkt a[aria-current]{background:var(--rose);color:var(--ink)}
 .lks{margin-top:34px}
 .lks h3{font-size:25px;font-weight:500;letter-spacing:-.03em}
 .lks>p{margin-top:4px;color:var(--muted);font-size:16px;line-height:1.4}
@@ -883,37 +880,55 @@ button.region{min-width:44px;justify-content:center;gap:6px}
 .wahl b{display:block;margin-bottom:2px;font-family:var(--serif);font-weight:500;font-size:27px;letter-spacing:-.03em;line-height:1.1;color:var(--ink)}
 @media(min-width:900px){.hstrip.beide{gap:22px;padding:16px 32px 16px 24px}.hstrip.beide i{width:62px;height:62px}.hstrip.beide i svg{width:39px;height:39px}.hstrip.beide h2{font-size:28px}#wahlScrim .sheet{padding:30px 32px 32px}}
 @media(max-width:480px){#lk1 .hact .btn:first-child:nth-last-child(3){grid-column:1/-1}}
-@media(min-width:1000px){.lkas{grid-template-columns:repeat(auto-fit,minmax(340px,1fr))}.lkt{margin-top:14px}}
+@media(min-width:1000px){.lkas{grid-template-columns:repeat(auto-fit,minmax(340px,1fr))}}
 /* Lokale: Uhrzeit wählen */
 .days{position:relative}
 .std{margin-top:8px}
 .std button,.std .dpick{width:auto;min-width:62px;min-height:46px;padding:0 16px;border-radius:16px;font-size:16px;white-space:nowrap}
 .std .dpick{width:62px;padding:0}
-.hzf.lkf1{padding:12px 0}
-.lkr{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 calc(var(--gutter)*-1);padding:3px var(--gutter)}
-.lkr::-webkit-scrollbar{display:none}
-.lkr button,.lkr label{position:relative;flex:1 0 auto;display:flex;align-items:center;gap:8px;min-height:48px;padding:0 13px;border:0;border-radius:16px;background:var(--card);color:var(--ink);font:inherit;font-size:16px;font-weight:600;white-space:nowrap;cursor:pointer}
-.lkr label[hidden]{display:none}
-.lkr span{flex:1;text-align:left}
-.lkr svg{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.lkr .pf{width:12px;height:7px}
-.lkr select{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;cursor:pointer}
-.lkr .an{background:var(--accent);color:#fff}
-.lkr label:focus-within{outline:3px solid var(--accent);outline-offset:3px}
-@media(hover:hover){.lkr button:not(.an):hover,.lkr label:not(.an):hover{background:var(--accent-soft)}}
 .lkz{display:flex;justify-content:space-between;gap:12px;margin:10px 0 4px;color:var(--muted);font-size:16px}
 .lkz b{font-weight:600;color:var(--ink)}
-/* Kopf: Überschrift, darunter der Schalter mit Kranz und Schüssel */
-.hzh.kurz{padding-bottom:18px}
-.hzh.kurz .wrap{display:block}
-.hzh.kurz h1{max-width:none;padding:12px 0 0;font-size:clamp(30px,9.6vw,64px);white-space:nowrap}
-.hzh.kurz .lkt{display:flex;gap:4px;margin:16px 0 0;padding:4px;border-radius:20px;background:rgba(255,255,255,.16)}
-.hzh.kurz .lkt a{flex:1;justify-content:center;gap:10px;min-height:52px;padding:0 14px;border-radius:16px;font-size:18px}
-.hzh.kurz .lkt svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
-.hsf{max-width:62ch}
-#wannScrim .sheet{padding:22px var(--gutter) calc(22px + env(safe-area-inset-bottom))}
-#wannScrim .sheet-top h2{margin:0}
-#wannScrim .btn{width:100%;margin-top:22px}
-@media(min-width:1000px){.lkr{margin:0;padding:3px 0}.lkr button,.lkr label{flex:0 0 auto;min-width:190px}.hzh.kurz{padding-bottom:36px}.hzh.kurz .wrap{display:flex;align-items:center;justify-content:space-between;gap:40px}.hzh.kurz h1{padding:0}.hzh.kurz .lkt{flex:none;width:380px;margin:0}.lkz{margin-top:16px}#wannScrim .sheet{padding:30px 32px 32px}}
+/* Kopf: Überschrift, Zeichnung auf der Linie, daneben klein der Weg zur anderen Seite */
+.hzh.kurz .wrap{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:0 8px}
+.hzh.kurz h1{flex:0 0 100%;max-width:none;padding:12px 0 0;font-size:clamp(30px,9.6vw,64px);white-space:nowrap}
+.hzh.kurz .lkt{position:relative;z-index:1;flex:none;display:inline-flex;align-items:center;gap:7px;min-height:44px;margin:0 0 12px;color:#fff;font-size:16px;font-weight:600;text-decoration:none}
+.lkt svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.200;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+@media(hover:hover){.lkt:hover svg{transform:translateX(3px)}}
+.hzh.kurz .kr{flex:none;width:218px;margin:8px -40px 0 -110px}
+.hzh.kurz .schale{margin-top:20.5px;margin-right:-46px}
+@media(max-width:369px){.hzh.kurz .kr{width:172px;margin-right:-34px}.hzh.kurz .schale{margin-top:18px}}
+/* Filterfenster von Lokalen und Heurigen */
+.lfs .sheet-top{margin-bottom:22px}
+.lfs .sheet-top h2{margin:0}
+.lfs h4{margin:18px 0 10px;font-size:16px;font-weight:600;color:var(--muted)}
+.lfs h4:first-child{margin-top:0}
+.lfs .chip small{margin-left:7px}
+.fcats.lfk{grid-template-columns:repeat(3,minmax(0,1fr))}
+.lfk svg{width:48px;height:45px;fill:none;stroke:var(--accent);stroke-width:9;stroke-linecap:round;stroke-linejoin:round}
+.lfk small{margin-left:5px;font-weight:400;opacity:.75}
+.lfk button[aria-pressed=true] svg{stroke:var(--rose)}
+@media(min-width:1000px){.lkz{margin-top:16px}.hzh.kurz h1{padding-top:0}.hzh.kurz .lkt{margin-bottom:26px}.hzh.kurz .kr{width:330px;margin:-70px 0 0}.hzh.kurz .schale{margin:-51px 0 0}}
 details.lko{margin-top:34px}
 details.lko p{margin:8px 0;color:var(--muted);font-size:16px;line-height:1.4}
+/* Kästen für Wirte und Veranstalter: zugeklappt, damit Besucher sie überspringen können */
+.klapp{margin-top:44px;border-radius:20px;background:var(--card)}
+.klapp summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;padding:0 20px;font-size:18px;font-weight:600;cursor:pointer;list-style:none}
+.klapp summary::-webkit-details-marker{display:none}
+.klapp .pf{flex:none;width:14px;height:8px;fill:none;stroke:var(--accent);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+.klapp[open] .pf{transform:rotate(180deg)}
+.klapp>div{padding:0 20px 22px}
+.klapp p{margin:0 0 16px;color:var(--muted);line-height:1.45}
+.klapp .btn.ghost{background:var(--accent-soft)}
+.pack .auf{display:none}
+@media(max-width:699px){
+.pack.kl{gap:0;padding:0}
+.pack.kl>*{margin-left:22px;margin-right:22px}
+.pack.kl .auf{display:flex;align-items:center;gap:14px;width:100%;min-height:68px;margin:0;padding:0 22px;border:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.pack.kl .auf b{flex:1;font-family:var(--serif);font-weight:500;font-size:24px;letter-spacing:-.03em}
+.pack.kl .auf .pf{width:14px;height:8px;fill:none;stroke:var(--accent);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+.pack.kl:not(.offen)>:not(.auf){display:none}
+.pack.kl .row,.pack.kl .price,.pack.kl .psub{display:none}
+.pack.kl.offen .auf .pf{transform:rotate(180deg)}
+.pack.kl.offen{padding-bottom:18px}
+.pack.kl.offen ul{margin-top:4px;margin-bottom:14px}
+}

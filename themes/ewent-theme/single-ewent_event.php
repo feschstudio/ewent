@@ -41,18 +41,18 @@ while ( have_posts() ) :
   <div class="side">
   <?php if ( $first ) : ?>
   <div class="facts">
-    <div><span>Wann</span><b><?php echo esc_html( $multi ? $fmt( $first[0], false ) . ' – ' . $fmt( $last, false ) : $fmt( $first[0] ) ); ?></b><small><?php echo esc_html( $over ? 'Dieses Event ist vorbei' : ( $multi ? 'Nächster Termin: ' . $fmt( $next[0] ) . ', ' : '' ) . $hours ); ?></small></div>
+    <div><span>Wann</span><b><?php echo esc_html( $multi && $first[0] !== $last ? $fmt( $first[0], false ) . ' – ' . $fmt( $last, false ) : $fmt( $first[0] ) ); ?></b><small><?php echo esc_html( $over ? 'Dieses Event ist vorbei' : ( $multi ? 'Nächster Termin: ' . $fmt( $next[0] ) . ', ' : '' ) . $hours ); ?></small></div>
     <div><span>Wo</span><b><?php echo esc_html( $town ?: $place ); ?></b><?php if ( $town && $place && $place !== $town ) : ?><small><?php echo esc_html( $place ); ?></small><?php endif; ?></div>
     <div><span>Eintritt</span><b><?php echo esc_html( $price ); ?></b><?php if ( $org ) : ?><small>Veranstalter: <?php echo esc_html( $org ); ?></small><?php endif; ?></div>
   </div>
   <?php if ( $multi ) : ?>
-  <details class="all"><summary>Alle <?php echo count( $dates ); ?> Termine</summary><div><?php foreach ( $dates as $d ) { echo esc_html( $fmt( $d[0] ) . ' · ' . $d[1] . ' Uhr' ) . '<br>'; } ?></div></details>
+  <details class="all"><summary>Alle <?php echo count( $dates ); ?> Termine</summary><div><?php foreach ( $dates as $d ) { echo $d[0] >= $today ? '<a data-kal rel="nofollow" href="' . esc_url( ewent_kal_url( $id, $d ) ) . '" title="In den Kalender eintragen">' . esc_html( $fmt( $d[0] ) . ' · ' . $d[1] . ' Uhr' ) . '</a><br>' : esc_html( $fmt( $d[0] ) . ' · ' . $d[1] . ' Uhr' ) . '<br>'; } ?></div></details>
   <?php endif; ?>
   <?php endif; ?>
   <?php if ( $link ) : ?><a class="btn block" target="_blank" rel="noopener nofollow" href="<?php echo esc_url( $link ); ?>">Tickets / Anmeldung</a><?php endif; ?>
   <div class="dact">
     <button class="btn ghost" id="d_share" data-share type="button">Teilen</button>
-    <button class="btn ghost" id="d_cal" type="button">Kalender</button>
+    <a class="btn ghost" id="d_cal" data-kal rel="nofollow" href="<?php echo esc_url( ewent_kal_url( $id ) ); ?>">Kalender</a>
     <a class="btn ghost" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=<?php echo rawurlencode( $place . ' ' . $town ); ?>">Anfahrt</a>
   </div>
   </div>
@@ -64,8 +64,8 @@ while ( have_posts() ) :
   <?php if ( ! $over && 'premium' !== $tier ) :
 	$ours = '1' === $m( '_ew_manual' );
 	$mine = $ours ? add_query_arg( 'ergaenzen', $id, home_url( '/konto/' ) ) : home_url( '/konto/' ); ?>
-  <aside class="mine"><div><h2>Du willst dieses Event hervorheben?</h2><p>Mit Top oder Premium steht es ganz oben und mehr Leute sehen es. Fehlt etwas im Eintrag, kannst du es ergänzen.</p></div>
-	<div class="nav"><a class="btn" href="<?php echo esc_url( add_query_arg( 'hervorheben', $id, home_url( '/konto/' ) ) ); ?>">Hier mehr</a><a class="btn ghost" href="<?php echo esc_url( $mine ); ?>">Ergänzen</a></div></aside>
+  <details class="klapp"><summary>Das ist dein Event?<svg class="pf" viewBox="0 0 14 8" aria-hidden="true"><path d="M1 1l6 6 6-6"/></svg></summary><div><p>Mit Top oder Premium steht es ganz oben und mehr Leute sehen es. Fehlt etwas im Eintrag, kannst du es ergänzen.</p>
+	<div class="nav"><a class="btn" href="<?php echo esc_url( add_query_arg( 'hervorheben', $id, home_url( '/konto/' ) ) ); ?>">Hier mehr</a><a class="btn ghost" href="<?php echo esc_url( $mine ); ?>">Ergänzen</a></div></div></details>
   <?php endif; ?>
   <p class="small">Wir suchen Events in der Region heraus und tragen sie ein. Veranstalter können sie ergänzen oder ein fehlendes Event selbst anlegen. Angaben ohne Gewähr, im Zweifel gilt die Auskunft vom Veranstalter.</p>
 </main>

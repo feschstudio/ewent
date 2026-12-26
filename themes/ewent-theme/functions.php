@@ -3,7 +3,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'EWENT_THEME_VERSION', '0.15.0' );
+define( 'EWENT_THEME_VERSION', '0.16.0' );
 
 add_action( 'after_setup_theme', function () {
 	add_theme_support( 'title-tag' );
@@ -163,7 +163,23 @@ function ewent_lok_tabs( $an ) {
 	if ( ! ewent_heu_show() || ! ewent_lok_show() ) {
 		return '';
 	}
-	return '<nav class="lkt" aria-label="Heurige oder Lokale"><a id="zuh" href="' . esc_url( get_post_type_archive_link( 'ewent_heuriger' ) ) . '"' . ( 'heurige' === $an ? ' aria-current="page"' : '' ) . '><svg viewBox="0 0 64 64" aria-hidden="true"><path d="' . EWENT_KRANZ . '"/></svg>Heurige</a><a id="zul" href="' . esc_url( get_post_type_archive_link( 'ewent_lokal' ) ) . '"' . ( 'lokale' === $an ? ' aria-current="page"' : '' ) . '><svg viewBox="0 0 64 64" aria-hidden="true"><path d="' . EWENT_SCHUESSEL . '"/></svg>Lokale</a></nav>';
+	$heu = 'heurige' === $an;
+	return '<a class="lkt" id="' . ( $heu ? 'zul' : 'zuh' ) . '" href="' . esc_url( get_post_type_archive_link( $heu ? 'ewent_lokal' : 'ewent_heuriger' ) ) . '">' . ( $heu ? 'Lieber ins Lokal?' : 'Lieber zum Heurigen?' ) . '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>';
+}
+
+/** Heurigenkranz am Arm: feste Zeichnung, heurige.js lässt ihn einhängen und auspendeln. */
+function ewent_heu_kranz() {
+	return '<svg class="kr" viewBox="35 4 276 152" aria-hidden="true"><path class="ka" d="M-900 150H62C82 150 89 143 89 128V58C89 34 112 16 146 16H186C196 16 200 20 200 28"/><path class="kb" d="M89 128C89 143 96 150 116 150H1300"/><g class="kg"><path d="M200 28V55M231 86A31 31 0 1 1 169 86A31 31 0 1 1 231 86M211 86A11 11 0 1 1 189 86A11 11 0 1 1 211 86M205.5 76.5L215.5 59.2M211 86L231 86M205.5 95.5L215.5 112.8M194.5 95.5L184.5 112.8M189 86L169 86M194.5 76.5L184.5 59.2M213.6 58.1L217.4 38.8M215.5 59.2L226 41M217.3 60.3L232.2 47.3M230.9 83.8L249.6 77.4M231 86L252 86M230.9 88.2L249.6 94.6M217.3 111.7L232.2 124.7M215.5 112.8L226 131M213.6 113.9L217.4 133.2M186.4 113.9L182.6 133.2M184.5 112.8L174 131M182.7 111.7L167.8 124.7M169.1 88.2L150.4 94.6M169 86L148 86M169.1 83.8L150.4 77.4M182.7 60.3L167.8 47.3M184.5 59.2L174 41M186.4 58.1L182.6 38.8"/></g></svg>';
+}
+
+/** Zeile wie auf der Startseite: schnelle Auswahl, rechts das Filter-Symbol, darunter die gewählten Filter. */
+function ewent_lok_bar() {
+	return '<div class="hzf"><div class="wrap"><div class="bar"><div class="chips" id="quick" role="group" aria-label="Wann"></div><button type="button" class="ibtn dark" id="fopen" aria-label="Filter öffnen" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span class="n" id="fcount"></span></button></div><div class="pills" id="pills" hidden></div></div></div>';
+}
+
+/** Fenster mit allen Filtern. $wann und $was sind fertige Bausteine der jeweiligen Seite. */
+function ewent_lok_sheet( $wann, $was = '' ) {
+	return '<div class="scrim" id="lfScrim" role="dialog" aria-modal="true" aria-labelledby="lfT"><div class="sheet lfs"><div class="pad"><div class="sheet-top"><h2 id="lfT">Filter</h2><button class="x" type="button" aria-label="Schließen">×</button></div><section class="fgroup"><h3>Wann?</h3>' . $wann . '</section>' . $was . '<section class="fgroup"><h3>Wo?</h3><div id="lfo"></div></section></div><div class="stickybtns"><button type="button" class="btn ghost" id="lfr">Zurücksetzen</button><button type="button" class="btn accent" id="lfs"></button></div></div></div>';
 }
 
 const EWENT_KRANZ = 'M46 32A14 14 0 1 1 18 32A14 14 0 1 1 46 32M36.5 32A4.5 4.5 0 1 1 27.5 32A4.5 4.5 0 1 1 36.5 32M34.2 28.1L39 19.9M36.5 32L46 32M34.2 35.9L39 44.1M29.8 35.9L25 44.1M27.5 32L18 32M29.8 28.1L25 19.9M37.9 19.3L42.4 7.9M40 20.5L47.6 11M45.9 30.8L58 29M45.9 33.2L58 35M40 43.5L47.6 53M37.9 44.7L42.4 56.1M26.1 44.7L21.6 56.1M24 43.5L16.4 53M18.1 33.2L6 35M18.1 30.8L6 29M24 20.5L16.4 11M26.1 19.3L21.6 7.9';

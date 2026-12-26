@@ -7,20 +7,6 @@
     try{navigator.clipboard.writeText(D.title+' '+url)}catch(x){}
     flash(b,'Kopiert');
   }});
-  function p(n){return n<10?'0'+n:''+n}
-  function ics(){
-    var L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//ewent//DE','CALSCALE:GREGORIAN'];
-    (D.dates||[]).forEach(function(d,i){
-      var day=String(d[0]).replace(/-/g,''),t=String(d[1]||'').split(':'),h=+t[0]||0,m=+t[1]||0;
-      L.push('BEGIN:VEVENT','UID:ewent-'+D.id+'-'+i+'@ewent.at','DTSTAMP:'+new Date().toISOString().replace(/[-:]|\.\d+/g,''),
-        d[1]?'DTSTART:'+day+'T'+p(h)+p(m)+'00':'DTSTART;VALUE=DATE:'+day,
-        d[1]?'DURATION:PT2H':'DURATION:P1D',
-        'SUMMARY:'+String(D.title).replace(/([,;])/g,'\\$1'),
-        'LOCATION:'+[D.place,D.town].filter(Boolean).join(', ').replace(/([,;])/g,'\\$1'),
-        'URL:'+location.href.split('#')[0],'END:VEVENT');
-    });
-    L.push('END:VCALENDAR');return L.join('\r\n');
-  }
-  var c=document.getElementById('d_cal');
-  if(c)c.onclick=function(){try{var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics()],{type:'text/calendar'}));a.download='event.ics';document.body.appendChild(a);a.click();a.remove()}catch(x){}flash(c,'Geladen')};
+  /* Android kennt keine Kalenderdatei im Browser, dort geht es direkt zu Google Kalender */
+  if(/Android/i.test(navigator.userAgent))document.querySelectorAll('[data-kal]').forEach(function(a){a.href+='&g=1';a.target='_blank'});
 })();
