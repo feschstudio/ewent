@@ -53,7 +53,7 @@ function liste(){
   $('#hzt').innerHTML='Wer hat '+(S.d===T?'heute':S.d===add(T,1)?'morgen':'am '+WL[wd(S.d)])+' ausg’steckt?';
   var von=S.d>=T&&diff(T,S.d)<21?T:S.d,h='';if(von!==T)h='<button type="button" data-d="'+T+'" aria-pressed="false"><small>Heute</small>'+D(T).getDate()+'</button>';
   for(var i=0;i<21;i++){var x=add(von,i);h+='<button type="button" data-d="'+x+'" aria-pressed="'+(x===S.d)+'" aria-label="'+WL[wd(x)]+', '+kd(x)+'"><small>'+(x===T?'Heute':WD[wd(x)])+'</small>'+D(x).getDate()+'</button>'}
-  $('#days').innerHTML=h;$('#dp').value=S.d;
+  $('#days').innerHTML=h;$('#dp').value=S.d;if($('#zul'))$('#zul').href=$('#zul').href.split('#')[0]+'#'+S.d;
   var pool=H.filter(function(x){return at(x,d)&&passt(x)});
   $('#tal').innerHTML=['Alle Täler'].concat(TAL).map(function(t,i){var v=i?t:'',n=pool.filter(function(x){return!v||x.t===v}).length;return'<button type="button" class="chip" data-t="'+v+'" aria-pressed="'+(S.t===v)+'">'+t+'<small>'+n+'</small></button>'}).join('');
   var l=pool.filter(function(x){return!S.t||x.t===S.t});
@@ -66,7 +66,7 @@ function liste(){
 function rauf(){var e=$('.hzl'),f=$('.hzf');var y=f.parentNode.getBoundingClientRect().top+scrollY;if(scrollY>y)scrollTo({top:y,behavior:'instant'})}
 /* Hat heute niemand offen, beginnt die Übersicht beim nächsten offenen Tag. */
 function start1(){if(H.some(function(h){return at(h,T)}))return T;var n='';H.forEach(function(h){var x=next(h,T);if(x&&(!n||x[0]<n))n=x[0]});return n||T}
-function uebersicht(){if(!$('#hzo'))return;S.d=start1();liste.k=0;liste();
+function uebersicht(){if(!$('#hzo'))return;var hh=location.hash.slice(1);S.d=/^\d{4}-\d\d-\d\d$/.test(hh)&&hh>=T&&hh<=$('#dp').max?hh:start1();liste.k=0;liste();
   if(uebersicht.k)return;uebersicht.k=1;
   $('#days').onclick=function(e){var b=e.target.closest('button');if(!b)return;S.d=b.dataset.d;liste();rauf()};
   $('#dp').onchange=function(){if(!this.value)return;S.d=this.value;liste();$('.days').scrollLeft=0;rauf()};

@@ -3,7 +3,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'EWENT_THEME_VERSION', '0.11.0' );
+define( 'EWENT_THEME_VERSION', '0.12.0' );
 
 add_action( 'after_setup_theme', function () {
 	add_theme_support( 'title-tag' );
@@ -27,7 +27,7 @@ add_action( 'wp_enqueue_scripts', function () {
 		wp_enqueue_script( 'ewent-consent', $u . 'consent.js', array(), EWENT_THEME_VERSION, array( 'in_footer' => true, 'strategy' => 'defer' ) );
 		wp_add_inline_script( 'ewent-consent', 'window.EWENT_GA=' . wp_json_encode( $ga ) . ';window.EWENT_PRIV=' . wp_json_encode( ewent_page_url( 'datenschutz' ) ) . ';', 'before' );
 	}
-	if ( ewent_heu_show() && ! is_404() && ( ewent_is_home() || ewent_is_heurige() ) ) {
+	if ( ewent_heu_show() && ! is_404() && ( ( ewent_is_home() && ! ewent_lok_show() ) || ewent_is_heurige() ) ) {
 		wp_enqueue_script( 'ewent-heurige', $u . 'heurige.js', array(), EWENT_THEME_VERSION, array( 'in_footer' => true, 'strategy' => 'defer' ) );
 		$d = array();
 		if ( ewent_is_home() ) {
@@ -45,6 +45,7 @@ add_action( 'wp_enqueue_scripts', function () {
 		}
 		wp_add_inline_script( 'ewent-heurige', 'window.EWENT_HEU=' . wp_json_encode( $d ) . ';', 'before' );
 	}
+	ewent_lok_enqueue( $u );
 	if ( is_singular( 'ewent_event' ) ) {
 		wp_enqueue_script( 'ewent-single', $u . 'single.js', array(), EWENT_THEME_VERSION, array( 'in_footer' => true, 'strategy' => 'defer' ) );
 	}
@@ -122,12 +123,69 @@ function ewent_heu_show() {
 	return function_exists( 'ewent_heu_visible' ) && ewent_heu_visible();
 }
 
-/** Streifen „Heute ausg’steckt“ unter dem Header der Startseite. heurige.js setzt den aktuellen Text ein. */
+/** Lokale sichtbar? (Schalter im Plugin, siehe includes/lokale.php) */
+function ewent_lok_show() {
+	return function_exists( 'ewent_lok_visible' ) && ewent_lok_visible();
+}
+
+/** lokale.js mit den Daten, die die jeweilige Seite braucht. E-Mail-Adressen sind nie dabei. */
+function ewent_lok_enqueue( $u ) {
+	if ( is_404() || ! ewent_lok_show() ) {
+		return;
+	}
+	$d = array();
+	if ( ewent_is_home() ) {
+		$d['card'] = ewent_lok_card_data( ewent_heu_show() );
+	} elseif ( is_post_type_archive( 'ewent_lokal' ) ) {
+		$d['list'] = array_map( 'ewent_lok_js', ewent_lokale() );
+	} elseif ( is_singular( 'ewent_lokal' ) ) {
+		$id = get_queried_object_id();
+		if ( 'ja' === ewent_lok_wirt_mode() ) {
+			wp_enqueue_script( 'ewent-lokale-wirt', $u . 'lokale-wirt.js', array(), EWENT_THEME_VERSION, array( 'in_footer' => true, 'strategy' => 'defer' ) );
+			wp_add_inline_script( 'ewent-lokale-wirt', 'window.EWENT_LOKW=' . wp_json_encode( array( 'x' => ewent_lok_wirt_data( $id ), 't' => sanitize_text_field( wp_unslash( $_GET['wirt'] ) ), 'gilt' => EWENT_LOK_GILT ) ) . ';', 'before' );
+			return;
+		}
+		$d['one'] = ewent_lok_js( ewent_lok_row( $id ) ) + array( 'id' => $id );
+	} elseif ( is_singular( 'ewent_event' ) ) {
+		$d['after'] = ewent_lok_after( get_queried_object_id() );
+		if ( ! $d['after'] ) {
+			return;
+		}
+	} else {
+		return;
+	}
+	wp_enqueue_script( 'ewent-lokale', $u . 'lokale.js', array( 'ewent' ), EWENT_THEME_VERSION, array( 'in_footer' => true, 'strategy' => 'defer' ) );
+	wp_add_inline_script( 'ewent-lokale', 'window.EWENT_LOK=' . wp_json_encode( $d ) . ';', 'before' );
+}
+
+/** Umschalter Heurige | Lokale im Kopf beider Übersichten. */
+function ewent_lok_tabs( $an ) {
+	if ( ! ewent_heu_show() || ! ewent_lok_show() ) {
+		return '';
+	}
+	return '<nav class="lkt" aria-label="Heurige oder Lokale"><a id="zuh" href="' . esc_url( get_post_type_archive_link( 'ewent_heuriger' ) ) . '"' . ( 'heurige' === $an ? ' aria-current="page"' : '' ) . '>Heurige</a><a id="zul" href="' . esc_url( get_post_type_archive_link( 'ewent_lokal' ) ) . '"' . ( 'lokale' === $an ? ' aria-current="page"' : '' ) . '>Lokale</a></nav>';
+}
+
+const EWENT_KRANZ = 'M46 32A14 14 0 1 1 18 32A14 14 0 1 1 46 32M36.5 32A4.5 4.5 0 1 1 27.5 32A4.5 4.5 0 1 1 36.5 32M34.2 28.1L39 19.9M36.5 32L46 32M34.2 35.9L39 44.1M29.8 35.9L25 44.1M27.5 32L18 32M29.8 28.1L25 19.9M37.9 19.3L42.4 7.9M40 20.5L47.6 11M45.9 30.8L58 29M45.9 33.2L58 35M40 43.5L47.6 53M37.9 44.7L42.4 56.1M26.1 44.7L21.6 56.1M24 43.5L16.4 53M18.1 33.2L6 35M18.1 30.8L6 29M24 20.5L16.4 11M26.1 19.3L21.6 7.9';
+
+/** Auswahl „Was möchtest du sehen?“ beim Antippen des Streifens, nur wenn es Heurige und Lokale gibt. */
+function ewent_lok_wahl() {
+	if ( ! ewent_heu_show() || ! ewent_lok_show() ) {
+		return '';
+	}
+	$p = '<svg class="p" viewBox="0 0 12 20" aria-hidden="true"><path d="M2 2L10 10L2 18"/></svg>';
+	return '<div class="scrim" id="wahlScrim" role="dialog" aria-modal="true" aria-labelledby="wahlT"><div class="sheet"><div class="sheet-top"><h2 id="wahlT">Was möchtest du sehen?</h2><button class="x" type="button" aria-label="Schließen">×</button></div><div class="wahl"><a href="' . esc_url( get_post_type_archive_link( 'ewent_heuriger' ) ) . '"><svg class="s" viewBox="0 0 64 64" aria-hidden="true"><path d="' . EWENT_KRANZ . '"/></svg><span><b>Heurige</b><i id="wzh"></i></span>' . $p . '</a><a href="' . esc_url( get_post_type_archive_link( 'ewent_lokal' ) ) . '"><svg class="s" viewBox="0 0 64 64" aria-hidden="true"><path d="M4 54H60M8 30H56C56 44 46 54 32 54C18 54 8 44 8 30ZM24 22C19 17 29 13 24 8M40 22C35 17 45 13 40 8"/></svg><span><b>Lokale</b><i id="wzl"></i></span>' . $p . '</a></div></div></div>';
+}
+
+/** Streifen unter dem Header der Startseite: nur Heurige „Heute ausg’steckt“, mit Lokalen „Wer hat heute offen?“. Den aktuellen Text setzt JavaScript ein. */
 function ewent_heu_strip() {
+	if ( ewent_lok_show() ) {
+		return '<div class="wrap"><a class="hstrip beide" id="hcard" href="' . esc_url( get_post_type_archive_link( 'ewent_lokal' ) ) . '"><div><h2>Wer hat heute offen?</h2><p>' . ( ewent_heu_show() ? 'Heurige und Lokale' : 'Lokale' ) . ' in der Region</p></div><svg class="hp1" viewBox="0 0 12 20" aria-hidden="true"><path d="M2 2L10 10L2 18"/></svg></a></div>';
+	}
 	if ( ! ewent_heu_show() ) {
 		return '';
 	}
-	return '<div class="wrap"><a class="hstrip" id="hcard" href="' . esc_url( get_post_type_archive_link( 'ewent_heuriger' ) ) . '"><svg class="hk" viewBox="3 5 58 54" aria-hidden="true"><path d="M46 32A14 14 0 1 1 18 32A14 14 0 1 1 46 32M36.5 32A4.5 4.5 0 1 1 27.5 32A4.5 4.5 0 1 1 36.5 32M34.2 28.1L39 19.9M36.5 32L46 32M34.2 35.9L39 44.1M29.8 35.9L25 44.1M27.5 32L18 32M29.8 28.1L25 19.9M37.9 19.3L42.4 7.9M40 20.5L47.6 11M45.9 30.8L58 29M45.9 33.2L58 35M40 43.5L47.6 53M37.9 44.7L42.4 56.1M26.1 44.7L21.6 56.1M24 43.5L16.4 53M18.1 33.2L6 35M18.1 30.8L6 29M24 20.5L16.4 11M26.1 19.3L21.6 7.9"/></svg><div><h2>Heurigenkalender</h2><p>Wer hat wann ausg’steckt?</p></div><svg class="hp1" viewBox="0 0 12 20" aria-hidden="true"><path d="M2 2L10 10L2 18"/></svg></a></div>';
+	return '<div class="wrap"><a class="hstrip" id="hcard" href="' . esc_url( get_post_type_archive_link( 'ewent_heuriger' ) ) . '"><svg class="hk" viewBox="3 5 58 54" aria-hidden="true"><path d="' . EWENT_KRANZ . '"/></svg><div><h2>Heurigenkalender</h2><p>Wer hat wann ausg’steckt?</p></div><svg class="hp1" viewBox="0 0 12 20" aria-hidden="true"><path d="M2 2L10 10L2 18"/></svg></a></div>';
 }
 
 /** Heurigenkranz am Arm: feste Zeichnung, heurige.js lässt ihn einhängen und auspendeln. */

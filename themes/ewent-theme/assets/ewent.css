@@ -792,3 +792,86 @@ button.region{min-width:44px;justify-content:center;gap:6px}
 .hfr small{display:block;font-size:15px;color:var(--muted)}
 .hfr b{display:block;font-size:18px;font-weight:600;line-height:1.35}
 .hfr s{display:block;font-size:16px;color:var(--muted)}
+
+/* Lokale: „Wer hat offen?“ */
+.lkt{display:inline-flex;gap:4px;margin:6px 0 14px;padding:4px;border-radius:999px;background:rgba(255,255,255,.17)}
+.lkt a{display:inline-flex;align-items:center;min-height:44px;padding:0 22px;border-radius:999px;color:#fff;font-size:17px;font-weight:600;text-decoration:none}
+.lkt a[aria-current]{background:var(--rose);color:var(--ink)}
+.lks{margin-top:34px}
+.lks h3{font-size:25px;font-weight:500;letter-spacing:-.03em}
+.lks>p{margin-top:4px;color:var(--muted);font-size:16px;line-height:1.4}
+.lkl{margin-top:12px}
+.hz i.jetzt::before{content:"";display:inline-block;width:10px;height:10px;margin-right:7px;border-radius:50%;background:var(--rose-dark)}
+.lkas{display:grid;gap:8px;margin-top:16px}
+.lka{display:flex;align-items:center;gap:14px;padding:10px 18px 10px 10px;border-radius:24px;background:var(--card);color:var(--ink);text-decoration:none;transition:background .15s}
+.lka:hover{background:var(--accent-soft)}
+.lka .lkb{flex:none;display:block;width:84px;height:84px;border-radius:16px;background:var(--bg);overflow:hidden}
+.lka .lkb.c-w{--bg:var(--paper)}
+.lkb svg{display:block;width:100%;height:100%;fill:none;stroke:var(--ln);stroke-width:9;stroke-linecap:round;stroke-linejoin:round}
+.lka .p{flex:none;width:10px;height:17px;fill:none;stroke:var(--accent);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.lkx{flex:1;min-width:0;display:grid;font-size:16px;line-height:1.35}
+.lkx .anz{font-size:13px;color:var(--muted)}
+.lkx b{font-size:20px;font-weight:600;letter-spacing:-.015em;line-height:1.2;overflow-wrap:break-word}
+.lkx span{color:var(--muted)}
+.lkx i{font-style:normal;font-weight:600;color:var(--accent)}
+.lkx i.zu{color:var(--muted);font-weight:400}
+.lkh{margin-top:18px;border-radius:var(--r);overflow:hidden}
+.lkh img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover}
+.wt{margin:0;padding:0;list-style:none}
+.wt li{display:flex;justify-content:space-between;gap:16px;padding:11px 0;border-bottom:1px solid var(--line);font-size:17px}
+.wt li.h{font-weight:600;color:var(--accent)}
+.wt span{text-align:right}
+.lkv{display:flex;gap:10px;align-items:center;margin-top:14px;font-size:16px;line-height:1.4}
+.lkv::before{content:"";flex:none;width:12px;height:12px;border-radius:50%;background:var(--accent)}
+.lkv.un::before{background:none;border:2px solid var(--muted)}
+.hdl a{color:var(--accent);overflow-wrap:anywhere}
+.lkm{margin-top:44px;padding:22px;border-radius:var(--r-sm);background:var(--accent-soft)}
+.hsg .lkm h2{margin:0 0 6px;font-size:27px}
+.lkm p{margin-bottom:14px;line-height:1.4}
+.post-type-archive-ewent_lokal footer{margin-top:0;padding-bottom:calc(116px + env(safe-area-inset-bottom))!important}
+/* Seite des Wirts */
+.lkw{max-width:calc(680px + 2*var(--gutter))}
+.lkw h2{margin:40px 0 8px;font-size:32px}
+.lkw .btn.ghost{background:var(--accent-soft)}
+.lkw .box{position:relative;margin-top:-36px;padding:22px;border-radius:24px;background:var(--rose)}
+.lkw .box p{margin:6px 0 16px;line-height:1.4}
+.lkw .box b{font-family:var(--serif);font-weight:500;font-size:27px;letter-spacing:-.03em;line-height:1.1}
+.lkw .box .btn{width:100%}
+.lkf{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px;padding:20px;border-radius:var(--r-sm);background:var(--card)}
+.lkf label{display:grid;gap:7px;font-size:16px;font-weight:600}
+.lkf .w{grid-column:1/-1}
+.lkf input,.lkf select{width:100%;min-width:0;min-height:52px;padding:0 14px;border:2px solid var(--line);border-radius:16px;background:#fff;color:var(--ink);font:inherit;font-weight:400;font-size:16px;-webkit-appearance:none;appearance:none}
+.lkf [hidden],.lwt[hidden],.lwt [hidden]{display:none}
+.lkd{min-height:44px;padding:0 8px;border:0;background:none;color:var(--accent);font:inherit;font-weight:600;cursor:pointer}
+.lkw .zl li{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding:8px 0}
+.lwd{position:relative;min-width:0;margin:10px 0 0;padding:16px 18px;border:0;border-radius:var(--r-sm);background:var(--card)}
+.lwd legend{float:left;padding:0;font-size:18px;font-weight:600;line-height:28px}
+.lwz{float:right;display:inline-flex;align-items:center;gap:8px;min-height:28px;font-size:16px}
+.lwz input{width:22px;height:22px;accent-color:var(--accent)}
+.lwt{clear:both;display:grid;gap:8px;padding-top:12px}
+.lwt>div{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px}
+.lwt .in{min-height:50px;padding:0 12px;font-size:16px;-webkit-appearance:none;appearance:none}
+.lwt .lnk{justify-self:start;min-height:36px;text-decoration:none}
+#wwf .nav{position:static;display:flex;gap:10px;margin-top:16px;padding:0;background:none}
+#wwf .nav .btn{flex:1}
+/* Event-Seite: danach noch offen */
+#lkdanach{margin-top:56px;padding:0;background:none}
+#lkdanach .hz{border-color:var(--line)}
+#lkdanach .hz i{color:var(--accent)}
+#lkdanach .hz span,#lkdanach .hz small{color:var(--muted)}
+#lkdanach h2{margin-bottom:8px}
+/* Startseite: Streifen ohne Symbol, Auswahl Heurige oder Lokale */
+.hstrip.beide{padding-left:24px}
+#wahlScrim .sheet{padding:22px var(--gutter) calc(26px + env(safe-area-inset-bottom))}
+#wahlScrim .sheet-top h2{margin:0}
+.wahl{display:grid;gap:10px}
+.wahl a{display:flex;align-items:center;gap:18px;min-height:104px;padding:16px 22px;border-radius:var(--r);background:var(--card);color:var(--ink);text-decoration:none;transition:background .15s}
+.wahl a:hover{background:var(--accent-soft)}
+.wahl svg{flex:none;fill:none;stroke:var(--accent);stroke-linecap:round;stroke-linejoin:round}
+.wahl .s{width:58px;height:58px;stroke-width:4}
+.wahl .p{width:11px;height:18px;stroke-width:3}
+.wahl span{flex:1;min-width:0;color:var(--muted);font-size:16px;line-height:1.35}
+.wahl i{font-style:normal}
+.wahl b{display:block;margin-bottom:2px;font-family:var(--serif);font-weight:500;font-size:27px;letter-spacing:-.03em;line-height:1.1;color:var(--ink)}
+@media(max-width:480px){#lk1 .hact .btn:first-child:nth-last-child(3){grid-column:1/-1}}
+@media(min-width:1000px){.lkas{grid-template-columns:repeat(auto-fit,minmax(340px,1fr))}.lkt{margin-top:14px}.hstrip.beide{padding-left:32px}#wahlScrim .sheet{padding:30px 32px 32px}}

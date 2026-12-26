@@ -119,6 +119,13 @@ add_filter( 'pre_get_document_title', function ( $t ) {
 	if ( is_post_type_archive( 'ewent_heuriger' ) && ! is_404() ) {
 		return 'Heurigenkalender Region Krems: Wer hat heute ausg’steckt? | ewent.';
 	}
+	if ( is_post_type_archive( 'ewent_lokal' ) && ! is_404() ) {
+		return 'Wer hat heute offen? Restaurants, Cafés und Bars in Krems, Stein und Mautern | ewent.';
+	}
+	if ( is_singular( 'ewent_lokal' ) && ! is_404() ) {
+		$id = get_queried_object_id();
+		return html_entity_decode( get_the_title( $id ), ENT_QUOTES, 'UTF-8' ) . ', ' . get_post_meta( $id, '_el_town', true ) . ': Öffnungszeiten | ewent.';
+	}
 	if ( is_singular( 'ewent_heuriger' ) && ! is_404() ) {
 		$id = get_queried_object_id();
 		return html_entity_decode( get_the_title( $id ), ENT_QUOTES, 'UTF-8' ) . ', ' . get_post_meta( $id, '_eh_town', true ) . ': Heurigentermine | ewent.';
@@ -205,6 +212,36 @@ function ewent_seo_event_schema( $id ) {
 	return $ld;
 }
 
+function ewent_seo_lokal_schema( $id ) {
+	$m  = function ( $k ) use ( $id ) { return trim( (string) get_post_meta( $id, $k, true ) ); };
+	$x  = ewent_lok_row( $id );
+	$ty = array( 'Restaurant' => 'Restaurant', 'Café' => 'CafeOrCoffeeShop', 'Bar' => 'BarOrPub' );
+	$ld = array(
+		'@context' => 'https://schema.org',
+		'@type'    => $ty[ $x['k'] ],
+		'name'     => $x['n'],
+		'url'      => $m( '_el_web' ) ? 'https://' . $m( '_el_web' ) : $x['u'],
+		'address'  => array( '@type' => 'PostalAddress', 'streetAddress' => $m( '_el_addr' ), 'addressLocality' => 'Mautern' === $x['o'] ? 'Mautern an der Donau' : 'Krems an der Donau', 'addressCountry' => 'AT' ),
+	);
+	if ( $m( '_el_tel' ) ) {
+		$ld['telephone'] = preg_replace( '/^0/', '+43 ', $m( '_el_tel' ) );
+	}
+	$en = array( 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday' );
+	$oh = array();
+	foreach ( $x['w'] as $i => $z ) {
+		foreach ( $z as $r ) {
+			if ( '' !== $r[1] ) {
+				$oh[ $r[0] . $r[1] ]['d'][] = $en[ $i ];
+				$oh[ $r[0] . $r[1] ]['r']   = $r;
+			}
+		}
+	}
+	foreach ( $oh as $o ) {
+		$ld['openingHoursSpecification'][] = array( '@type' => 'OpeningHoursSpecification', 'dayOfWeek' => $o['d'], 'opens' => $o['r'][0], 'closes' => '24:00' === $o['r'][1] ? '23:59' : $o['r'][1] );
+	}
+	return $ld;
+}
+
 function ewent_seo_ld( $data ) {
 	echo '<script type="application/ld+json">' . wp_json_encode( $data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP ) . "</script>\n";
 }
@@ -244,6 +281,14 @@ function ewent_seo_meta() {
 		$pid  = get_queried_object_id();
 		$url  = get_permalink( $pid );
 		$desc = html_entity_decode( get_the_title( $pid ), ENT_QUOTES, 'UTF-8' ) . ' in ' . get_post_meta( $pid, '_eh_town', true ) . ' (' . get_post_meta( $pid, '_eh_valley', true ) . '): Wann ist ausg’steckt? Alle Termine, Uhrzeiten, Adresse und Anfahrt.';
+	} elseif ( is_post_type_archive( 'ewent_lokal' ) ) {
+		$url  = get_post_type_archive_link( 'ewent_lokal' );
+		$desc = 'Welches Lokal hat jetzt offen? Öffnungszeiten von Restaurants, Cafés und Bars in Krems, Stein und Mautern, für heute oder jeden anderen Tag, auch an Feiertagen.';
+		echo '<link rel="canonical" href="' . esc_url( $url ) . '">' . "\n";
+	} elseif ( is_singular( 'ewent_lokal' ) ) {
+		$pid  = get_queried_object_id();
+		$url  = get_permalink( $pid );
+		$desc = html_entity_decode( get_the_title( $pid ), ENT_QUOTES, 'UTF-8' ) . ' in ' . get_post_meta( $pid, '_el_town', true ) . ': Hat das Lokal heute offen? Öffnungszeiten, Feiertage, Urlaub, Adresse und Telefon.';
 	} elseif ( is_singular() ) {
 		$url = get_permalink( get_queried_object_id() );
 	}
@@ -292,6 +337,8 @@ function ewent_seo_meta() {
 			$ld['telephone'] = preg_replace( '/^0/', '+43 ', $m( '_eh_tel' ) );
 		}
 		ewent_seo_ld( $ld );
+	} elseif ( is_singular( 'ewent_lokal' ) && ! is_404() && ! isset( $_GET['wirt'] ) ) {
+		ewent_seo_ld( ewent_seo_lokal_schema( get_queried_object_id() ) );
 	} elseif ( is_singular( 'ewent_event' ) ) {
 		$ld = ewent_seo_event_schema( get_queried_object_id() );
 		if ( $ld ) {

@@ -368,8 +368,8 @@ function ewent_heu_pack_file() {
 	return $f ? end( $f ) : '';
 }
 
-function ewent_heu_unpack( $code ) {
-	$f   = ewent_heu_pack_file();
+function ewent_heu_unpack( $code, $f = '' ) {
+	$f   = $f ?: ewent_heu_pack_file();
 	$raw = $f ? base64_decode( (string) file_get_contents( $f ), true ) : '';
 	if ( ! $raw || strlen( $raw ) < 45 || ! function_exists( 'openssl_decrypt' ) ) {
 		return '';

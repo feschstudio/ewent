@@ -69,6 +69,7 @@ while ( have_posts() ) :
   <?php endif; ?>
   <p class="small">Wir suchen Events in der Region heraus und tragen sie ein. Veranstalter können sie ergänzen oder ein fehlendes Event selbst anlegen. Angaben ohne Gewähr, im Zweifel gilt die Auskunft vom Veranstalter.</p>
 </main>
+<?php if ( ewent_lok_show() && ewent_lok_after( $id ) ) : ?><section class="hnear" id="lkdanach" hidden><div class="wrap"><h2>Danach noch offen</h2><div class="hzr"></div><p class="hznote">Ruf vorher am besten kurz an. <a href="<?php echo esc_url( get_post_type_archive_link( 'ewent_lokal' ) ); ?>">Alle Lokale</a></p></div></section><?php endif; ?>
 <?php if ( $more ) : ?>
 <section class="more"><div class="wrap"><h2>Das könnte auch passen</h2><ul>
 <?php foreach ( $more as $o ) : ?><li><a href="<?php echo esc_url( $o['url'] ); ?>"><b><?php echo esc_html( $o['title'] ); ?></b><?php echo esc_html( $fmt( $o['date'] ) . ' · ' . $o['town'] ); ?></a></li>
