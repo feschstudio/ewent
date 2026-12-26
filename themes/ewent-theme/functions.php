@@ -3,7 +3,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'EWENT_THEME_VERSION', '0.16.0' );
+define( 'EWENT_THEME_VERSION', '0.17.0' );
 
 add_action( 'after_setup_theme', function () {
 	add_theme_support( 'title-tag' );
@@ -46,6 +46,9 @@ add_action( 'wp_enqueue_scripts', function () {
 		wp_add_inline_script( 'ewent-heurige', 'window.EWENT_HEU=' . wp_json_encode( $d ) . ';', 'before' );
 	}
 	ewent_lok_enqueue( $u );
+	if ( is_singular( 'ewent_event' ) || ewent_is_home() ) {
+		wp_enqueue_script( 'ewent-kalender', $u . 'kalender.js', array(), EWENT_THEME_VERSION, array( 'in_footer' => true, 'strategy' => 'defer' ) );
+	}
 	if ( is_singular( 'ewent_event' ) ) {
 		wp_enqueue_script( 'ewent-single', $u . 'single.js', array(), EWENT_THEME_VERSION, array( 'in_footer' => true, 'strategy' => 'defer' ) );
 	}

@@ -47,23 +47,29 @@ function karte(){var c=$('#hcard'),k=X.card;if(!c||!k)return;var d=k.days[T],t=$
   else if(k.next>T){t.textContent='Bald ausg’steckt';p.textContent=(k.next===add(T,1)?'Ab morgen ':diff(T,k.next)<7?'Ab '+WL[wd(k.next)]+' ':'Ab '+kd(k.next)+' ')+n(k.nextn)}}
 
 /* Übersicht */
-var S={d:'',q:'',o:[]},GR;
+var S={d:'',w:0,q:'',o:[]},GR;
+/* Wochenende: Freitag bis Sonntag. Läuft es schon, zählen nur die Tage, die noch kommen. */
+function we(){var x=wd(T),so=(7-x)%7,a=[];for(var i=Math.max(0,so-2);i<=so;i++)a.push(add(T,i));return a}
+/* Gleiche Zeiten zusammenfassen: „ab 15 Uhr, Freitag bis Sonntag“, sonst „Fr ab 16 Uhr“ und darunter „Sa/So ab 11 Uhr“ */
+function zeileWe(h,E){var o=E.filter(function(e){return at(h,e)}),g=[];o.forEach(function(e){var z=zeit(at(h,e).z,e)||OHNE,l=g[g.length-1];if(l&&l.z===z)l.d.push(e);else g.push({z:z,d:[e]})});
+  var kz=function(x){return x.d.map(function(e){return WD[wd(e)]}).join('/')+' '+x.z},s=g.length>1?g.slice(1).map(kz).join(', '):o.length===1?'nur '+WL[wd(o[0])]:o.length===3?'Freitag bis Sonntag':WL[wd(o[0])]+' und '+WL[wd(o[1])],r=row(h,o[0]).replace(/<small>.*?<\/small>/,'<small>'+esc(s)+'</small>');
+  return g.length>1?r.replace(/(<i[^>]*>).*?<\/i>/,function(m,p){return p+esc(kz(g[0]))+'</i>'}):r}
 function liste(){
-  var q=S.q.trim().toLowerCase(),d=S.d,passt=function(x){return!q||(x.n+' '+x.o+' '+x.g).toLowerCase().indexOf(q)>-1};
+  var q=S.q.trim().toLowerCase(),E=S.w?we():[S.d],d=S.w?S.d=E[0]:S.d,off=function(x){return E.some(function(e){return at(x,e)})},passt=function(x){return!q||(x.n+' '+x.o+' '+x.g).toLowerCase().indexOf(q)>-1};
   var von=S.d>=T&&diff(T,S.d)<21?T:S.d,h='';if(von!==T)h='<button type="button" data-d="'+T+'" aria-pressed="false"><small>Heute</small>'+D(T).getDate()+'</button>';
-  for(var i=0;i<21;i++){var x=add(von,i);h+='<button type="button" data-d="'+x+'" aria-pressed="'+(x===S.d)+'" aria-label="'+WL[wd(x)]+', '+kd(x)+'"><small>'+(x===T?'Heute':WD[wd(x)])+'</small>'+D(x).getDate()+'</button>'}
+  for(var i=0;i<21;i++){var x=add(von,i);h+='<button type="button" data-d="'+x+'" aria-pressed="'+(E.indexOf(x)>-1)+'" aria-label="'+WL[wd(x)]+', '+kd(x)+'"><small>'+(x===T?'Heute':WD[wd(x)])+'</small>'+D(x).getDate()+'</button>'}
   $('#days').innerHTML=h;$('#dp').value=S.d;if($('#zul'))$('#zul').href=$('#zul').href.split('#')[0]+'#'+S.d;
-  var pool=H.filter(function(x){return at(x,d)&&passt(x)});
+  var pool=H.filter(function(x){return off(x)&&passt(x)});
   var je={};pool.forEach(function(x){je[x.g]=(je[x.g]||0)+1});
   orte(je,GR=GR||gruppen(H,'t','g'),kurz);
-  var sl=schnell(),eig=sl.some(function(q){return q[1]===d});
-  $('#quick').innerHTML=sl.map(function(q){return'<button type="button" class="chip" data-d="'+q[1]+'" aria-pressed="'+(q[1]===d)+'">'+q[0]+'</button>'}).join('');
+  var sl=schnell(),eig=S.w||sl.some(function(q){return q[1]===d});
+  $('#quick').innerHTML=sl.map(function(q){return'<button type="button" class="chip" data-d="'+q[1]+'" aria-pressed="'+(q[1]==='we'?!!S.w:!S.w&&q[1]===d)+'">'+q[0]+'</button>'}).join('');
   pillen((eig?[]:[['w',WD[wd(d)]+', '+kd(d)]]).concat(S.o.map(function(o){return['o:'+o,kurz(o)]})));
   var l=pool.filter(function(x){return!S.o.length||S.o.indexOf(x.g)>-1});
   $('#hzc').textContent=l.length+' offen';$('#lfs').textContent=l.length?l.length+(l.length===1?' Heurigen':' Heurige')+' anzeigen':'Keine Treffer';
-  $('#hzd').textContent=S.d===T?'Heute, '+kd(S.d):WL[wd(S.d)]+', '+kd(S.d);
+  $('#hzd').textContent=S.w?'Wochenende, '+(E[1]?(E[0].slice(5,7)===E[E.length-1].slice(5,7)?D(E[0]).getDate()+'.':kd(E[0]))+' – '+kd(E[E.length-1]):kd(E[0])):S.d===T?'Heute, '+kd(S.d):WL[wd(S.d)]+', '+kd(S.d);
   var z=q&&!l.length?H.filter(function(x){return passt(x)&&(!S.o.length||S.o.indexOf(x.g)>-1)}):[],zn=z.length===1&&next(z[0],d);
-  $('#hzo').innerHTML=l.length?TAL.map(function(t){var g=l.filter(function(x){return x.t===t});return g.length?'<section class="hzg">'+'<h3>'+t+'</h3>'+'<div class="hzr">'+g.map(function(x){return row(x,d)}).join('')+'</div></section>':''}).join(''):'<div class="empty"><h3>'+(z.length===1?esc(z[0].n)+' hat zu':q&&!z.length?'Nichts gefunden':'Hier ist alles zu')+'</h3><p>'+(z.length===1?(zn?'Wieder ab '+WL[wd(zn[0])]+', '+kd(zn[0])+'.':'Aktuell ist kein weiterer Termin eingetragen.'):q&&!z.length?'Probier einen Ort oder einen anderen Namen.':'Wähl einen anderen Tag oder einen anderen Ort.')+'</p><div class="row2"><button type="button" class="btn ghost" id="hzr">'+(q?'Suche löschen':'Alle Orte zeigen')+'</button></div></div>';
+  $('#hzo').innerHTML=l.length?TAL.map(function(t){var g=l.filter(function(x){return x.t===t});return g.length?'<section class="hzg">'+'<h3>'+t+'</h3>'+'<div class="hzr">'+g.map(function(x){return E[1]?zeileWe(x,E):row(x,d)}).join('')+'</div></section>':''}).join(''):'<div class="empty"><h3>'+(z.length===1?esc(z[0].n)+' hat zu':q&&!z.length?'Nichts gefunden':'Hier ist alles zu')+'</h3><p>'+(z.length===1?(zn?'Wieder ab '+WL[wd(zn[0])]+', '+kd(zn[0])+'.':'Aktuell ist kein weiterer Termin eingetragen.'):q&&!z.length?'Probier einen Ort oder einen anderen Namen.':'Wähl einen anderen Tag oder einen anderen Ort.')+'</p><div class="row2"><button type="button" class="btn ghost" id="hzr">'+(q?'Suche löschen':'Alle Orte zeigen')+'</button></div></div>';
   var r=$('#hzr');if(r)r.onclick=function(){S.q='';$('#hq').value='';$('#hx').hidden=true;S.o=[];liste()};
   if(!liste.k)scrollTo(0,0);liste.k=1}
 /* Filterfenster wie auf der Startseite: Auswahl wirkt sofort auf die Liste dahinter */
@@ -73,24 +79,24 @@ function dialog(){var c=$('#fopen'),w=$('#lfScrim'),zu=function(){w.classList.re
   addEventListener('keydown',function(e){if(!w.classList.contains('open'))return;if(e.key==='Escape')zu();if(e.key==='Tab'){var f=[].filter.call(w.querySelectorAll('button,input'),function(x){return x.offsetWidth&&!x.disabled}),v=f[0],n=f[f.length-1];if(e.shiftKey&&document.activeElement===v){e.preventDefault();n.focus()}else if(!e.shiftKey&&document.activeElement===n){e.preventDefault();v.focus()}}})}
 /* Orte mit offenen Betrieben, nach Gegend. Gewählte bleiben stehen, auch wenn dort gerade alles zu hat. */
 function orte(je,gr,kurz){$('#lfo').innerHTML=Object.keys(gr).sort(function(a,b){var G=TAL,x=G.indexOf(a),y=G.indexOf(b);return(x<0?9:x)-(y<0?9:y)}).map(function(g){var l=gr[g].filter(function(o){return je[o]||S.o.indexOf(o)>-1});return l.length?'<h4>'+esc(g)+'</h4><div class="wrapchips">'+l.map(function(o){return'<button type="button" class="chip" data-o="'+esc(o)+'" aria-pressed="'+(S.o.indexOf(o)>-1)+'">'+esc(kurz(o))+'<small>'+(je[o]||0)+'</small></button>'}).join('')+'</div>':''}).join('')||'<p>Zu dieser Zeit hat nirgends etwas offen.</p>'}
-function pillen(p){$('#pills').innerHTML=p.map(function(x){return'<button type="button" class="pill" data-weg="'+esc(x[0])+'" aria-label="'+esc(x[1])+' entfernen">'+esc(x[1])+'<b aria-hidden="true">×</b></button>'}).join('');$('#pills').hidden=!p.length;$('#fcount').textContent=p.length||'';$('#lfr').disabled=!p.length&&!S.q&&S.d===start1()}
+function pillen(p){$('#pills').innerHTML=p.map(function(x){return'<button type="button" class="pill" data-weg="'+esc(x[0])+'" aria-label="'+esc(x[1])+' entfernen">'+esc(x[1])+'<b aria-hidden="true">×</b></button>'}).join('');$('#pills').hidden=!p.length;$('#fcount').textContent=p.length||'';$('#lfr').disabled=!p.length&&!S.q&&!S.w&&S.d===start1()}
 function gruppen(l,g,o){var r={};l.forEach(function(x){var k=x[g]||'Weitere Orte';r[k]=r[k]||[];if(r[k].indexOf(x[o])<0)r[k].push(x[o])});Object.keys(r).forEach(function(k){r[k].sort(function(a,b){return a.localeCompare(b,'de')})});return r}
 function umschalten(a,v){var i=a.indexOf(v);i<0?a.push(v):a.splice(i,1)}
 /* „Krems an der Donau“ -> „Krems“, wie ewent_ort_kurz() */
 function kurz(g){return g.replace(/( an der Donau| in der Wachau| bei .+| am Kamp| im .+| ob der .+|-Kammern)$/,'')}
-function schnell(){var a=[['Heute',T],['Morgen',add(T,1)]];for(var i=2;i<8;i++){var x=add(T,i),w=wd(x);if(w===6||w===0)a.push([WL[w],x])}return a}
+function schnell(){return[['Heute',T],['Morgen',add(T,1)],['Wochenende','we']]}
 function mitte(){var c=$('.lfs .days'),p=$('[aria-pressed=true]',c);if(p)c.scrollLeft=p.offsetLeft-(c.clientWidth-p.offsetWidth)/2}
 function rauf(){var e=$('.hzl'),f=$('.hzf');var y=f.parentNode.getBoundingClientRect().top+scrollY;if(scrollY>y)scrollTo({top:y,behavior:'instant'})}
 /* Hat heute niemand offen, beginnt die Übersicht beim nächsten offenen Tag. */
 function start1(){if(H.some(function(h){return at(h,T)}))return T;var n='';H.forEach(function(h){var x=next(h,T);if(x&&(!n||x[0]<n))n=x[0]});return n||T}
 function uebersicht(){if(!$('#hzo'))return;var hh=location.hash.slice(1);S.d=/^\d{4}-\d\d-\d\d$/.test(hh)&&hh>=T&&hh<=$('#dp').max?hh:start1();liste.k=0;liste();
   if(uebersicht.k)return;uebersicht.k=1;
-  $('#days').onclick=function(e){var b=e.target.closest('button');if(!b)return;S.d=b.dataset.d;liste();mitte();rauf()};
-  $('#dp').onchange=function(){if(!this.value)return;S.d=this.value;liste();mitte();rauf()};
+  $('#days').onclick=function(e){var b=e.target.closest('button');if(!b)return;S.w=0;S.d=b.dataset.d;liste();mitte();rauf()};
+  $('#dp').onchange=function(){if(!this.value)return;S.w=0;S.d=this.value;liste();mitte();rauf()};
   dialog();
-  $('#quick').onclick=function(e){var b=e.target.closest('button');if(!b)return;S.d=b.dataset.d;var l=this.scrollLeft;liste();this.scrollLeft=l;rauf()};
+  $('#quick').onclick=function(e){var b=e.target.closest('button');if(!b)return;S.w=b.dataset.d==='we'?1:0;if(!S.w)S.d=b.dataset.d;var l=this.scrollLeft;liste();this.scrollLeft=l;rauf()};
   $('#lfo').onclick=function(e){var b=e.target.closest('button');if(b){umschalten(S.o,b.dataset.o);liste()}};
-  $('#lfr').onclick=function(){S.d=start1();S.o=[];S.q='';$('#hq').value='';$('#hx').hidden=true;liste();mitte()};
+  $('#lfr').onclick=function(){S.w=0;S.d=start1();S.o=[];S.q='';$('#hq').value='';$('#hx').hidden=true;liste();mitte()};
   $('#pills').onclick=function(e){var b=e.target.closest('button');if(!b)return;var w=b.dataset.weg;if(w==='w')S.d=start1();else umschalten(S.o,w.slice(2));liste();rauf()};
   $('#hq').oninput=function(){S.q=this.value;if(S.q)S.o=[];$('#hx').hidden=!S.q;liste();rauf()};
   $('#hx').onclick=function(){S.q='';$('#hq').value='';this.hidden=true;liste();$('#hq').focus()}}

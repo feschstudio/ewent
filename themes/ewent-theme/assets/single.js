@@ -7,6 +7,4 @@
     try{navigator.clipboard.writeText(D.title+' '+url)}catch(x){}
     flash(b,'Kopiert');
   }});
-  /* Android kennt keine Kalenderdatei im Browser, dort geht es direkt zu Google Kalender */
-  if(/Android/i.test(navigator.userAgent))document.querySelectorAll('[data-kal]').forEach(function(a){a.href+='&g=1';a.target='_blank'});
 })();

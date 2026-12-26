@@ -97,7 +97,8 @@
     switch(F.time){
       case 'today':return d===0;
       case 'tomorrow':return d===1;
-      case 'weekend':var dow=base.getDay();var toSat=dow===0?-1:(6-dow);return d>=toSat&&d<=toSat+1&&(w===6||w===0);
+      /* Freitag zählt, sobald es Abend wird: Beginn ab 16 Uhr oder Ende nach 18 Uhr. Am Samstag und Sonntag gilt das laufende Wochenende. */
+      case 'weekend':var so=(7-base.getDay())%7;return d>=0&&d<=so&&(w===6||w===0||(w===5&&!!e.t&&(e.t>='16:00'||(!!e.tend&&(e.tend>'18:00'||e.tend<e.t)))));
       case '7':return d<=7;
       case '30':return d<=30;
       case 'long':return e.long;
@@ -254,7 +255,7 @@
       '<div class="facts">'+(e.multi?fact('Wann',range(e),'Nächster Termin: '+lbl(e.date)+', '+span(e)):fact('Wann',lbl(e.date),span(e)))+fact('Wo',esc(e.town||e.place),e.town&&e.place!==e.town?esc(e.place):'')+fact('Eintritt',esc(e.price),e.org?'Veranstalter: '+esc(e.org):'')+'</div>'+
       (e.multi?'<details class="all"><summary>Alle '+e.dates.length+' Termine</summary><div>'+e.dates.map(function(x){return short(dd(x[0]))+' · '+x[1]+' Uhr'}).join('<br>')+'</div></details>':'')+
       (e.link?'<a class="btn block" target="_blank" rel="noopener nofollow" href="'+esc(e.link)+'">Tickets / Anmeldung</a>':'')+
-      '<div class="dact"><button class="btn ghost" id="d_share" type="button">Teilen</button><a class="btn ghost" id="d_cal" rel="nofollow" href="'+esc((e.url||'')+((e.url||'').indexOf('?')<0?'?':'&')+'kalender='+iso(e.date)+'-'+e.t.replace(':','')+(/Android/i.test(navigator.userAgent)?'&g=1':''))+'">Kalender</a><a class="btn ghost" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(e.place+', '+e.town)+'">Anfahrt</a></div>'+
+      '<div class="dact"><button class="btn ghost" id="d_share" type="button">Teilen</button><a class="btn ghost" id="d_cal" data-kal rel="nofollow" href="'+esc((e.url||'')+((e.url||'').indexOf('?')<0?'?':'&')+'kalender='+iso(e.date)+'-'+(e.t||'00:00').replace(':',''))+'">Kalender</a><a class="btn ghost" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(e.place+', '+e.town)+'">Anfahrt</a></div>'+
       (more.length?'<div class="agrp"><span class="label">Mehr von '+esc(e.org)+'</span>'+more.map(function(x,i){return '<button class="wk" data-mi="'+x.i+'"><span class="wkpic art c-'+farben(more.map(kind),TONE)[i]+'" style="background:var(--bg)"><svg viewBox="90 10 166 165" aria-hidden="true"><path d="'+MOTIF[kind(x)]+'"/></svg></span><span><b>'+esc(x.title)+'</b><small>'+short(x.date)+' · '+x.t+' Uhr</small></span></button>'}).join('')+'</div>':'')+
       (e.tier!=='premium'?'<div class="mine"><p><b>Du willst dieses Event hervorheben?</b>Mit Top oder Premium sehen es mehr Leute.</p><a class="btn ghost" href="/konto/?hervorheben='+(+e.id)+'">Hier mehr</a></div>':'')+
       '<p class="small">'+(e.image&&(e.credit||e.org)?'Bild: © '+esc(e.credit||e.org)+'. ':'')+'Wir suchen Events in der Region heraus und tragen sie ein. Veranstalter können sie ergänzen oder ein fehlendes Event selbst anlegen. Angaben ohne Gewähr, im Zweifel gilt die Auskunft vom Veranstalter.</p></div>';
