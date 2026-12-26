@@ -21,7 +21,7 @@ $note = $msg && isset( $msgs[ $msg ] ) ? '<p class="kmsg' . ( 'saved' === $msg ?
 
 /* Event hervorheben: Einstieg von der Event-Seite, ohne Anmeldung */
 $hid = isset( $_GET['hervorheben'] ) ? (int) $_GET['hervorheben'] : 0;
-if ( $hid && ewent_paid_on() && 'ewent_event' === get_post_type( $hid ) && 'publish' === get_post_status( $hid ) && ewent_event_upcoming( $hid ) ) :
+if ( $hid && 'ewent_event' === get_post_type( $hid ) && 'publish' === get_post_status( $hid ) && ewent_event_upcoming( $hid ) ) :
 	$cur  = (string) ( get_post_meta( $hid, '_ew_tier', true ) ?: 'free' );
 	$pr   = ewent_pack_prices();
 	$what = array( 'top' => array( 'Ganz oben auf der Startseite bei „Unsere Tipps“', 'In der Liste hervorgehoben', 'Bis zum letzten Tag deines Events' ), 'premium' => array( 'Alles aus Top', 'Erwähnung im Newsletter', 'Social-Post von ewent.', 'Wir melden uns persönlich bei dir' ) );
@@ -29,9 +29,9 @@ if ( $hid && ewent_paid_on() && 'ewent_event' === get_post_type( $hid ) && 'publ
 <section class="khead"><div class="wrap"><a class="back" href="<?php echo esc_url( get_permalink( $hid ) ); ?>"><span aria-hidden="true">←</span> Zum Event</a><h1>Heb dein Event hervor</h1><p><?php echo esc_html( get_the_title( $hid ) ); ?></p></div></section>
 <main class="wrap konto kin"><div class="pgrid khl">
 	<?php foreach ( $what as $k => $li ) : if ( ewent_pack_rank( $k ) <= ewent_pack_rank( $cur ) ) { continue; } ?>
-	<form class="pack" method="post"><h3><?php echo esc_html( $tiers[ $k ] ); ?></h3><div class="price">€ <?php echo (int) max( 0, $pr[ $k ] - $pr[ $cur ] ); ?></div><small class="psub">pro Event, inkl. 20 % USt</small><ul><?php foreach ( $li as $x ) : ?><li><?php echo esc_html( $x ); ?></li><?php endforeach; ?></ul><button class="btn block" name="ewent_hl" value="<?php echo esc_attr( $k ); ?>"><?php echo esc_html( $tiers[ $k ] ); ?> wählen</button></form>
+	<?php $anfrage = 'mailto:info@ewent.at?subject=' . rawurlencode( $tiers[ $k ] . ' für: ' . html_entity_decode( get_the_title( $hid ), ENT_QUOTES, 'UTF-8' ) ) . '&body=' . rawurlencode( "Hallo ewent.,\n\nich möchte dieses Event mit " . $tiers[ $k ] . " hervorheben:\n" . get_permalink( $hid ) . "\n\nName:\nRechnungsadresse:\n" ); ?><form class="pack" method="post"><h3><?php echo esc_html( $tiers[ $k ] ); ?></h3><div class="price">€ <?php echo (int) max( 0, $pr[ $k ] - $pr[ $cur ] ); ?></div><small class="psub">pro Event, inkl. 20 % USt</small><ul><?php foreach ( $li as $x ) : ?><li><?php echo esc_html( $x ); ?></li><?php endforeach; ?></ul><?php if ( ewent_paid_on() ) : ?><button class="btn block" name="ewent_hl" value="<?php echo esc_attr( $k ); ?>"><?php echo esc_html( $tiers[ $k ] ); ?> wählen</button><?php else : ?><a class="btn block" href="<?php echo esc_attr( $anfrage ); ?>"><?php echo esc_html( $tiers[ $k ] ); ?> anfragen</a><?php endif; ?></form>
 	<?php endforeach; ?></div>
-	<p class="note" style="margin-top:20px">Hervorgehobene Events sind als Anzeige gekennzeichnet. Bezahlen kannst du an der Kasse. Willst du Text oder Termine ändern? <a href="<?php echo esc_url( ewent_account_url() ); ?>">Hier anmelden</a>.</p>
+	<p class="note" style="margin-top:20px">Hervorgehobene Events sind als Anzeige gekennzeichnet. <?php echo ewent_paid_on() ? 'Bezahlen kannst du an der Kasse.' : 'Schick uns einfach die Anfrage per Mail, wir melden uns bei dir.'; ?> Willst du Text oder Termine ändern? <a href="<?php echo esc_url( ewent_account_url() ); ?>">Hier anmelden</a>.</p>
 </main>
 	<?php
 	get_footer();

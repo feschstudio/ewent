@@ -62,11 +62,10 @@ while ( have_posts() ) :
   </div>
   </div>
   <?php if ( ! $over && 'premium' !== $tier ) :
-	$paid = function_exists( 'ewent_paid_on' ) && ewent_paid_on();
 	$ours = '1' === $m( '_ew_manual' );
 	$mine = $ours ? add_query_arg( 'ergaenzen', $id, home_url( '/konto/' ) ) : home_url( '/konto/' ); ?>
-  <aside class="mine"><div><h2>Das ist dein Event?</h2><p><?php echo $paid ? 'Dann heb es hervor oder ergänze, was noch fehlt.' : 'Dann ergänze, was noch fehlt.'; ?></p></div>
-	<div class="nav"><?php if ( $paid ) : ?><a class="btn" href="<?php echo esc_url( add_query_arg( 'hervorheben', $id, home_url( '/konto/' ) ) ); ?>">Hervorheben</a><?php endif; ?><a class="btn ghost" href="<?php echo esc_url( $mine ); ?>">Ergänzen</a></div></aside>
+  <aside class="mine"><div><h2>Du willst dieses Event hervorheben?</h2><p>Mit Top oder Premium steht es ganz oben und mehr Leute sehen es. Fehlt etwas im Eintrag, kannst du es ergänzen.</p></div>
+	<div class="nav"><a class="btn" href="<?php echo esc_url( add_query_arg( 'hervorheben', $id, home_url( '/konto/' ) ) ); ?>">Hier mehr</a><a class="btn ghost" href="<?php echo esc_url( $mine ); ?>">Ergänzen</a></div></aside>
   <?php endif; ?>
   <p class="small">Wir suchen Events in der Region heraus und tragen sie ein. Veranstalter können sie ergänzen oder ein fehlendes Event selbst anlegen. Angaben ohne Gewähr, im Zweifel gilt die Auskunft vom Veranstalter.</p>
 </main>

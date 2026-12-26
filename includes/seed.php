@@ -88,6 +88,9 @@ function ewent_run_seed( $auto = false ) {
 			'posts_per_page' => 1,
 			'fields'         => 'ids',
 		) );
+		if ( ! $exists && false !== strpos( $r['title'], '&' ) ) { // WordPress speichert & je nach Benutzer als &amp;
+			$exists = get_posts( array( 'post_type' => 'ewent_event', 'post_status' => 'any', 'title' => str_replace( '&', '&amp;', $r['title'] ), 'posts_per_page' => 1, 'fields' => 'ids' ) );
+		}
 		if ( $auto && ! $exists && isset( $known[ $hash ] ) && empty( $r['update'] ) ) {
 			continue; // wurde bewusst gelöscht
 		}
@@ -101,6 +104,13 @@ function ewent_run_seed( $auto = false ) {
 		}
 		if ( $exists ) {
 			$id = (int) $exists[0];
+			// Jede Korrektur nur einmal einspielen, und nie über Einträge, die ein Veranstalter übernommen hat.
+			$ver = md5( (string) wp_json_encode( $r ) );
+			if ( '1' !== get_post_meta( $id, '_ew_manual', true ) || $ver === get_post_meta( $id, '_ew_seed_ver', true ) ) {
+				$old++;
+				continue;
+			}
+			update_post_meta( $id, '_ew_seed_ver', $ver );
 			wp_update_post( array( 'ID' => $id, 'post_content' => $r['desc'] ) );
 			$old++;
 		} else {

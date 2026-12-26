@@ -300,3 +300,18 @@ function ewent_seo_meta() {
 	}
 }
 add_action( 'wp_head', 'ewent_seo_meta', 2 );
+
+/** Benutzernamen nicht öffentlich zeigen: keine Autoren in der Sitemap, Autorenseiten und ?author=1 enden in „nicht gefunden“. */
+add_filter( 'wp_sitemaps_add_provider', function ( $provider, $name ) {
+	return 'users' === $name ? false : $provider;
+}, 10, 2 );
+add_action( 'template_redirect', function () {
+	if ( ! is_author() ) {
+		return;
+	}
+	remove_action( 'template_redirect', 'redirect_canonical' );
+	global $wp_query;
+	$wp_query->set_404();
+	status_header( 404 );
+	nocache_headers();
+}, 1 );

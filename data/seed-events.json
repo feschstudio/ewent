@@ -407,11 +407,11 @@
   "dates": [
    [
     "2026-11-26",
-    "16:00"
+    "14:00"
    ],
    [
     "2026-11-27",
-    "16:00"
+    "14:00"
    ],
    [
     "2026-11-28",
@@ -423,7 +423,7 @@
    ],
    [
     "2026-12-04",
-    "16:00"
+    "14:00"
    ],
    [
     "2026-12-05",
@@ -435,15 +435,15 @@
    ],
    [
     "2026-12-07",
-    "16:00"
+    "14:00"
    ],
    [
     "2026-12-08",
-    "09:00"
+    "14:00"
    ],
    [
     "2026-12-11",
-    "16:00"
+    "14:00"
    ],
    [
     "2026-12-12",
@@ -455,7 +455,7 @@
    ],
    [
     "2026-12-18",
-    "16:00"
+    "14:00"
    ],
    [
     "2026-12-19",
@@ -467,15 +467,15 @@
    ],
    [
     "2026-12-23",
-    "16:00"
+    "14:00"
    ],
    [
     "2026-12-24",
-    "16:00"
+    "14:00"
    ],
    [
     "2026-12-25",
-    "09:00"
+    "14:00"
    ],
    [
     "2026-12-26",
@@ -487,23 +487,23 @@
    ],
    [
     "2026-12-28",
-    "16:00"
+    "14:00"
    ],
    [
     "2026-12-29",
-    "16:00"
+    "14:00"
    ],
    [
     "2026-12-30",
-    "16:00"
+    "14:00"
    ],
    [
     "2026-12-31",
-    "16:00"
+    "14:00"
    ],
    [
     "2027-01-01",
-    "09:00"
+    "14:00"
    ],
    [
     "2027-01-02",
@@ -515,15 +515,15 @@
    ],
    [
     "2027-01-04",
-    "16:00"
+    "14:00"
    ],
    [
     "2027-01-05",
-    "16:00"
+    "14:00"
    ],
    [
     "2027-01-06",
-    "09:00"
+    "14:00"
    ]
   ],
   "place": "StrandGut Rossatz-Bach, Donaustrand beim Campingplatz, Rossatzbach 40A",
@@ -531,7 +531,8 @@
   "cat": "Markt",
   "price": "Gratis",
   "org": "StrandGut Rossatz-Bach – Harry's Gastrotainment",
-  "desc": "Das StrandGut verwandelt den Donaustrand in Rossatzbach in ein Winterdorf. Es gibt Eisstockschießen, Glühwein und gemütliche Abende am Feuer mit Blick auf die Wachau. Am Wochenende und an Feiertagen startet der Tag mit Frühstück im StrandGut.\n\nWochentags ab 16 Uhr, Samstag, Sonntag und an Feiertagen ab 9 Uhr. Highlights: Krampuslauf am 8.12. um 17 Uhr, Silvestermenü im StrandGut am 31.12. sowie Musik und Feuerwerk am Strand um Mitternacht.\n\nKontakt: hallo@strand-gut.at, +43 676 5002903, strand-gut.at/winterdorf"
+  "desc": "Das StrandGut verwandelt den Donaustrand in Rossatzbach in ein Winterdorf. Es gibt Eisstockschießen, Glühwein und gemütliche Abende am Feuer mit Blick auf die Wachau.\n\nWochentags und an Feiertagen ab 14 Uhr, Samstag und Sonntag ab 9 Uhr mit Frühstück im StrandGut. Zu Silvester gibt es das Silvestermenü im StrandGut, dazu Musik und Feuerwerk am Strand um Mitternacht.\n\nKontakt: hallo@strand-gut.at, +43 676 5002903, strand-gut.at/winterdorf",
+  "update": true
  },
  {
   "title": "Schick Sisters – A Sisters Christmas",
@@ -655,7 +656,7 @@
   "dates": [
    [
     "2027-01-03",
-    "19:00"
+    "17:00"
    ]
   ],
   "place": "Sport- und Veranstaltungshalle Gföhl",
@@ -663,7 +664,8 @@
   "cat": "Musik",
   "price": "ab € 19",
   "org": "Musikverein Gföhl",
-  "desc": "Symphonische Blasmusik mit dem Musikverein Gföhl, zu Gast das Trio The Ridin Dudes mit Vintage-Sound."
+  "desc": "Symphonische Blasmusik mit dem Musikverein Gföhl, zu Gast das Trio The Ridin Dudes mit Vintage-Sound.",
+  "update": true
  },
  {
   "title": "Petsch Moser + Garish – Live in Krems",
@@ -2615,5 +2617,260 @@
   "price": "Preis laut Veranstalter",
   "org": "FF Steinaweg-Klein/Wien",
   "desc": "Das Friedenslicht abholen bei der Feuerwehr, bis 14:00 Uhr."
+ },
+ {
+  "title": "Familienführung in der Landesgalerie",
+  "dates": [
+   [
+    "2026-12-29",
+    "14:00"
+   ]
+  ],
+  "place": "Landesgalerie Niederösterreich, Museumsplatz 1",
+  "town": "Krems",
+  "cat": "Familie",
+  "price": "Preis laut Veranstalter",
+  "org": "Landesgalerie Niederösterreich",
+  "desc": "Führung für Familien durch die Landesgalerie Niederösterreich."
+ },
+ {
+  "title": "Laternenwanderung zum Jahresausklang",
+  "dates": [
+   [
+    "2026-12-30",
+    "18:00"
+   ]
+  ],
+  "place": "Naturwerkstatt Jauerling, Wiesmannsreith 9",
+  "town": "Maria Laach am Jauerling",
+  "cat": "Familie",
+  "price": "€ 15, Kinder ab 6 Jahren € 5",
+  "org": "Naturpark Jauerling-Wachau, Eva Mayer",
+  "desc": "Mit Laternen durch den winterlichen Wald, bis etwa 20 Uhr. Unterwegs geht es um die Rauhnächte, um Bäume und Pflanzen im Winter und ums Räuchern. Zum Abschluss gibt es Punsch und Glühwein.\n\nAnmeldung nötig bei Eva Mayer: 0650 6685010 oder eva.mayer.ml@aon.at"
+ },
+ {
+  "title": "Silvesterlauf Arnsdorf",
+  "dates": [
+   [
+    "2026-12-31",
+    "10:00"
+   ]
+  ],
+  "place": "Sportplatz Bacharnsdorf",
+  "town": "Rossatz-Arnsdorf",
+  "cat": "Sport",
+  "price": "Preis laut Veranstalter",
+  "org": "Sportclub Arnsdorf",
+  "desc": "Traditioneller Silvesterlauf des SC Arnsdorf, Start beim Sportplatz."
+ },
+ {
+  "title": "Silvesterfeierei beim Heurigen Grafinger",
+  "dates": [
+   [
+    "2026-12-31",
+    "11:00"
+   ]
+  ],
+  "place": "Grafinger Weingut Heuriger",
+  "town": "Senftenberg",
+  "cat": "Kulinarik",
+  "price": "Preis laut Veranstalter",
+  "org": "Grafinger Weingut Heuriger",
+  "desc": "Silvester ab Vormittag beim Heurigen in Senftenberg."
+ },
+ {
+  "title": "Silvesterwanderung des SV Paudorf",
+  "dates": [
+   [
+    "2026-12-31",
+    "13:00"
+   ]
+  ],
+  "place": "Treffpunkt beim SV Paudorf",
+  "town": "Paudorf",
+  "cat": "Sport",
+  "price": "Preis laut Veranstalter",
+  "org": "SV Paudorf",
+  "desc": "Gemeinsam wandernd das Jahr ausklingen lassen."
+ },
+ {
+  "title": "Silvester im Winkler-Keller",
+  "dates": [
+   [
+    "2026-12-31",
+    "16:00"
+   ]
+  ],
+  "place": "Winkler-Keller",
+  "town": "Droß",
+  "cat": "Wein",
+  "price": "Preis laut Veranstalter",
+  "org": "Weinbau Lintner",
+  "desc": "Weinbau Lintner lädt ab 16 Uhr zum Jahresausklang in den Winkler-Keller."
+ },
+ {
+  "title": "Silvester im Hofbräu am Steinertor",
+  "dates": [
+   [
+    "2026-12-31",
+    "18:00"
+   ]
+  ],
+  "place": "Hofbräu am Steinertor",
+  "town": "Krems",
+  "cat": "Kulinarik",
+  "price": "Preis laut Veranstalter",
+  "org": "Hofbräu am Steinertor",
+  "desc": "Silvesterfeier ab 18 Uhr beim Steinertor. Am besten vorher reservieren."
+ },
+ {
+  "title": "Silvestergala im mo’s",
+  "dates": [
+   [
+    "2026-12-31",
+    "18:00"
+   ]
+  ],
+  "place": "mo’s im Kaiser’s Hof",
+  "town": "Straß im Straßertale",
+  "cat": "Kulinarik",
+  "price": "Preis laut Veranstalter",
+  "org": "mo’s im Kaiser’s Hof",
+  "desc": "Silvestergala ab 18 Uhr. Reservierung direkt beim Betrieb."
+ },
+ {
+  "title": "Silvester im Gartenhotel Pfeffel",
+  "dates": [
+   [
+    "2026-12-31",
+    "18:30"
+   ]
+  ],
+  "place": "Gartenhotel Pfeffel",
+  "town": "Dürnstein",
+  "cat": "Kulinarik",
+  "price": "Preis laut Veranstalter",
+  "org": "Gartenhotel Pfeffel",
+  "desc": "Silvesterprogramm ab 18:30 Uhr. Reservierung direkt beim Hotel."
+ },
+ {
+  "title": "Silvestermenü im StrandGut",
+  "dates": [
+   [
+    "2026-12-31",
+    "19:00"
+   ]
+  ],
+  "place": "StrandGut Rossatz-Bach, Rossatzbach 40A",
+  "town": "Rossatz-Arnsdorf",
+  "cat": "Kulinarik",
+  "price": "€ 75",
+  "org": "StrandGut Rossatz-Bach – Harry's Gastrotainment",
+  "desc": "Empfang mit Glühwein um 19 Uhr, das mehrgängige Menü startet um 20 Uhr. Um Mitternacht gibt es Feuerwerk am Donaustrand. Einige Gänge gibt es auch vegan.\n\nKontakt: hallo@strand-gut.at, +43 676 5002903"
+ },
+ {
+  "title": "Silvesterdinner in der Schloss Greisslerei",
+  "dates": [
+   [
+    "2026-12-31",
+    "19:00"
+   ]
+  ],
+  "place": "Schloss Greisslerei",
+  "town": "Dürnstein",
+  "cat": "Kulinarik",
+  "price": "Preis laut Veranstalter",
+  "org": "Schloss Greisslerei Dürnstein",
+  "desc": "Silvesterdinner mit Open House ab 19 Uhr. Reservierung direkt beim Betrieb."
+ },
+ {
+  "title": "Silvestermette in St. Georg",
+  "dates": [
+   [
+    "2026-12-31",
+    "23:23"
+   ]
+  ],
+  "place": "Kirchenruine St. Georg am Göttweiger Berg",
+  "town": "Furth bei Göttweig",
+  "cat": "Kultur",
+  "price": "Frei",
+  "org": "Pfarre Paudorf-Göttweig",
+  "desc": "Mit einer Mette in der Kirchenruine am Göttweiger Berg ins neue Jahr. Beginn ist um 23:23 Uhr."
+ },
+ {
+  "title": "Neujahrsfrühstück in der Schloss Greisslerei",
+  "dates": [
+   [
+    "2027-01-01",
+    "10:00"
+   ]
+  ],
+  "place": "Schloss Greisslerei",
+  "town": "Dürnstein",
+  "cat": "Kulinarik",
+  "price": "Preis laut Veranstalter",
+  "org": "Schloss Greisslerei Dürnstein",
+  "desc": "Frühstück am Neujahrstag mit Sekt und Austern. Reservierung direkt beim Betrieb."
+ },
+ {
+  "title": "Neujahrsstart im Winkler-Keller",
+  "dates": [
+   [
+    "2027-01-02",
+    "16:00"
+   ]
+  ],
+  "place": "Winkler-Keller",
+  "town": "Droß",
+  "cat": "Wein",
+  "price": "Preis laut Veranstalter",
+  "org": "Weinbau Lintner",
+  "desc": "Weinbau Lintner lädt ab 16 Uhr zum Start ins neue Jahr."
+ },
+ {
+  "title": "Dreikönigsball der Feuerwehr Zöbing",
+  "dates": [
+   [
+    "2027-01-05",
+    "19:30"
+   ]
+  ],
+  "place": "Festhalle Zöbing, Mühlweg 5",
+  "town": "Zöbing",
+  "cat": "Musik",
+  "price": "Preis laut Veranstalter",
+  "org": "Feuerwehr Zöbing",
+  "desc": "Ball der Feuerwehr in der Festhalle Zöbing."
+ },
+ {
+  "title": "Neujahrsempfang im Papperl à Pub",
+  "dates": [
+   [
+    "2027-01-09",
+    "10:00"
+   ]
+  ],
+  "place": "Papperl à Pub",
+  "town": "Schönberg am Kamp",
+  "cat": "Sonstiges",
+  "price": "Preis laut Veranstalter",
+  "org": "Papperl à Pub",
+  "desc": "Gemeinsam auf das neue Jahr anstoßen."
+ },
+ {
+  "title": "Neujahrsempfang der Landjugend Gedersdorf",
+  "dates": [
+   [
+    "2027-01-09",
+    "17:00"
+   ]
+  ],
+  "place": "Jugendheim Theiß",
+  "town": "Gedersdorf",
+  "cat": "Sonstiges",
+  "price": "Preis laut Veranstalter",
+  "org": "Landjugend Gedersdorf",
+  "desc": "Die Landjugend Gedersdorf lädt zum Neujahrsempfang nach Theiß."
  }
 ]

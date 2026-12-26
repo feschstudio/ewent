@@ -7,6 +7,7 @@
 </head>
 <body <?php body_class(); ?>>
 <?php wp_body_open(); ?>
+<div class="topfarbe" aria-hidden="true"></div>
 <div id="banner"></div>
 <header>
   <div class="wrap head">
