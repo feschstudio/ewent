@@ -227,17 +227,35 @@ function ewent_lok_js( $x ) {
 	return $x;
 }
 
-function ewent_lok_count( $d ) {
-	return count( array_filter( ewent_lokale(), function ( $x ) use ( $d ) { return (bool) ewent_lok_day( $x, $d ); } ) );
-}
-
-/** Für den Streifen auf der Startseite: pro Tag Anzahl der Heurigen und der Lokale, zwei Wochen voraus. */
+/**
+ * Für die Kacheln auf der Startseite: pro Tag die Anzahl der Heurigen und, je Viertelstunde, der gerade offenen Lokale.
+ * Eine Woche voraus, damit die Zahl auch aus dem Seiten-Cache stimmt. Ende offen wie in lokale.js: bis Mitternacht, bei spätem Beginn bis 2 Uhr.
+ */
 function ewent_lok_card_data( $heu ) {
 	$h   = $heu ? ewent_heu_card_data()['days'] : array();
+	$t   = function ( $s ) { return (int) substr( $s, 0, 2 ) * 60 + (int) substr( $s, 3 ); };
+	$n   = array_fill( 0, 8 * 96, 0 );
 	$out = array();
-	for ( $i = 0; $i < 15; $i++ ) {
-		$d         = wp_date( 'Y-m-d', time() + $i * DAY_IN_SECONDS );
-		$out[ $d ] = array( isset( $h[ $d ] ) ? $h[ $d ][0] : 0, ewent_lok_count( $d ) );
+	for ( $i = -1; $i < 8; $i++ ) {
+		$d = wp_date( 'Y-m-d', time() + $i * DAY_IN_SECONDS );
+		foreach ( ewent_lokale() as $x ) {
+			foreach ( ewent_lok_day( $x, $d ) ?: array() as $r ) {
+				$a = $t( $r[0] );
+				$b = '' === $r[1] ? ( $a >= 1200 ? 1560 : 1440 ) : $t( $r[1] );
+				$b = $b <= $a ? $b + 1440 : $b;
+				for ( $q = (int) ceil( $a / 15 ); $q * 15 < $b; $q++ ) {
+					if ( isset( $n[ $i * 96 + $q ] ) ) {
+						$n[ $i * 96 + $q ]++;
+					}
+				}
+			}
+		}
+		if ( $i >= 0 ) {
+			$out[ $d ] = array( isset( $h[ $d ] ) ? $h[ $d ][0] : 0 );
+		}
+	}
+	foreach ( array_keys( $out ) as $i => $d ) {
+		$out[ $d ][] = array_slice( $n, $i * 96, 96 );
 	}
 	return $out;
 }

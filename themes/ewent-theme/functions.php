@@ -3,7 +3,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'EWENT_THEME_VERSION', '0.12.1' );
+define( 'EWENT_THEME_VERSION', '0.13.0' );
 
 add_action( 'after_setup_theme', function () {
 	add_theme_support( 'title-tag' );
@@ -168,19 +168,20 @@ function ewent_lok_tabs( $an ) {
 
 const EWENT_KRANZ = 'M46 32A14 14 0 1 1 18 32A14 14 0 1 1 46 32M36.5 32A4.5 4.5 0 1 1 27.5 32A4.5 4.5 0 1 1 36.5 32M34.2 28.1L39 19.9M36.5 32L46 32M34.2 35.9L39 44.1M29.8 35.9L25 44.1M27.5 32L18 32M29.8 28.1L25 19.9M37.9 19.3L42.4 7.9M40 20.5L47.6 11M45.9 30.8L58 29M45.9 33.2L58 35M40 43.5L47.6 53M37.9 44.7L42.4 56.1M26.1 44.7L21.6 56.1M24 43.5L16.4 53M18.1 33.2L6 35M18.1 30.8L6 29M24 20.5L16.4 11M26.1 19.3L21.6 7.9';
 
-/** Auswahl „Was möchtest du sehen?“ beim Antippen des Streifens, nur wenn es Heurige und Lokale gibt. */
-function ewent_lok_wahl() {
-	if ( ! ewent_heu_show() || ! ewent_lok_show() ) {
-		return '';
+/** Zwei Kacheln unter dem Header der Startseite: Heurige und Lokale. Die Zahlen setzt lokale.js passend zur Uhrzeit ein. */
+function ewent_lok_kacheln() {
+	$k = '';
+	if ( ewent_heu_show() ) {
+		$k .= '<a class="kh" href="' . esc_url( get_post_type_archive_link( 'ewent_heuriger' ) ) . '"><b>Heurige</b><span id="wzh">Heute ausg’steckt</span>' . str_replace( 'class="kr"', 'class="km"', ewent_heu_kranz() ) . '</a>';
 	}
-	$p = '<svg class="p" viewBox="0 0 12 20" aria-hidden="true"><path d="M2 2L10 10L2 18"/></svg>';
-	return '<div class="scrim" id="wahlScrim" role="dialog" aria-modal="true" aria-labelledby="wahlT"><div class="sheet"><div class="sheet-top"><h2 id="wahlT">Was möchtest du sehen?</h2><button class="x" type="button" aria-label="Schließen">×</button></div><div class="wahl"><a href="' . esc_url( get_post_type_archive_link( 'ewent_heuriger' ) ) . '"><svg class="s" viewBox="0 0 64 64" aria-hidden="true"><path d="' . EWENT_KRANZ . '"/></svg><span><b>Heurige</b><i id="wzh"></i></span>' . $p . '</a><a href="' . esc_url( get_post_type_archive_link( 'ewent_lokal' ) ) . '"><svg class="s" viewBox="0 0 64 64" aria-hidden="true"><path d="M4 54H60M8 30H56C56 44 46 54 32 54C18 54 8 44 8 30ZM24 22C19 17 29 13 24 8M40 22C35 17 45 13 40 8"/></svg><span><b>Lokale</b><i id="wzl"></i></span>' . $p . '</a></div></div></div>';
+	$k .= '<a class="kl" href="' . esc_url( get_post_type_archive_link( 'ewent_lokal' ) ) . '"><b>Lokale</b><span id="wzl">Gerade offen</span><svg class="km" viewBox="35 4 276 152" aria-hidden="true"><path d="M-900 150H173C213 150 241 124 241 88H105C105 124 133 150 173 150H1300M151 68C139 56 163 44 151 32M195 68C183 56 207 44 195 32"/></svg></a>';
+	return '<section class="wrap wko"><h2>Wer hat jetzt offen?</h2><div class="wk2">' . $k . '</div></section>';
 }
 
-/** Streifen unter dem Header der Startseite: nur Heurige „Heute ausg’steckt“, mit Lokalen „Wer hat heute offen?“. Den aktuellen Text setzt JavaScript ein. */
+/** Streifen unter dem Header der Startseite: nur Heurige „Heute ausg’steckt“, mit Lokalen zwei Kacheln. Den aktuellen Text setzt JavaScript ein. */
 function ewent_heu_strip() {
 	if ( ewent_lok_show() ) {
-		return '<div class="wrap"><a class="hstrip beide" id="hcard" href="' . esc_url( get_post_type_archive_link( 'ewent_lokal' ) ) . '"><div><h2>Wer hat heute offen?</h2><p>' . ( ewent_heu_show() ? 'Heurige und Lokale' : 'Lokale' ) . ' in der Region</p></div><svg class="hp1" viewBox="0 0 12 20" aria-hidden="true"><path d="M2 2L10 10L2 18"/></svg></a></div>';
+		return ewent_lok_kacheln();
 	}
 	if ( ! ewent_heu_show() ) {
 		return '';
