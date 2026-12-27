@@ -956,3 +956,4 @@ details.lko p{margin:8px 0;color:var(--muted);font-size:16px;line-height:1.4}
 .khd .kpast{margin:0 0 12px}
 @media(max-width:560px){.khd .btn{width:100%}}
 @media(min-width:561px){.klok .nav .btn{flex:none;padding-inline:28px}}
+.missing .btn:first-child{margin-top:20px}

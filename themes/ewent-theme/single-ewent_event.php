@@ -64,12 +64,12 @@ while ( have_posts() ) :
   <?php if ( ! $over && 'premium' !== $tier ) :
 	$ours = '1' === $m( '_ew_manual' );
 	$mine = $ours ? add_query_arg( 'ergaenzen', $id, home_url( '/konto/' ) ) : home_url( '/konto/' ); ?>
-  <details class="klapp"><summary>Das ist dein Event?<svg class="pf" viewBox="0 0 14 8" aria-hidden="true"><path d="M1 1l6 6 6-6"/></svg></summary><div><p>Mit Top oder Premium steht es ganz oben und mehr Leute sehen es. Fehlt etwas im Eintrag, kannst du es ergänzen.</p>
+  <details class="klapp"><summary>Das ist dein Event?<svg class="pf" viewBox="0 0 14 8" aria-hidden="true"><path d="M1 1l6 6 6-6"/></svg></summary><div><p>Ergänze den Eintrag oder heb ihn hervor, damit ihn mehr Leute sehen.</p>
 	<div class="nav"><a class="btn" href="<?php echo esc_url( add_query_arg( 'hervorheben', $id, home_url( '/konto/' ) ) ); ?>">Hier mehr</a><a class="btn ghost" href="<?php echo esc_url( $mine ); ?>">Ergänzen</a></div></div></details>
   <?php endif; ?>
-  <p class="small">Wir suchen Events in der Region heraus und tragen sie ein. Veranstalter können sie ergänzen oder ein fehlendes Event selbst anlegen. Angaben ohne Gewähr, im Zweifel gilt die Auskunft vom Veranstalter.</p>
+  <p class="small">Angaben ohne Gewähr, im Zweifel gilt die Auskunft vom Veranstalter.</p>
 </main>
-<?php if ( ewent_lok_show() && ewent_lok_after( $id ) ) : ?><section class="hnear" id="lkdanach" hidden><div class="wrap"><h2>Danach noch offen</h2><div class="hzr"></div><p class="hznote">Ruf vorher am besten kurz an. <a href="<?php echo esc_url( get_post_type_archive_link( 'ewent_lokal' ) ); ?>">Alle Lokale</a></p></div></section><?php endif; ?>
+<?php if ( ewent_lok_show() && ewent_lok_after( $id ) ) : ?><section class="hnear" id="lkdanach" hidden><div class="wrap"><h2>Danach noch offen</h2><div class="hzr"></div><p class="hznote"><a href="<?php echo esc_url( get_post_type_archive_link( 'ewent_lokal' ) ); ?>">Alle Lokale</a></p></div></section><?php endif; ?>
 <?php if ( $more ) : ?>
 <section class="more"><div class="wrap"><h2>Das könnte auch passen</h2><ul>
 <?php foreach ( $more as $o ) : ?><li><a href="<?php echo esc_url( $o['url'] ); ?>"><b><?php echo esc_html( $o['title'] ); ?></b><?php echo esc_html( $fmt( $o['date'] ) . ' · ' . $o['town'] ); ?></a></li>

@@ -31,7 +31,7 @@ if ( $hid && 'ewent_event' === get_post_type( $hid ) && 'publish' === get_post_s
 	<?php foreach ( $what as $k => $li ) : if ( ewent_pack_rank( $k ) <= ewent_pack_rank( $cur ) ) { continue; } ?>
 	<?php $anfrage = 'mailto:info@ewent.at?subject=' . rawurlencode( $tiers[ $k ] . ' für: ' . html_entity_decode( get_the_title( $hid ), ENT_QUOTES, 'UTF-8' ) ) . '&body=' . rawurlencode( "Hallo ewent.,\n\nich möchte dieses Event mit " . $tiers[ $k ] . " hervorheben:\n" . get_permalink( $hid ) . "\n\nName:\nRechnungsadresse:\n" ); ?><form class="pack" method="post"><h3><?php echo esc_html( $tiers[ $k ] ); ?></h3><div class="price">€ <?php echo (int) max( 0, $pr[ $k ] - $pr[ $cur ] ); ?></div><small class="psub">pro Event, inkl. 20 % USt</small><ul><?php foreach ( $li as $x ) : ?><li><?php echo esc_html( $x ); ?></li><?php endforeach; ?></ul><?php if ( ewent_paid_on() ) : ?><button class="btn block" name="ewent_hl" value="<?php echo esc_attr( $k ); ?>"><?php echo esc_html( $tiers[ $k ] ); ?> wählen</button><?php else : ?><a class="btn block" href="<?php echo esc_attr( $anfrage ); ?>"><?php echo esc_html( $tiers[ $k ] ); ?> anfragen</a><?php endif; ?></form>
 	<?php endforeach; ?></div>
-	<p class="note" style="margin-top:20px">Hervorgehobene Events sind als Anzeige gekennzeichnet. <?php echo ewent_paid_on() ? 'Bezahlen kannst du an der Kasse.' : 'Schick uns einfach die Anfrage per Mail, wir melden uns bei dir.'; ?> Willst du Text oder Termine ändern? <a href="<?php echo esc_url( ewent_account_url() ); ?>">Hier anmelden</a>.</p>
+	<p class="note" style="margin-top:20px">Hervorgehobene Events sind als Anzeige gekennzeichnet. <?php echo ewent_paid_on() ? 'Bezahlen kannst du an der Kasse.' : 'Schick uns einfach die Anfrage per Mail, wir melden uns bei dir.'; ?> Nur etwas ändern? <a href="<?php echo esc_url( ewent_account_url() ); ?>">Hier anmelden</a>.</p>
 </main>
 	<?php
 	get_footer();
@@ -44,7 +44,7 @@ if ( $cid && 'ewent_event' === get_post_type( $cid ) && 'publish' === get_post_s
 <section class="khead"><div class="wrap"><a class="back" href="<?php echo esc_url( get_permalink( $cid ) ); ?>"><span aria-hidden="true">←</span> Zum Event</a><h1>Event ergänzen</h1><p><?php echo esc_html( get_the_title( $cid ) ); ?></p></div></section>
 <main class="wrap konto kin">
 	<form id="kclaim" data-event="<?php echo (int) $cid; ?>" novalidate style="max-width:480px">
-		<p class="note" style="margin-bottom:16px">Dieses Event haben wir eingetragen. Bist du der Veranstalter? Dann gib deine E-Mail ein, am besten die von deinem Betrieb oder Verein. Wir prüfen das kurz und schicken dir den Zugang zum Bearbeiten.</p>
+		<p class="note" style="margin-bottom:16px">Bist du der Veranstalter? Gib die E-Mail von deinem Betrieb oder Verein ein. Wir prüfen sie kurz und schicken dir den Zugang.</p>
 		<div class="field"><label for="c_mail">E-Mail</label><input class="in" id="c_mail" type="email" autocomplete="email" inputmode="email"></div>
 		<input type="text" id="c_hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
 		<p class="note" id="c_msg" role="status" style="margin:8px 0"></p>
@@ -61,8 +61,8 @@ if ( ! $mail ) : ?>
 <?php echo $note; // phpcs:ignore ?>
 	<span class="label">Für Veranstalter und Lokale</span>
 	<h1 style="margin:8px 0 12px">Anmelden</h1>
-	<p class="note" style="margin-bottom:16px">Gib deine E-Mail ein. Wir schicken dir einen Link, ein Passwort brauchst du nicht. Das funktioniert mit der Adresse, die bei deinem Event oder Lokal hinterlegt ist.</p>
-	<p class="note" style="margin-bottom:16px">Viele Events tragen wir selbst ein. Ist deins schon da, öffne es und tippe auf „Ergänzen“. Fehlt es noch, <a href="<?php echo esc_url( home_url( '/#submit' ) ); ?>">leg es hier an</a>.</p>
+	<p class="note" style="margin-bottom:16px">Nimm die E-Mail, die bei deinem Event oder Lokal hinterlegt ist. Du bekommst einen Link, ganz ohne Passwort.</p>
+	<p class="note" style="margin-bottom:16px">Noch nicht dabei? <a href="<?php echo esc_url( home_url( '/#submit' ) ); ?>">Event eintragen</a></p>
 	<form id="kform" novalidate style="max-width:420px">
 		<div class="field"><label for="k_mail">E-Mail</label><input class="in" id="k_mail" type="email" autocomplete="email" inputmode="email"></div>
 		<p class="note" id="k_msg" role="status" style="margin:8px 0"></p>
@@ -117,7 +117,7 @@ $file = function ( $name, $id, $label ) {
 <div class="khd"><h2 class="kpast">Meine Events</h2><a class="btn" href="<?php echo esc_url( home_url( '/#submit' ) ); ?>">Neues Event eintragen</a></div>
 <?php endif;
 if ( ! $now && ! $past ) {
-	echo $loks ? '<p class="note">Noch keine Events. Livemusik, Verkostung oder Themenabend? Trag es gratis ein, dann steht es im Kalender.</p>' : '<p class="note">Zu dieser Adresse gibt es noch keine Events.</p>';
+	echo $loks ? '<p class="note">Noch keine Events.</p>' : '<p class="note">Zu dieser Adresse gibt es noch keine Events.</p>';
 }
 $open = isset( $_GET['e'] ) ? (int) $_GET['e'] : 0;
 foreach ( array( '' => $now, 'Vergangen' => $past ) as $group => $list ) :
@@ -143,7 +143,7 @@ foreach ( array( '' => $now, 'Vergangen' => $past ) as $group => $list ) :
 	<details class="kev"<?php echo $open === $id ? ' open' : ''; ?>>
 		<summary><span class="kpic"><?php echo has_post_thumbnail( $id ) ? get_the_post_thumbnail( $id, 'thumbnail', array( 'alt' => '' ) ) : ewent_motif( $m( '_ew_cat' ) ); // phpcs:ignore ?></span><span class="kt"><b><?php echo esc_html( $ev->post_title ); ?></b><small><?php echo esc_html( $when ); ?></small><small><?php echo esc_html( $m( '_ew_town' ) ); ?></small></span><span class="kst<?php echo ! $live ? ' wait' : ( $next ? '' : ' over' ); ?>"><?php echo esc_html( $state . ( 'free' !== $tier ? ' · ' . $tiers[ $tier ] : '' ) ); ?></span></summary>
 		<?php if ( '1' === $m( '_ew_manual' ) ) : ?>
-		<div class="kbody"><p class="note">Dieses Event haben wir eingetragen. Fehlt etwas oder hat sich was geändert? Schreib uns kurz.</p><div class="nav"><a class="btn" href="mailto:info@ewent.at?subject=<?php echo rawurlencode( 'Änderung: ' . html_entity_decode( $ev->post_title, ENT_QUOTES, 'UTF-8' ) ); ?>">Mail schreiben</a><?php if ( $live ) : ?><a class="btn ghost" href="<?php echo esc_url( get_permalink( $id ) ); ?>">Ansehen</a><?php endif; ?></div></div>
+		<div class="kbody"><p class="note">Dieses Event haben wir eingetragen. Änderungen schickst du uns per Mail.</p><div class="nav"><a class="btn" href="mailto:info@ewent.at?subject=<?php echo rawurlencode( 'Änderung: ' . html_entity_decode( $ev->post_title, ENT_QUOTES, 'UTF-8' ) ); ?>">Mail schreiben</a><?php if ( $live ) : ?><a class="btn ghost" href="<?php echo esc_url( get_permalink( $id ) ); ?>">Ansehen</a><?php endif; ?></div></div>
 		<?php else : ?>
 		<?php if ( $await ) : ?><div class="kpay"><p><b>Fast geschafft.</b> <?php echo count( $dates ) > 1 && $m( '_ew_link' ) ? 'Mehrere Tage und Ticket-Button gibt' : ( $m( '_ew_link' ) ? 'Den Ticket-Button gibt' : 'Mehrtägige Events gibt' ); ?> es ab Plus. Nach der Zahlung geht dein Event online.</p><a class="btn" href="<?php echo esc_url( add_query_arg( array( 'ewent_buy' => $await, 'event' => $id, '_wpnonce' => wp_create_nonce( 'ewent_buy_' . $id ) ), ewent_account_url() ) ); ?>"><?php echo esc_html( $tiers[ $await ] . ' bezahlen · € ' . ewent_pack_prices()[ $await ] ); ?></a><a class="btn ghost" href="<?php echo esc_url( add_query_arg( array( 'ewent_free' => $id, '_wpnonce' => wp_create_nonce( 'ewent_free_' . $id ) ), ewent_account_url() ) ); ?>">Doch gratis, nur erster Tag ohne Ticket-Button</a></div><?php endif; ?>
 		<form class="kbody" method="post" enctype="multipart/form-data" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
@@ -189,7 +189,7 @@ foreach ( array( '' => $now, 'Vergangen' => $past ) as $group => $list ) :
 				}
 				if ( $offer ) : ?>
 				<div style="margin:22px 0 0;padding:16px;border:1.5px dashed var(--line);border-radius:var(--r-sm)"><b>Mehr Sichtbarkeit</b>
-					<p class="note" style="margin:6px 0 12px">Paket pro Event, inkl. 20 % USt. Bei einem Upgrade zahlst du nur die Differenz.</p>
+					<p class="note" style="margin:6px 0 12px">Pro Event, inkl. 20 % USt. Beim Upgrade zahlst du nur die Differenz.</p>
 					<div style="display:flex;gap:8px;flex-wrap:wrap"><?php foreach ( $offer as $k => $label ) : ?><a class="btn ghost" href="<?php echo esc_url( add_query_arg( array( 'ewent_buy' => $k, 'event' => $id, '_wpnonce' => wp_create_nonce( 'ewent_buy_' . $id ) ), ewent_account_url() ) ); ?>"><?php echo esc_html( $label ); ?></a><?php endforeach; ?></div>
 				</div>
 			<?php endif; endif; ?>
