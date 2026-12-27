@@ -23,7 +23,8 @@ function draw(){var neu=x.ok===T;
   '<h2>Deine Woche</h2>'+woche()+
   '<h2>Feiertag oder Urlaub eintragen</h2><p class="hint">Geht sofort online.</p><form class="lkf" id="wf"><label class="w">Was ist an dem Tag?<select id="wa"><option value="zu">Geschlossen</option><option value="offen">Andere Zeiten</option><option value="urlaub">Betriebsurlaub, mehrere Tage</option></select></label><label id="l1" class="w"><span>Tag</span><input type="date" id="wv" min="'+T+'" required></label><label id="l2" hidden>Bis<input type="date" id="wb" min="'+T+'"></label><label class="z" hidden>Offen ab<input type="time" id="z1" value="11:00"></label><label class="z" hidden>Offen bis<input type="time" id="z2" value="18:00"></label><button class="btn w">Eintragen</button></form>'+
   (e.length?'<h2>Schon eingetragen</h2><ul class="zl">'+e.map(function(q){return'<li><div><b>'+esc(q[1])+'</b><span>'+esc(q[2])+'</span></div><button type="button" class="lkd" data-weg="'+esc(q[3])+'" aria-label="'+esc(q[1])+' löschen">Löschen</button></li>'}).join('')+'</ul>':'')+
-  '<p class="hznote">Adresse, Telefon oder sonst etwas stimmt nicht? Schreib uns an <a href="mailto:info@ewent.at?subject='+encodeURIComponent('Lokal: '+x.n)+'">info@ewent.at</a>.</p>'}
+  '<h2>Telefon und Website</h2><form class="lkf" id="wk" novalidate><label class="w">Telefon<input type="tel" id="k1" maxlength="30" autocomplete="tel" value="'+esc(x.tel)+'"></label><label class="w">Website<input type="text" inputmode="url" id="k2" maxlength="140" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="deinlokal.at" value="'+esc(x.web)+'"></label><button class="btn w">Speichern</button></form>'+
+  '<p class="hznote">Name, Adresse, E-Mail oder sonst etwas stimmt nicht? Schreib uns an <a href="mailto:info@ewent.at?subject='+encodeURIComponent('Lokal: '+x.n)+'">info@ewent.at</a>.</p>'}
 B.addEventListener('click',function(ev){var b=ev.target.closest('button');if(!b)return;
   if(b.id==='wok'){send({tun:'ok'},'Danke! Deine Zeiten sind bestätigt.');scrollTo(0,0)}
   else if(b.id==='we'){edit=1;draw();$('#wwf input').focus({preventScroll:true})}
@@ -37,6 +38,7 @@ B.addEventListener('submit',function(ev){ev.preventDefault();
   if(ev.target.id==='wwf'){var w=[[],[],[],[],[],[],[]],bad='';TAGE.forEach(function(d){if($('[data-zu="'+d+'"]').checked)return;var v=[0,1,2,3].map(function(n){return $('[data-t="'+d+'-'+n+'"]').value});
       if(!v[0]){bad=bad||'Bei '+WL[d]+' fehlt die Zeit zum Aufsperren.';return}w[d].push([v[0],v[1]]);if(v[2])w[d].push([v[2],v[3]])});
     if(bad)return say(bad);if(!w.some(function(z){return z.length}))return say('So hättest du nie offen.');return send({tun:'woche',w:w},'Gespeichert und schon online.')}
+  if(ev.target.id==='wk')return send({tun:'kontakt',tel:$('#k1').value,web:$('#k2').value},'Gespeichert und schon online.');
   if(ev.target.id==='wf'){var a=$('#wa').value,v=$('#wv').value,b=$('#wb').value;
     if(a==='urlaub'){if(b<v)return say('Das Ende liegt vor dem Anfang.');return send({tun:'urlaub',a:v,b:b},'Eingetragen und schon online.')}
     if(a==='zu')return send({tun:'tag',a:v,zu:1},'Eingetragen und schon online.');

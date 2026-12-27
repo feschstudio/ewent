@@ -640,6 +640,8 @@ function ewent_lok_wirt_data( $id ) {
 	$x       = ewent_lok_js( ewent_lok_row( $id ) );
 	$x['id'] = $id;
 	$x['ok'] = (string) get_post_meta( $id, '_el_ok', true );
+	$x['tel'] = (string) get_post_meta( $id, '_el_tel', true );
+	$x['web'] = (string) get_post_meta( $id, '_el_web', true );
 	return $x;
 }
 
@@ -711,7 +713,7 @@ add_action( 'ewent_lok_melden', function ( $id ) {
 	}
 	delete_post_meta( $id, '_el_log' );
 	$name = html_entity_decode( get_the_title( $id ), ENT_QUOTES, 'UTF-8' );
-	wp_mail( ewent_notify_email(), 'Lokal geändert: ' . $name, "{$name} hat die Zeiten selbst geändert. Das ist schon online, du musst nichts tun.\n\n" . implode( "\n", wp_list_pluck( $log, 't' ) ) . "\n\n" . get_permalink( $id ) );
+	wp_mail( ewent_notify_email(), 'Lokal geändert: ' . $name, "{$name} hat die Angaben selbst geändert. Das ist schon online, du musst nichts tun.\n\n" . implode( "\n", wp_list_pluck( $log, 't' ) ) . "\n\n" . get_permalink( $id ) );
 } );
 
 function ewent_rest_lok_save( WP_REST_Request $r ) {
@@ -788,6 +790,21 @@ function ewent_rest_lok_save( WP_REST_Request $r ) {
 			$ur[] = array( $a, $b, '' );
 			$key  = $a . '_' . $b;
 			$info = 'Urlaub ' . ewent_lok_de( $a ) . ' bis ' . ewent_lok_de( $b );
+			break;
+		case 'kontakt':
+			$tel = is_string( $p['tel'] ?? null ) ? trim( $p['tel'] ) : '';
+			$web = is_string( $p['web'] ?? null ) ? preg_replace( '#^https?://(www\.)?|^www\.|/$#i', '', trim( $p['web'] ) ) : '';
+			if ( '' !== $tel && ! preg_match( '#^[\d\s+()/.-]{5,30}$#', $tel ) ) {
+				return ewent_lok_err( 'Bitte schau die Telefonnummer nochmal an.' );
+			}
+			if ( '' !== $web && ( strlen( $web ) > 120 || ! preg_match( '#^([\p{L}\d]([\p{L}\d-]*[\p{L}\d])?\.)+[a-z]{2,20}(/[^\s<>"\'@]*)?$#iu', $web ) ) ) {
+				return ewent_lok_err( 'Bitte schau die Website nochmal an, zum Beispiel deinlokal.at.' );
+			}
+			$tel = ewent_heu_tel( $tel );
+			update_post_meta( $id, '_el_tel', $tel );
+			update_post_meta( $id, '_el_web', $web );
+			$key  = 'kontakt';
+			$info = 'Telefon: ' . ( $tel ?: 'keines' ) . "\nWebsite: " . ( $web ?: 'keine' );
 			break;
 		case 'weg':
 			$k = (string) ( is_string( $p['k'] ?? null ) ? $p['k'] : '' );
