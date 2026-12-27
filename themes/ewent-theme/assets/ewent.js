@@ -241,7 +241,7 @@
   $('#regionBtn').onclick=function(){
     $('#regionSheet').innerHTML='<div class="pad"><div class="sheet-top"><h2 style="margin:0">Region</h2><button class="x" id="rx" aria-label="Schließen">×</button></div>'+
       '<div class="rlist"><button class="ritem on"><span><b>Region Krems</b><small>Krems | Wachau, Kremstal, Kamptal, Traisental</small></span><span class="badge">Aktiv</span></button>'+
-      '</div>'+
+      (C.bald||[]).map(function(r){return'<div class="ritem bald"><span><b>Region '+r[0]+'</b><small>'+r[0]+' | '+r[1]+'</small></span><span class="badge">Demnächst</span></div>'}).join('')+'</div>'+
       '<button class="btn ghost block" id="rc">Schließen</button></div>';
     $('#rx').onclick=$('#rc').onclick=function(){closeScrim('#regionScrim')};
     openScrim('#regionScrim');
@@ -454,6 +454,9 @@
   })();
   function hashSubmit(){if(location.hash==='#submit'){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}openSubmit()}}
   hashSubmit();window.addEventListener('hashchange',hashSubmit);
+  /* ewent.at/melk und die anderen nächsten Regionen landen hier */
+  function hashRegion(){if(location.hash==='#region'){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}$('#regionBtn').click()}}
+  hashRegion();window.addEventListener('hashchange',hashRegion);
   function hashWeekend(){if(location.hash==='#wochenende'){F.time='weekend';render();toList()}}
   hashWeekend();window.addEventListener('hashchange',hashWeekend);
 })();

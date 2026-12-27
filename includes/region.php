@@ -14,6 +14,16 @@ function ewent_regions() {
 	);
 }
 
+/** Nächste Regionen: Adresse => Name und Teilbereiche. Stehen als „Demnächst“ in der Auswahl, die Adresse öffnet sie dort. */
+function ewent_regions_bald() {
+	return array(
+		'st-poelten' => array( 'St. Pölten', 'Traisental, Pielachtal, Dunkelsteinerwald, Wienerwald' ),
+		'tulln'      => array( 'Tulln', 'Wagram, Tullnerfeld, Wienerwald' ),
+		'melk'       => array( 'Melk', 'Wachau, Nibelungengau, Melktal, Yspertal' ),
+		'zwettl'     => array( 'Zwettl', 'Hochland, Kernland, Allentsteig' ),
+	);
+}
+
 function ewent_region_of( $post_id ) {
 	$r = (string) get_post_meta( $post_id, '_ew_region', true );
 	return isset( ewent_regions()[ $r ] ) ? $r : 'krems';
@@ -48,11 +58,13 @@ add_action( 'template_redirect', function () {
 	$path = trim( (string) wp_parse_url( isset( $_SERVER['REQUEST_URI'] ) ? wp_unslash( $_SERVER['REQUEST_URI'] ) : '', PHP_URL_PATH ), '/' );
 	$base = trim( (string) wp_parse_url( home_url( '/' ), PHP_URL_PATH ), '/' );
 	$path = strtolower( ltrim( '' !== $base ? preg_replace( '#^' . preg_quote( $base, '#' ) . '(/|$)#', '', $path ) : $path, '/' ) );
-	if ( ! isset( ewent_regions()[ $path ] ) || get_page_by_path( $path ) ) {
+	$path = in_array( rawurldecode( $path ), array( 'st-pölten', 'st-polten', 'stpoelten', 'sankt-poelten' ), true ) ? 'st-poelten' : $path;
+	$bald = isset( ewent_regions_bald()[ $path ] );
+	if ( ( ! $bald && ! isset( ewent_regions()[ $path ] ) ) || get_page_by_path( $path ) ) {
 		return;
 	}
 	$q = isset( $_SERVER['QUERY_STRING'] ) ? wp_unslash( $_SERVER['QUERY_STRING'] ) : '';
 	nocache_headers();
-	wp_safe_redirect( home_url( '/' ) . ( '' !== $q ? '?' . $q : '' ), 302 );
+	wp_safe_redirect( home_url( '/' ) . ( '' !== $q ? '?' . $q : '' ) . ( $bald ? '#region' : '' ), 302 );
 	exit;
 }, 0 );

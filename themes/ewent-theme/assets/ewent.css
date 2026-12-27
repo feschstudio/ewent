@@ -984,3 +984,7 @@ details.lko p{margin:8px 0;color:var(--muted);font-size:16px;line-height:1.4}
 .wkarte select.in{padding-right:38px;background:var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 8' fill='none' stroke='%231B39E0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 14px center/13px;text-overflow:ellipsis}
 .lkw .box a,.wname a{color:inherit;text-underline-offset:3px}
 .wname a{color:var(--accent)}
+.rlist{display:grid;gap:10px}
+.ritem.bald{cursor:default;padding-block:14px;border-color:var(--line);background:none;color:var(--muted)}
+.ritem.bald b{font-weight:500}
+.ritem.bald .badge{background:var(--accent-soft);color:var(--ink)}
