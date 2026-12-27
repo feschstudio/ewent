@@ -233,6 +233,7 @@ function ewent_lok_row( $id ) {
 		// 2 = vom Lokal bestätigt, 1 = von uns geprüft, 0 = noch unbestätigt
 		'g'  => $ok && $ok >= $alt ? 2 : ( $chk && $chk >= $alt ? 1 : 0 ),
 		'p'  => (string) $m( '_el_paid' ) >= wp_date( 'Y-m-d' ) ? 1 : 0,
+		'xy' => ewent_koord( 'l', html_entity_decode( get_the_title( $id ), ENT_QUOTES, 'UTF-8' ), (string) $m( '_el_town' ) ),
 	);
 }
 
@@ -312,7 +313,7 @@ function ewent_lok_after( $id ) {
 		$bis = preg_match( '/^\d\d:\d\d$/', $e ) ? (int) substr( $e, 0, 2 ) * 60 + (int) substr( $e, 3 ) : $min + 120;
 		$bis = $bis < $min ? $bis + 1440 : $bis;
 		$l   = array_values( array_filter( ewent_lokale(), function ( $x ) use ( $d, $t ) { return $x['t'] === $t[0] && ewent_lok_day( $x, $d[0] ); } ) );
-		return $l && $bis < 1440 ? array( 'd' => $d[0], 'm' => $bis, 'o' => $t[2], 'l' => array_map( 'ewent_lok_js', $l ) ) : null;
+		return $l && $bis < 1440 ? array( 'd' => $d[0], 'm' => $bis, 'o' => $t[2], 'xy' => ewent_koord_ort( $t[2] ) ?? ewent_koord_ort( $t[1] ), 'l' => array_map( 'ewent_lok_js', $l ) ) : null;
 	}
 	return null;
 }

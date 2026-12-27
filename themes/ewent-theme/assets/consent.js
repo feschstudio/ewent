@@ -28,7 +28,7 @@
     if(box)return;
     box=document.createElement('div');box.className='cb';box.setAttribute('role','dialog');box.setAttribute('aria-label','Statistik und Cookies');
     var link=window.EWENT_PRIV?' <a href="'+window.EWENT_PRIV+'">Mehr dazu</a>':'';
-    box.innerHTML='<p><b>Darf ewent. anonym mitzählen?</b><br>Mit Google Analytics sehen wir, welche Seiten und Events gefragt sind. Ohne dein Ja wird nichts gemessen und kein Cookie gesetzt.'+link+'</p><div class="cbb"><button type="button" data-c="no">Ablehnen</button><button type="button" class="cby" data-c="yes">Zustimmen</button></div>';
+    box.innerHTML='<p><b>Hilfst du uns, ewent. besser zu machen?</b><br>Mit Google Analytics und Cookies sehen wir, welche Events gefragt sind. Keine Werbung.'+link+'</p><div class="cbb"><button type="button" data-c="no">Nein, danke</button><button type="button" class="cby" data-c="yes">Ja, gern</button></div>';
     box.addEventListener('click',function(e){var b=e.target.closest('[data-c]');if(!b)return;if(b.dataset.c==='yes'){put('granted');load()}else{put('denied');if(loaded&&window.gtag)gtag('consent','update',{analytics_storage:'denied'});wipe()}hide()});
     document.body.appendChild(box);
   }

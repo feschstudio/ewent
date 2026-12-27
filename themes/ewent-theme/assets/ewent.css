@@ -935,3 +935,13 @@ details.lko p{margin:8px 0;color:var(--muted);font-size:16px;line-height:1.4}
 .kalw{position:fixed;z-index:90;display:grid;min-width:220px;padding:6px;border-radius:20px;background:var(--ink);box-shadow:0 14px 40px rgba(11,20,87,.3)}
 .kalw a{display:flex;align-items:center;min-height:48px;padding:0 18px;border-radius:14px;color:#fff;font-size:16px;font-weight:600;text-decoration:none;white-space:nowrap}
 .kalw a:hover,.kalw a:focus-visible{background:rgba(255,255,255,.14)}
+/* Reihung nach Entfernung */
+.chip.nah{flex:none;width:46px;height:46px;padding:0;display:inline-flex;align-items:center;justify-content:center}
+.chip.nah svg{width:19px;height:19px;margin:1px 2px 0 0;fill:none;stroke:currentColor;stroke-width:2.200;stroke-linejoin:round}
+.chip.nah[aria-pressed=true] svg{fill:currentColor}
+.chip.nah[aria-busy] svg{animation:nahp 1s ease-in-out infinite alternate}
+@keyframes nahp{to{opacity:.25}}
+@media(prefers-reduced-motion:reduce){.chip.nah[aria-busy] svg{animation:none;opacity:.5}}
+.hz .ok,.lkx .ok{width:16px;height:16px;vertical-align:-1px;fill:var(--accent)}
+.hz .ok path,.lkx .ok path{fill:none;stroke:#fff;stroke-width:2.200;stroke-linecap:round;stroke-linejoin:round}
+.cb p b{font-size:19px;letter-spacing:-.01em}

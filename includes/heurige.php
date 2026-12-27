@@ -98,7 +98,8 @@ function ewent_heu_runs( $id ) {
 
 function ewent_heu_row( $id ) {
 	$m = function ( $k ) use ( $id ) { return trim( (string) get_post_meta( $id, $k, true ) ); };
-	return array( 'n' => html_entity_decode( get_the_title( $id ), ENT_QUOTES, 'UTF-8' ), 'u' => get_permalink( $id ), 'o' => $m( '_eh_town' ), 'g' => $m( '_eh_muni' ), 't' => $m( '_eh_valley' ), 'r' => ewent_heu_runs( $id ) );
+	$n = html_entity_decode( get_the_title( $id ), ENT_QUOTES, 'UTF-8' );
+	return array( 'n' => $n, 'xy' => ewent_koord( 'h', $n, $m( '_eh_town' ), $m( '_eh_muni' ) ), 'u' => get_permalink( $id ), 'o' => $m( '_eh_town' ), 'g' => $m( '_eh_muni' ), 't' => $m( '_eh_valley' ), 'r' => ewent_heu_runs( $id ) );
 }
 
 /** Alle sichtbaren Heurigen mit Terminen, nach Ort und Name. Zwischengespeichert bis zur nächsten Änderung. */

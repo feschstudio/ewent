@@ -3,7 +3,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'EWENT_THEME_VERSION', '0.17.0' );
+define( 'EWENT_THEME_VERSION', '0.18.0' );
 
 add_action( 'after_setup_theme', function () {
 	add_theme_support( 'title-tag' );
@@ -27,8 +27,9 @@ add_action( 'wp_enqueue_scripts', function () {
 		wp_enqueue_script( 'ewent-consent', $u . 'consent.js', array(), EWENT_THEME_VERSION, array( 'in_footer' => true, 'strategy' => 'defer' ) );
 		wp_add_inline_script( 'ewent-consent', 'window.EWENT_GA=' . wp_json_encode( $ga ) . ';window.EWENT_PRIV=' . wp_json_encode( ewent_page_url( 'datenschutz' ) ) . ';', 'before' );
 	}
+	wp_register_script( 'ewent-naehe', $u . 'naehe.js', array(), EWENT_THEME_VERSION, array( 'in_footer' => true, 'strategy' => 'defer' ) );
 	if ( ewent_heu_show() && ! is_404() && ( ( ewent_is_home() && ! ewent_lok_show() ) || ewent_is_heurige() ) ) {
-		wp_enqueue_script( 'ewent-heurige', $u . 'heurige.js', array(), EWENT_THEME_VERSION, array( 'in_footer' => true, 'strategy' => 'defer' ) );
+		wp_enqueue_script( 'ewent-heurige', $u . 'heurige.js', array( 'ewent-naehe' ), EWENT_THEME_VERSION, array( 'in_footer' => true, 'strategy' => 'defer' ) );
 		$d = array();
 		if ( ewent_is_home() ) {
 			$d['card'] = ewent_heu_card_data();
@@ -157,7 +158,7 @@ function ewent_lok_enqueue( $u ) {
 	} else {
 		return;
 	}
-	wp_enqueue_script( 'ewent-lokale', $u . 'lokale.js', array( 'ewent' ), EWENT_THEME_VERSION, array( 'in_footer' => true, 'strategy' => 'defer' ) );
+	wp_enqueue_script( 'ewent-lokale', $u . 'lokale.js', array( 'ewent', 'ewent-naehe' ), EWENT_THEME_VERSION, array( 'in_footer' => true, 'strategy' => 'defer' ) );
 	wp_add_inline_script( 'ewent-lokale', 'window.EWENT_LOK=' . wp_json_encode( $d ) . ';', 'before' );
 }
 

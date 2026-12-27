@@ -28,8 +28,10 @@ function zeit(z,d){if(!z)return'';var N={Mo:1,Di:2,Mi:3,Do:4,Fr:5,Sa:6,So:0},w=w
   var o=(ft&&fh)||hit||base||z;return/nachfragen|Mittagstisch/.test(o)?(o.indexOf('Uhrzeit')===0?'':z):o}
 var OHNE='Uhrzeit beim Betrieb';
 function bis(b,d){return b.b===d?(d===T?'nur noch heute':'letzter Tag'):(b.w&&b.w[0]!=='-'?b.w+' ':'')+'bis '+kd(b.b)+(b.w[0]==='-'?', '+b.w.slice(1)+' zu':'')}
+var NAH=window.EWNAH;
+function weit(l,p){l.forEach(function(x){x.km=NAH.km(p,x.xy)});return l}
 function row(h,d){var b=at(h,d),i,s;if(b){i='<i'+(zeit(b.z,d)?'':' class="zu"')+'>'+esc(zeit(b.z,d)||OHNE)+'</i>';s=bis(b,d)}else{var n=next(h,d);i='<i class="zu">'+(d===T?'heute zu':'zu')+'</i>';s=n?'wieder ab '+kd(n[0]):'kein Termin mehr'}
-  return'<a class="hz" href="'+esc(h.u)+'"><div><b>'+esc(h.n)+'</b>'+i+'</div><div><span>'+esc(h.o)+'</span><small>'+s+'</small></div></a>'}
+  return'<a class="hz" href="'+esc(h.u)+'"><div><b>'+esc(h.n)+'</b>'+i+'</div><div><span>'+esc(h.o+(NAH.an()&&h.km<900?' · '+NAH.text(h.km):''))+'</span><small>'+s+'</small></div></a>'}
 /* Kranz: Linie läuft herein und formt den Arm, dann hängt sich der Kranz ein und pendelt aus. */
 function hang(v){var a=$('.ka',v),b=$('.kb',v),g=$('.kg',v);if(!a.animate||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
   var r=v.getBoundingClientRect(),u=r.width/276,L=a.getTotalLength(),R=b.getTotalLength(),x=Math.max(0,900+35-r.left/u),re=Math.min(R,(innerWidth-r.left)/u+35-75);
@@ -59,17 +61,21 @@ function liste(){
   var von=S.d>=T&&diff(T,S.d)<21?T:S.d,h='';if(von!==T)h='<button type="button" data-d="'+T+'" aria-pressed="false"><small>Heute</small>'+D(T).getDate()+'</button>';
   for(var i=0;i<21;i++){var x=add(von,i);h+='<button type="button" data-d="'+x+'" aria-pressed="'+(E.indexOf(x)>-1)+'" aria-label="'+WL[wd(x)]+', '+kd(x)+'"><small>'+(x===T?'Heute':WD[wd(x)])+'</small>'+D(x).getDate()+'</button>'}
   $('#days').innerHTML=h;$('#dp').value=S.d;if($('#zul'))$('#zul').href=$('#zul').href.split('#')[0]+'#'+S.d;
+  weit(H,NAH.ab(S.o.length?H.filter(function(x){return x.g===S.o[0]}):[]));
   var pool=H.filter(function(x){return off(x)&&passt(x)});
   var je={};pool.forEach(function(x){je[x.g]=(je[x.g]||0)+1});
   orte(je,GR=GR||gruppen(H,'t','g'),kurz);
   var sl=schnell(),eig=S.w||sl.some(function(q){return q[1]===d});
-  $('#quick').innerHTML=sl.map(function(q){return'<button type="button" class="chip" data-d="'+q[1]+'" aria-pressed="'+(q[1]==='we'?!!S.w:!S.w&&q[1]===d)+'">'+q[0]+'</button>'}).join('');
+  $('#quick').innerHTML=NAH.knopf()+sl.map(function(q){return'<button type="button" class="chip" data-d="'+q[1]+'" aria-pressed="'+(q[1]==='we'?!!S.w:!S.w&&q[1]===d)+'">'+q[0]+'</button>'}).join('');
   pillen((eig?[]:[['w',WD[wd(d)]+', '+kd(d)]]).concat(S.o.map(function(o){return['o:'+o,kurz(o)]})));
   var l=pool.filter(function(x){return!S.o.length||S.o.indexOf(x.g)>-1});
   $('#hzc').textContent=l.length+' offen';$('#lfs').textContent=l.length?l.length+(l.length===1?' Heurigen':' Heurige')+' anzeigen':'Keine Treffer';
   $('#hzd').textContent=S.w?'Wochenende, '+(E[1]?(E[0].slice(5,7)===E[E.length-1].slice(5,7)?D(E[0]).getDate()+'.':kd(E[0]))+' – '+kd(E[E.length-1]):kd(E[0])):S.d===T?'Heute, '+kd(S.d):WL[wd(S.d)]+', '+kd(S.d);
   var z=q&&!l.length?H.filter(function(x){return passt(x)&&(!S.o.length||S.o.indexOf(x.g)>-1)}):[],zn=z.length===1&&next(z[0],d);
-  $('#hzo').innerHTML=l.length?TAL.map(function(t){var g=l.filter(function(x){return x.t===t});return g.length?'<section class="hzg">'+'<h3>'+t+'</h3>'+'<div class="hzr">'+g.map(function(x){return E[1]?zeileWe(x,E):row(x,d)}).join('')+'</div></section>':''}).join(''):'<div class="empty"><h3>'+(z.length===1?esc(z[0].n)+' hat zu':q&&!z.length?'Nichts gefunden':'Hier ist alles zu')+'</h3><p>'+(z.length===1?(zn?'Wieder ab '+WL[wd(zn[0])]+', '+kd(zn[0])+'.':'Aktuell ist kein weiterer Termin eingetragen.'):q&&!z.length?'Probier einen Ort oder einen anderen Namen.':'Wähl einen anderen Tag oder einen anderen Ort.')+'</p><div class="row2"><button type="button" class="btn ghost" id="hzr">'+(q?'Suche löschen':'Alle Orte zeigen')+'</button></div></div>';
+  l=l.map(function(x,i){return[x.km,i,x]}).sort(function(a,b){return a[0]-b[0]||a[1]-b[1]}).map(function(a){return a[2]});
+  /* Täler in fixer Reihenfolge, mit Standort oder gewähltem Ort das nächste Tal zuerst */
+  var tl=TAL.slice();if(NAH.an()||S.o.length)tl.sort(function(a,b){var f=function(t){for(var i=0;i<l.length;i++)if(l[i].t===t)return i;return 999};return f(a)-f(b)});
+  $('#hzo').innerHTML=l.length?tl.map(function(t){var g=l.filter(function(x){return x.t===t});return g.length?'<section class="hzg">'+'<h3>'+t+'</h3>'+'<div class="hzr">'+g.map(function(x){return E[1]?zeileWe(x,E):row(x,d)}).join('')+'</div></section>':''}).join(''):'<div class="empty"><h3>'+(z.length===1?esc(z[0].n)+' hat zu':q&&!z.length?'Nichts gefunden':'Hier ist alles zu')+'</h3><p>'+(z.length===1?(zn?'Wieder ab '+WL[wd(zn[0])]+', '+kd(zn[0])+'.':'Aktuell ist kein weiterer Termin eingetragen.'):q&&!z.length?'Probier einen Ort oder einen anderen Namen.':'Wähl einen anderen Tag oder einen anderen Ort.')+'</p><div class="row2"><button type="button" class="btn ghost" id="hzr">'+(q?'Suche löschen':'Alle Orte zeigen')+'</button></div></div>';
   var r=$('#hzr');if(r)r.onclick=function(){S.q='';$('#hq').value='';$('#hx').hidden=true;S.o=[];liste()};
   if(!liste.k)scrollTo(0,0);liste.k=1}
 /* Filterfenster wie auf der Startseite: Auswahl wirkt sofort auf die Liste dahinter */
@@ -94,7 +100,8 @@ function uebersicht(){if(!$('#hzo'))return;var hh=location.hash.slice(1);S.d=/^\
   $('#days').onclick=function(e){var b=e.target.closest('button');if(!b)return;S.w=0;S.d=b.dataset.d;liste();mitte();rauf()};
   $('#dp').onchange=function(){if(!this.value)return;S.w=0;S.d=this.value;liste();mitte();rauf()};
   dialog();
-  $('#quick').onclick=function(e){var b=e.target.closest('button');if(!b)return;S.w=b.dataset.d==='we'?1:0;if(!S.w)S.d=b.dataset.d;var l=this.scrollLeft;liste();this.scrollLeft=l;rauf()};
+  var neu=function(k){var q=$('#quick'),l=q.scrollLeft;liste();q.scrollLeft=l;if(k)rauf()};NAH.start(neu);
+  $('#quick').onclick=function(e){var b=e.target.closest('button');if(!b)return;if(b.dataset.nah){NAH.tipp(neu);return}S.w=b.dataset.d==='we'?1:0;if(!S.w)S.d=b.dataset.d;var l=this.scrollLeft;liste();this.scrollLeft=l;rauf()};
   $('#lfo').onclick=function(e){var b=e.target.closest('button');if(b){umschalten(S.o,b.dataset.o);liste()}};
   $('#lfr').onclick=function(){S.w=0;S.d=start1();S.o=[];S.q='';$('#hq').value='';$('#hx').hidden=true;liste();mitte()};
   $('#pills').onclick=function(e){var b=e.target.closest('button');if(!b)return;var w=b.dataset.weg;if(w==='w')S.d=start1();else umschalten(S.o,w.slice(2));liste();rauf()};
@@ -114,7 +121,7 @@ function einer(){var h=X.one,st=$('#hst');if(!h||!st)return;
     m+='<div class="mo"><span>'+MO[mi]+'</span><div>'+h.r.filter(function(r){return r[0]<=e&&r[1]>=a}).map(function(r){var x=r[0]<a?0:diff(a,r[0]),y=r[1]>e?len:diff(a,r[1])+1;return'<u class="'+(r[0]<=T&&T<=r[1]?'n':'')+'" style="left:'+(x/len*100).toFixed(2)+'%;width:max(9px,'+((y-x)/len*100-(r[1]>e?0:.5)).toFixed(2)+'%)" title="'+kd(r[0])+' – '+kd(r[1])+'"></u>'}).join('')+'</div></div>'}
   $('#hmo').innerHTML=m;
   $('#hzl').innerHTML=h.b.filter(function(x){return x.b>=(b||n?T:akt.a)}).map(function(x){return'<li><b>'+(x.a===x.b?WD[wd(x.a)]+', '+kd(x.a):kd(x.a)+' – '+kd(x.b))+'</b><span>'+esc([x.w[0]==='-'?x.w.slice(1)+' zu':x.w,x.z||OHNE].filter(function(v,i){return v&&!(i===0&&x.w[0]!=='-'&&/^(Mo|Di|Mi|Do|Fr|Sa|So)/.test(x.z||''))}).join(', '))+'</span></li>'}).join('');
-  var nah=H.filter(function(x){return at(x,T)}).sort(function(x,y){return(y.o===h.o)-(x.o===h.o)||(y.g===h.g)-(x.g===h.g)}).slice(0,4),nr=$('#hnear');nr.hidden=!nah.length;
+  var nah=weit(H,h.xy||NAH.krems).filter(function(x){return at(x,T)}).sort(function(x,y){return x.km-y.km}).slice(0,4),nr=$('#hnear');nr.hidden=!nah.length;
   $('.hzr',nr).innerHTML=nah.map(function(x){return row(x,T)}).join('')}
 karte();uebersicht();einer();
 document.querySelectorAll('.kr').forEach(function(v){if(!window.IntersectionObserver)return;v.classList.add('wart');var o=new IntersectionObserver(function(e){if(e[0].isIntersecting){o.disconnect();v.classList.remove('wart');hang(v)}},{threshold:.35});o.observe(v)});
