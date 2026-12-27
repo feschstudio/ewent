@@ -174,7 +174,7 @@ function ewent_lok_uhr( $t ) {
 /** Umkehrung von ewent_lok_parse(), mit „Uhr“ für die Website. */
 function ewent_lok_text( $z, $uhr = false ) {
 	if ( ! $z ) {
-		return 'zu';
+		return $uhr ? 'geschlossen' : 'zu'; // „zu“ nur in den Feldern im WordPress
 	}
 	$p = array_map( function ( $r ) { return '' === $r[1] ? 'ab ' . ewent_lok_uhr( $r[0] ) : ewent_lok_uhr( $r[0] ) . '–' . ewent_lok_uhr( $r[1] ); }, $z );
 	return implode( ', ', $p ) . ( $uhr ? ' Uhr' : '' );
@@ -637,7 +637,7 @@ function ewent_lok_stand( $id ) {
 	$t = wp_date( 'Y-m-d' );
 	$k = function ( $d ) { return wp_date( 'j. M', strtotime( $d . ' 12:00' ) ); };
 	$z = ewent_lok_day( $x, $t );
-	$h = null === $z ? 'Heute keine Zeiten eingetragen' : ( $z ? 'Heute ' . ewent_lok_text( $z, true ) : 'Heute zu' );
+	$h = null === $z ? 'Heute keine Zeiten eingetragen' : ( $z ? 'Heute ' . ewent_lok_text( $z, true ) : 'Heute geschlossen' );
 	foreach ( $x['ur'] as $u ) {
 		if ( $u[0] <= $t && $t <= $u[1] && ! isset( $x['sp'][ $t ] ) ) {
 			$h = ( ! empty( $u[2] ) ? $u[2] : 'Betriebsurlaub' ) . ' bis ' . $k( $u[1] );
@@ -804,7 +804,7 @@ function ewent_rest_lok_save( WP_REST_Request $r ) {
 				return ewent_lok_err( 'So hättest du nie offen.' );
 			}
 			foreach ( EWENT_LOK_WD as $i => $l ) {
-				$info .= $l . ': ' . ewent_lok_text( $w[ $i ], (bool) $w[ $i ] ) . "\n";
+				$info .= $l . ': ' . ewent_lok_text( $w[ $i ], true ) . "\n";
 			}
 			update_post_meta( $id, '_el_w', $w );
 			update_post_meta( $id, '_el_ok', $today );
@@ -817,7 +817,7 @@ function ewent_rest_lok_save( WP_REST_Request $r ) {
 			}
 			$sp[ $a ] = $z;
 			$key      = $a;
-			$info     = ewent_lok_de( $a ) . ': ' . ewent_lok_text( $z, (bool) $z );
+			$info     = ewent_lok_de( $a ) . ': ' . ewent_lok_text( $z, true );
 			break;
 		case 'urlaub':
 			$a = $date( $p['a'] ?? '' );

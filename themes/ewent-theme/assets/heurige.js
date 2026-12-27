@@ -27,10 +27,10 @@ function zeit(z,d){if(!z)return'';var N={Mo:1,Di:2,Mi:3,Do:4,Fr:5,Sa:6,So:0},w=w
     if(days.indexOf(w)>-1)hit=m[2]});
   var o=(ft&&fh)||hit||base||z;return/nachfragen|Mittagstisch/.test(o)?(o.indexOf('Uhrzeit')===0?'':z):o}
 var OHNE='Uhrzeit beim Betrieb';
-function bis(b,d){return b.b===d?(d===T?'nur noch heute':'letzter Tag'):(b.w&&b.w[0]!=='-'?b.w+' ':'')+'bis '+kd(b.b)+(b.w[0]==='-'?', '+b.w.slice(1)+' zu':'')}
+function bis(b,d){return b.b===d?(d===T?'nur noch heute':'letzter Tag'):(b.w&&b.w[0]!=='-'?b.w+' ':'')+'bis '+kd(b.b)+(b.w[0]==='-'?', '+b.w.slice(1)+' geschlossen':'')}
 var NAH=window.EWNAH;
 function weit(l,p){l.forEach(function(x){x.km=NAH.km(p,x.xy)});return l}
-function row(h,d){var b=at(h,d),i,s;if(b){i='<i'+(zeit(b.z,d)?'':' class="zu"')+'>'+esc(zeit(b.z,d)||OHNE)+'</i>';s=bis(b,d)}else{var n=next(h,d);i='<i class="zu">'+(d===T?'heute zu':'zu')+'</i>';s=n?'wieder ab '+kd(n[0]):'kein Termin mehr'}
+function row(h,d){var b=at(h,d),i,s;if(b){i='<i'+(zeit(b.z,d)?'':' class="zu"')+'>'+esc(zeit(b.z,d)||OHNE)+'</i>';s=bis(b,d)}else{var n=next(h,d);i='<i class="zu">'+(d===T?'heute geschlossen':'geschlossen')+'</i>';s=n?'wieder ab '+kd(n[0]):'kein Termin mehr'}
   return'<a class="hz" href="'+esc(h.u)+'"><div><b>'+esc(h.n)+'</b>'+i+'</div><div><span>'+esc(h.o+(NAH.an()&&h.km<900?' · '+NAH.text(h.km):''))+'</span><small>'+s+'</small></div></a>'}
 /* Kranz: Linie läuft herein und formt den Arm, dann hängt sich der Kranz ein und pendelt aus. */
 function hang(v){var a=$('.ka',v),b=$('.kb',v),g=$('.kg',v);if(!a.animate||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
@@ -77,8 +77,8 @@ function liste(){
   l=l.map(function(x,i){return[x.km,i,x]}).sort(function(a,b){return a[0]-b[0]||a[1]-b[1]}).map(function(a){return a[2]});
   /* Täler in fixer Reihenfolge, mit Standort oder gewähltem Ort das nächste Tal zuerst */
   var tl=TAL.slice();if(NAH.an()||S.o.length)tl.sort(function(a,b){var f=function(t){for(var i=0;i<l.length;i++)if(l[i].t===t)return i;return 999};return f(a)-f(b)});
-  $('#hzo').innerHTML=l.length?tl.map(function(t){var g=l.filter(function(x){return x.t===t});return g.length?'<section class="hzg">'+'<h3>'+t+'</h3>'+'<div class="hzr">'+g.map(function(x){return E[1]?zeileWe(x,E):row(x,d)}).join('')+'</div></section>':''}).join(''):z.length?'':'<div class="empty"><h3>'+(q?'Nichts gefunden':'Hier ist alles zu')+'</h3><p>'+(q?'Probier einen Ort oder einen anderen Namen.':'Wähl einen anderen Tag oder einen anderen Ort.')+'</p><div class="row2"><button type="button" class="btn ghost" id="hzr">'+(q?'Suche löschen':'Alle Orte zeigen')+'</button></div></div>';
-  if(z.length)$('#hzo').innerHTML+='<section class="hzg"><h3>'+(S.w?'Am Wochenende zu':d===T?'Heute zu':'An dem Tag zu')+'</h3><div class="hzr">'+z.map(function(x){return row(x,d)}).join('')+'</div></section>';
+  $('#hzo').innerHTML=l.length?tl.map(function(t){var g=l.filter(function(x){return x.t===t});return g.length?'<section class="hzg">'+'<h3>'+t+'</h3>'+'<div class="hzr">'+g.map(function(x){return E[1]?zeileWe(x,E):row(x,d)}).join('')+'</div></section>':''}).join(''):z.length?'':'<div class="empty"><h3>'+(q?'Nichts gefunden':'Hier ist alles geschlossen')+'</h3><p>'+(q?'Probier einen Ort oder einen anderen Namen.':'Wähl einen anderen Tag oder einen anderen Ort.')+'</p><div class="row2"><button type="button" class="btn ghost" id="hzr">'+(q?'Suche löschen':'Alle Orte zeigen')+'</button></div></div>';
+  if(z.length)$('#hzo').innerHTML+='<section class="hzg"><h3>'+(S.w?'Am Wochenende geschlossen':d===T?'Heute geschlossen':'An dem Tag geschlossen')+'</h3><div class="hzr">'+z.map(function(x){return row(x,d)}).join('')+'</div></section>';
   var r=$('#hzr');if(r)r.onclick=function(){S.q='';$('#hq').value='';$('#hx').hidden=true;S.o=[];liste()};
   if(!liste.k)scrollTo(0,0);liste.k=1}
 /* Filterfenster wie auf der Startseite: Auswahl wirkt sofort auf die Liste dahinter */
@@ -114,7 +114,7 @@ function uebersicht(){if(!$('#hzo'))return;var hh=location.hash.slice(1);S.d=/^\
 /* Ein Heuriger: Name, Adresse und Telefon kommen fertig vom Server. */
 function einer(){var h=X.one,st=$('#hst');if(!h||!st)return;
   var b=at(h,T),n=next(h,T),nb=n&&at(h,n[0]);st.className='hstat'+(b?'':' zu');
-  st.innerHTML=b?'<b>Heute ausg’steckt</b><span>'+esc([zeit(b.z,T)||OHNE,bis(b,T)].join(', '))+'</span>':'<b>Heute zu</b><span>'+(n?'Wieder ab '+WL[wd(n[0])]+', '+kd(n[0])+(zeit(nb.z,n[0])?', '+esc(zeit(nb.z,n[0])):''):'Aktuell ist kein weiterer Termin eingetragen.')+'</span>';
+  st.innerHTML=b?'<b>Heute ausg’steckt</b><span>'+esc([zeit(b.z,T)||OHNE,bis(b,T)].join(', '))+'</span>':'<b>Heute geschlossen</b><span>'+(n?'Wieder ab '+WL[wd(n[0])]+', '+kd(n[0])+(zeit(nb.z,n[0])?', '+esc(zeit(nb.z,n[0])):''):'Aktuell ist kein weiterer Termin eingetragen.')+'</span>';
   var akt=b||nb||h.b[h.b.length-1],hi=(b||nb||{}).i;if(!akt)return;
   if(hi){$('#hin').textContent=(hi.charAt(0).toUpperCase()+hi.slice(1)).replace(/\.?$/,'.');$('#hin').hidden=false}
   if(!akt.z&&X.wirt)$('#huz').innerHTML='Nicht angegeben, bitte beim Betrieb nachfragen.<br><button type="button" class="lnk" data-heu="zeit">Bist du der Wirt? Uhrzeit eintragen</button>';else $('#huz').textContent=akt.z||'Nicht angegeben, bitte beim Betrieb nachfragen.';
@@ -123,7 +123,7 @@ function einer(){var h=X.one,st=$('#hst');if(!h||!st)return;
   for(var i=0;i<12;i++){var y0=Y+Math.floor((M+i)/12),mi=(M+i)%12,len=new Date(y0,mi+1,0).getDate(),a=y0+'-'+('0'+(mi+1)).slice(-2)+'-01',e=add(a,len-1);if(i&&a.slice(0,7)>ende)break;
     m+='<div class="mo"><span>'+MO[mi]+'</span><div>'+h.r.filter(function(r){return r[0]<=e&&r[1]>=a}).map(function(r){var x=r[0]<a?0:diff(a,r[0]),y=r[1]>e?len:diff(a,r[1])+1;return'<u class="'+(r[0]<=T&&T<=r[1]?'n':'')+'" style="left:'+(x/len*100).toFixed(2)+'%;width:max(9px,'+((y-x)/len*100-(r[1]>e?0:.5)).toFixed(2)+'%)" title="'+kd(r[0])+' – '+kd(r[1])+'"></u>'}).join('')+'</div></div>'}
   $('#hmo').innerHTML=m;
-  $('#hzl').innerHTML=h.b.filter(function(x){return x.b>=(b||n?T:akt.a)}).map(function(x){return'<li><b>'+(x.a===x.b?WD[wd(x.a)]+', '+kd(x.a):kd(x.a)+' – '+kd(x.b))+'</b><span>'+esc([x.w[0]==='-'?x.w.slice(1)+' zu':x.w,x.z||OHNE].filter(function(v,i){return v&&!(i===0&&x.w[0]!=='-'&&/^(Mo|Di|Mi|Do|Fr|Sa|So)/.test(x.z||''))}).join(', '))+'</span></li>'}).join('');
+  $('#hzl').innerHTML=h.b.filter(function(x){return x.b>=(b||n?T:akt.a)}).map(function(x){return'<li><b>'+(x.a===x.b?WD[wd(x.a)]+', '+kd(x.a):kd(x.a)+' – '+kd(x.b))+'</b><span>'+esc([x.w[0]==='-'?x.w.slice(1)+' geschlossen':x.w,x.z||OHNE].filter(function(v,i){return v&&!(i===0&&x.w[0]!=='-'&&/^(Mo|Di|Mi|Do|Fr|Sa|So)/.test(x.z||''))}).join(', '))+'</span></li>'}).join('');
   var nah=weit(H,h.xy||NAH.krems).filter(function(x){return at(x,T)}).sort(function(x,y){return x.km-y.km}).slice(0,4),nr=$('#hnear');nr.hidden=!nah.length;
   $('.hzr',nr).innerHTML=nah.map(function(x){return row(x,T)}).join('')}
 karte();uebersicht();einer();
