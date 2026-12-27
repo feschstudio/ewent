@@ -945,3 +945,14 @@ details.lko p{margin:8px 0;color:var(--muted);font-size:16px;line-height:1.4}
 .hz .ok,.lkx .ok{width:16px;height:16px;vertical-align:-1px;fill:var(--accent)}
 .hz .ok path,.lkx .ok path{fill:none;stroke:#fff;stroke-width:2.200;stroke-linecap:round;stroke-linejoin:round}
 .cb p b{font-size:19px;letter-spacing:-.01em}
+/* Konto: Lokale und Events zusammen */
+.kfirst{margin-top:0}
+.kl1{display:grid;grid-template-columns:76px minmax(0,1fr);gap:4px 16px;align-items:center;padding:14px}
+.klok .kpic svg{padding:12px;stroke-width:8}
+.klok .nav{margin:0;padding:0 14px 14px;display:flex;gap:10px}
+.klok .nav .btn{flex:1;padding-inline:14px}
+.klok .btn.ghost{flex:0 1 auto;background:var(--accent-soft);padding-inline:22px}
+.khd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 16px;margin:44px 0 16px}
+.khd .kpast{margin:0 0 12px}
+@media(max-width:560px){.khd .btn{width:100%}}
+@media(min-width:561px){.klok .nav .btn{flex:none;padding-inline:28px}}

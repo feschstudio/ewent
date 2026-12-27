@@ -471,6 +471,7 @@ add_action( 'add_meta_boxes_ewent_lokal', function () {
 		$in( '_el_addr', 'Straße und Nummer', $m( '_el_addr' ) );
 		$in( '_el_tel', 'Telefon', $m( '_el_tel' ) );
 		$in( '_el_mail', 'E-Mail (nicht öffentlich)', $m( '_el_mail' ), 'An diese Adresse geht der Link, mit dem der Wirt seine Zeiten ändert.', 'email' );
+		$in( '_el_mail2', 'Zweite E-Mail fürs Konto (nicht öffentlich)', $m( '_el_mail2' ), 'Nur nötig, wenn das Lokal seine Events mit einer anderen Adresse einträgt. Dann sieht es im Konto beides zusammen.', 'email' );
 		$in( '_el_web', 'Website', $m( '_el_web' ) );
 		$in( '_el_hint', 'Hinweis auf der Seite', $m( '_el_hint' ), 'z. B. Küche bis 21 Uhr.' );
 		echo '<h3>Öffnungszeiten</h3><p class="description">So eintragen: <code>11–14:30, 17–22</code>, <code>ab 17</code> oder <code>zu</code>.</p>';
@@ -513,6 +514,7 @@ add_action( 'save_post_ewent_lokal', function ( $id ) {
 	$set( '_el_kind', isset( EWENT_LOK_ARTEN[ $s( '_el_kind' ) ] ) ? $s( '_el_kind' ) : 'Restaurant' );
 	$set( '_el_tel', ewent_heu_tel( $s( '_el_tel' ) ) );
 	$set( '_el_mail', sanitize_email( $s( '_el_mail' ) ) );
+	$set( '_el_mail2', sanitize_email( $s( '_el_mail2' ) ) );
 	$set( '_el_web', preg_replace( '#^https?://(www\.)?|/$#i', '', $s( '_el_web' ) ) );
 	$set( '_el_paid', ewent_heu_date( $s( '_el_paid' ) ) );
 	$set( '_el_book', is_email( $s( '_el_book' ) ) ? sanitize_email( $s( '_el_book' ) ) : esc_url_raw( $s( '_el_book' ) ) );
@@ -603,7 +605,7 @@ add_action( 'manage_ewent_lokal_posts_custom_column', function ( $c, $id ) {
  * ------------------------------------------------------------------ */
 
 function ewent_lok_sig( $id, $exp ) {
-	return substr( hash_hmac( 'sha256', 'lokal|' . $id . '|' . $exp . '|' . strtolower( (string) get_post_meta( $id, '_el_mail', true ) ), wp_salt( 'auth' ) ), 0, 32 );
+	return substr( hash_hmac( 'sha256', 'lokal|' . $id . '|' . $exp . '|' . strtolower( (string) get_post_meta( $id, '_el_mail', true ) ) . rtrim( '|' . strtolower( (string) get_post_meta( $id, '_el_mail2', true ) ), '|' ), wp_salt( 'auth' ) ), 0, 32 );
 }
 function ewent_lok_link( $id, $days = 7 ) {
 	$exp = time() + $days * DAY_IN_SECONDS;
@@ -611,6 +613,42 @@ function ewent_lok_link( $id, $days = 7 ) {
 }
 function ewent_lok_token_ok( $id, $t ) {
 	return is_string( $t ) && preg_match( '/^(\d{9,12})-([a-f0-9]{32})$/', $t, $m ) && (int) $m[1] > time() && hash_equals( ewent_lok_sig( $id, $m[1] ), $m[2] );
+}
+
+/** Alle Lokale zu einer E-Mail, für das gemeinsame Konto. */
+function ewent_owner_lokale( $mail ) {
+	return $mail && ewent_lok_public() ? get_posts( array(
+		'post_type'      => 'ewent_lokal',
+		'post_status'    => 'publish',
+		'posts_per_page' => 50,
+		'orderby'        => 'title',
+		'order'          => 'ASC',
+		'no_found_rows'  => true,
+		'meta_query'     => array( 'relation' => 'OR', array( 'key' => '_el_mail', 'value' => $mail ), array( 'key' => '_el_mail2', 'value' => $mail ) ),
+	) ) : array();
+}
+function ewent_owns_lokal( $id, $mail ) {
+	return $mail && 'ewent_lokal' === get_post_type( $id ) && in_array( strtolower( $mail ), array( strtolower( (string) get_post_meta( $id, '_el_mail', true ) ), strtolower( (string) get_post_meta( $id, '_el_mail2', true ) ) ), true );
+}
+
+/** Kurzer Stand für das Konto: Zeiten heute, laufender oder nächster Urlaub, Bestätigung. */
+function ewent_lok_stand( $id ) {
+	$x = ewent_lok_row( $id );
+	$t = wp_date( 'Y-m-d' );
+	$k = function ( $d ) { return wp_date( 'j. M', strtotime( $d . ' 12:00' ) ); };
+	$z = ewent_lok_day( $x, $t );
+	$h = null === $z ? 'Heute keine Zeiten eingetragen' : ( $z ? 'Heute ' . ewent_lok_text( $z, true ) : 'Heute zu' );
+	foreach ( $x['ur'] as $u ) {
+		if ( $u[0] <= $t && $t <= $u[1] && ! isset( $x['sp'][ $t ] ) ) {
+			$h = ( ! empty( $u[2] ) ? $u[2] : 'Betriebsurlaub' ) . ' bis ' . $k( $u[1] );
+		}
+	}
+	$ok = 2 === $x['g'];
+	return array( 'k' => $x['k'], 'o' => $x['o'], 'heute' => $h, 'ok' => $ok, 'stand' => $ok ? 'Bestätigt bis ' . $k( wp_date( 'Y-m-d', strtotime( get_post_meta( $id, '_el_ok', true ) . ' 12:00' ) + EWENT_LOK_GILT * DAY_IN_SECONDS ) ) : 'Bitte Zeiten bestätigen' );
+}
+function ewent_lok_bild( $art ) {
+	$m = array( 'Restaurant' => 'M-900 150H173C213 150 241 124 241 88H105C105 124 133 150 173 150H1300M151 68C139 56 163 44 151 32M195 68C183 56 207 44 195 32', 'Café' => 'M-900 150H168C130 150 114 134 114 108V80H214V108C214 134 198 150 160 150H1300M214 88H226C250 88 250 124 226 124H211M146 62C134 50 158 38 146 26M182 62C170 50 194 38 182 26', 'Bar' => 'M-900 150H140C158 150 164 144 164 130V108C140 104 132 84 134 42H212C214 84 206 104 182 108V130C182 144 188 150 206 150H1300M136 70H210' );
+	return '<svg viewBox="85 10 176 165" aria-hidden="true"><path d="' . ( $m[ $art ] ?? reset( $m ) ) . '"/></svg>';
 }
 
 /** Zustand der Seite: '' = normal, 'ja' = Wirt mit gültigem Link, 'alt' = Link abgelaufen. */
@@ -680,7 +718,7 @@ function ewent_rest_lok_link( WP_REST_Request $r ) {
 		return ewent_lok_err( 'Heute haben wir schon mehrere Links geschickt. Schau bitte auch im Spam nach oder schreib an info@ewent.at.', 429 );
 	}
 	$name = html_entity_decode( get_the_title( $id ), ENT_QUOTES, 'UTF-8' );
-	$sent = wp_mail( $mail, 'Deine Öffnungszeiten auf ewent.', "Hallo,\n\nmit diesem Link bearbeitest du die Öffnungszeiten von „{$name}“ auf ewent.at. Du brauchst kein Passwort:\n\n" . ewent_lok_link( $id, 7 ) . "\n\nDer Link gilt 7 Tage. Änderungen sind sofort online.\n\nDu hast das nicht angefordert? Dann kannst du diese Mail einfach löschen, es ändert sich nichts.\n\newent. ist der Veranstaltungskalender für die Region Krems.\ninfo@ewent.at" );
+	$sent = wp_mail( $mail, 'Deine Öffnungszeiten auf ewent.', "Hallo,\n\nmit diesem Link bearbeitest du die Öffnungszeiten von „{$name}“ auf ewent.at. Du brauchst kein Passwort:\n\n" . ewent_lok_link( $id, 7 ) . "\n\nDer Link gilt 7 Tage. Änderungen sind sofort online.\n\nMachst du auch Events? In deinem Konto siehst du alles zusammen: " . ewent_account_url() . "\n\nDu hast das nicht angefordert? Dann kannst du diese Mail einfach löschen, es ändert sich nichts.\n\newent. ist der Veranstaltungskalender für die Region Krems.\ninfo@ewent.at" );
 	if ( ! $sent ) {
 		return ewent_lok_err( 'Die Mail ging leider nicht hinaus. Bitte versuch es später nochmal.', 500 );
 	}

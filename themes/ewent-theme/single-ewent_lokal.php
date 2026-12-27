@@ -31,8 +31,8 @@ foreach ( $x['ur'] as $u ) {
 sort( $sp );
 get_header(); ?>
 <?php if ( 'ja' === $mode ) : ?>
-<section class="hsh"><div class="wrap lkw"><a class="back" href="<?php the_permalink(); ?>"><span aria-hidden="true">←</span> Mein Lokal ansehen</a><h1><?php the_title(); ?></h1></div></section>
-<main class="wrap lkw" style="padding-top:0"><div id="wirt"><div class="box"><b>Einen Moment …</b><noscript><p>Zum Bearbeiten brauchst du JavaScript. Oder schreib uns an info@ewent.at.</p></noscript></div></div></main>
+<section class="hsh"><div class="wrap lkw"><?php $kto = ewent_owns_lokal( $id, ewent_session_mail() ); ?><a class="back" href="<?php echo esc_url( $kto ? ewent_account_url() : get_permalink() ); ?>"><span aria-hidden="true">←</span> <?php echo $kto ? 'Mein Konto' : 'Mein Lokal ansehen'; ?></a><h1><?php the_title(); ?></h1></div></section>
+<main class="wrap lkw" style="padding-top:0"><div id="wirt"><div class="box"><b>Einen Moment …</b><noscript><p>Zum Bearbeiten brauchst du JavaScript. Oder schreib uns an info@ewent.at.</p></noscript></div></div><?php if ( ! $kto ) : ?><p class="hznote">Du trägst auch Events ein? <a href="<?php echo esc_url( ewent_account_url() ); ?>">In deinem Konto</a> siehst du Lokal und Events zusammen.</p><?php endif; ?></main>
 <div class="toast" id="toast" role="status" hidden></div>
 <?php else : ?>
 <section class="hsh"><div class="wrap"><a class="back" href="<?php echo esc_url( get_post_type_archive_link( 'ewent_lokal' ) ); ?>"><span aria-hidden="true">←</span> Alle Lokale</a><h1><?php the_title(); ?></h1><p><?php echo esc_html( $x['k'] . ' · ' . $x['o'] ); ?></p></div></section>

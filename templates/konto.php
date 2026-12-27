@@ -59,9 +59,9 @@ endif;
 if ( ! $mail ) : ?>
 <main class="wrap pagewrap konto">
 <?php echo $note; // phpcs:ignore ?>
-	<span class="label">Für Veranstalter</span>
+	<span class="label">Für Veranstalter und Lokale</span>
 	<h1 style="margin:8px 0 12px">Anmelden</h1>
-	<p class="note" style="margin-bottom:16px">Gib deine E-Mail ein. Wir schicken dir einen Link, ein Passwort brauchst du nicht. Das funktioniert mit der Adresse, die bei deinem Event hinterlegt ist.</p>
+	<p class="note" style="margin-bottom:16px">Gib deine E-Mail ein. Wir schicken dir einen Link, ein Passwort brauchst du nicht. Das funktioniert mit der Adresse, die bei deinem Event oder Lokal hinterlegt ist.</p>
 	<p class="note" style="margin-bottom:16px">Viele Events tragen wir selbst ein. Ist deins schon da, öffne es und tippe auf „Ergänzen“. Fehlt es noch, <a href="<?php echo esc_url( home_url( '/#submit' ) ); ?>">leg es hier an</a>.</p>
 	<form id="kform" novalidate style="max-width:420px">
 		<div class="field"><label for="k_mail">E-Mail</label><input class="in" id="k_mail" type="email" autocomplete="email" inputmode="email"></div>
@@ -73,6 +73,8 @@ if ( ! $mail ) : ?>
 	get_footer();
 	return;
 endif;
+
+$loks = ewent_owner_lokale( $mail );
 
 /* Kommende Events zuerst, Vergangenes ans Ende. */
 $today = wp_date( 'Y-m-d' );
@@ -103,13 +105,19 @@ $file = function ( $name, $id, $label ) {
 	return '<label class="upl kup"><input type="file" name="' . $name . '" accept="image/jpeg,image/png,image/webp"><span class="ui" aria-hidden="true">＋</span><b>' . $label . '</b><small>JPG, PNG oder WebP, bis 8 MB</small></label>';
 };
 ?>
-<section class="khead"><div class="wrap"><h1>Meine Events</h1><p><?php echo esc_html( $mail ); ?> <a href="<?php echo esc_url( admin_url( 'admin-post.php?action=ewent_logout' ) ); ?>">Abmelden</a></p><a class="btn" href="<?php echo esc_url( home_url( '/#submit' ) ); ?>">Neues Event eintragen</a></div></section>
+<section class="khead"><div class="wrap"><h1><?php echo $loks ? 'Mein Konto' : 'Meine Events'; ?></h1><p><?php echo esc_html( $mail ); ?> <a href="<?php echo esc_url( admin_url( 'admin-post.php?action=ewent_logout' ) ); ?>">Abmelden</a></p><?php if ( ! $loks ) : ?><a class="btn" href="<?php echo esc_url( home_url( '/#submit' ) ); ?>">Neues Event eintragen</a><?php endif; ?></div></section>
 <main class="wrap konto kin">
 <?php echo $note; // phpcs:ignore ?>
 <datalist id="ktowns"><?php foreach ( $towns as $t ) : ?><option value="<?php echo esc_attr( $t ); ?>"><?php endforeach; ?></datalist>
-<?php
+<?php if ( $loks ) : ?>
+<h2 class="kpast kfirst"><?php echo count( $loks ) > 1 ? 'Meine Lokale' : 'Mein Lokal'; ?></h2>
+<?php foreach ( $loks as $l ) : $st = ewent_lok_stand( $l->ID ); ?>
+<div class="kev klok"><div class="kl1"><span class="kpic"><?php echo ewent_lok_bild( $st['k'] ); // phpcs:ignore ?></span><span class="kt"><b><?php echo esc_html( get_the_title( $l ) ); ?></b><small><?php echo esc_html( $st['k'] . ' · ' . $st['o'] ); ?></small><small><?php echo esc_html( $st['heute'] ); ?></small></span><span class="kst<?php echo $st['ok'] ? '' : ' wait'; ?>"><?php echo esc_html( $st['stand'] ); ?></span></div><div class="nav"><a class="btn" href="<?php echo esc_url( ewent_lok_link( $l->ID, 1 ) ); ?>"><?php echo $st['ok'] ? 'Bearbeiten' : 'Zeiten prüfen'; ?></a><a class="btn ghost" href="<?php echo esc_url( get_permalink( $l ) ); ?>">Zur Seite</a></div></div>
+<?php endforeach; ?>
+<div class="khd"><h2 class="kpast">Meine Events</h2><a class="btn" href="<?php echo esc_url( home_url( '/#submit' ) ); ?>">Neues Event eintragen</a></div>
+<?php endif;
 if ( ! $now && ! $past ) {
-	echo '<p class="note">Zu dieser Adresse gibt es noch keine Events.</p>';
+	echo $loks ? '<p class="note">Noch keine Events. Livemusik, Verkostung oder Themenabend? Trag es gratis ein, dann steht es im Kalender.</p>' : '<p class="note">Zu dieser Adresse gibt es noch keine Events.</p>';
 }
 $open = isset( $_GET['e'] ) ? (int) $_GET['e'] : 0;
 foreach ( array( '' => $now, 'Vergangen' => $past ) as $group => $list ) :

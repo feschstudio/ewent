@@ -105,7 +105,7 @@ add_action( 'rest_api_init', function () {
 				return new WP_Error( 'ewent_invalid', 'Bitte eine gültige E-Mail eingeben.', array( 'status' => 400 ) );
 			}
 			// Immer dieselbe Antwort, damit niemand Adressen abfragen kann.
-			if ( ewent_owner_events( $mail ) ) {
+			if ( ewent_owner_events( $mail ) || ewent_owner_lokale( $mail ) ) {
 				$token = wp_generate_password( 40, false, false );
 				set_transient( 'ewent_tok_' . hash( 'sha256', $token ), $mail, 15 * MINUTE_IN_SECONDS );
 				$url = add_query_arg( 'ewent_login', $token, ewent_account_url() );

@@ -6,7 +6,7 @@
     b.disabled=true;o.style.color='';
     fetch(EWENT_KONTO.rest+'login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mail:m})})
       .then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.message||'Das hat leider nicht geklappt.');return j})})
-      .then(function(){f.innerHTML='<p class="note"><b>Schau in dein Postfach.</b> Wenn zu dieser Adresse ein Event hinterlegt ist, haben wir dir einen Link geschickt. Er gilt 15 Minuten.</p>'})
+      .then(function(){f.innerHTML='<p class="note"><b>Schau in dein Postfach.</b> Wenn zu dieser Adresse ein Event oder ein Lokal hinterlegt ist, haben wir dir einen Link geschickt. Er gilt 15 Minuten.</p>'})
       .catch(function(e){b.disabled=false;o.style.color='#B3261E';o.textContent=e.message});
   };
 })();
