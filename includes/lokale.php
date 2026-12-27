@@ -651,6 +651,50 @@ function ewent_lok_bild( $art ) {
 	return '<svg viewBox="85 10 176 165" aria-hidden="true"><path d="' . ( $m[ $art ] ?? reset( $m ) ) . '"/></svg>';
 }
 
+/**
+ * Neue E-Mail: gilt erst, wenn der Link in der Mail an die neue Adresse angetippt wurde. Die alte bekommt eine Info,
+ * denn an der E-Mail hängt der ganze Zugang.
+ */
+function ewent_lok_mailsig( $id, $exp, $neu ) {
+	return substr( hash_hmac( 'sha256', 'lokalmail|' . $id . '|' . $exp . '|' . strtolower( $neu ), wp_salt( 'auth' ) ), 0, 32 );
+}
+function ewent_lok_mail_neu( $id, $neu ) {
+	$alt  = (string) get_post_meta( $id, '_el_mail', true );
+	$name = html_entity_decode( get_the_title( $id ), ENT_QUOTES, 'UTF-8' );
+	$n    = (int) get_transient( 'ewent_lok_mailneu_' . $id );
+	if ( $n >= 3 ) {
+		return false;
+	}
+	$exp = time() + 3 * DAY_IN_SECONDS;
+	if ( ! wp_mail( $neu, 'Neue E-Mail bestätigen: ' . $name, "Hallo,\n\ndiese Adresse soll ab jetzt für „{$name}“ auf ewent.at gelten. Tippe zum Bestätigen auf den Link:\n\n" . add_query_arg( 'mailneu', $exp . '-' . ewent_lok_mailsig( $id, $exp, $neu ), get_permalink( $id ) ) . "\n\nEr gilt drei Tage. Bis dahin bleibt die bisherige Adresse.\n\nDu hast das nicht angefordert? Dann lösch diese Mail einfach, es ändert sich nichts.\n\newent. by fesch." ) ) {
+		return false;
+	}
+	set_transient( 'ewent_lok_mailneu_' . $id, $n + 1, DAY_IN_SECONDS );
+	update_post_meta( $id, '_el_mailneu', $neu );
+	if ( is_email( $alt ) ) {
+		wp_mail( $alt, 'E-Mail wird geändert: ' . $name, "Hallo,\n\nfür „{$name}“ auf ewent.at wurde eine neue E-Mail eingetragen: {$neu}\n\nSie gilt, sobald sie dort bestätigt wird. Warst du das nicht? Dann schreib uns bitte gleich an info@ewent.at.\n\newent. by fesch." );
+	}
+	return true;
+}
+add_action( 'template_redirect', function () {
+	if ( ! is_singular( 'ewent_lokal' ) || ! isset( $_GET['mailneu'] ) ) {
+		return;
+	}
+	nocache_headers();
+	$id  = get_queried_object_id();
+	$neu = (string) get_post_meta( $id, '_el_mailneu', true );
+	if ( $neu && preg_match( '/^(\d{9,12})-([a-f0-9]{32})$/', sanitize_text_field( wp_unslash( (string) $_GET['mailneu'] ) ), $m ) && (int) $m[1] > time() && hash_equals( ewent_lok_mailsig( $id, $m[1], $neu ), $m[2] ) ) {
+		$alt = (string) get_post_meta( $id, '_el_mail', true );
+		update_post_meta( $id, '_el_mail', $neu );
+		delete_post_meta( $id, '_el_mailneu' );
+		ewent_lok_merk( $id, '_el_mail', 'E-Mail: ' . $neu . ( $alt ? ' (vorher ' . $alt . ')' : '' ) );
+		wp_safe_redirect( ewent_lok_link( $id, 7 ) );
+	} else {
+		wp_safe_redirect( add_query_arg( 'wirt', 'alt', get_permalink( $id ) ) );
+	}
+	exit;
+}, 2 );
+
 /** Zustand der Seite: '' = normal, 'ja' = Wirt mit gültigem Link, 'alt' = Link abgelaufen. */
 function ewent_lok_wirt_mode() {
 	if ( ! is_singular( 'ewent_lokal' ) || ! isset( $_GET['wirt'] ) ) {
@@ -680,6 +724,11 @@ function ewent_lok_wirt_data( $id ) {
 	$x['ok'] = (string) get_post_meta( $id, '_el_ok', true );
 	$x['tel'] = (string) get_post_meta( $id, '_el_tel', true );
 	$x['web'] = (string) get_post_meta( $id, '_el_web', true );
+	$x['hin'] = (string) get_post_meta( $id, '_el_hint', true );
+	$x['adr'] = (string) get_post_meta( $id, '_el_addr', true );
+	$x['mail'] = (string) get_post_meta( $id, '_el_mail', true );
+	$x['neu'] = (string) get_post_meta( $id, '_el_mailneu', true );
+	$x['orte'] = array_map( 'array_keys', EWENT_LOK_ORTE );
 	return $x;
 }
 
@@ -768,9 +817,9 @@ function ewent_rest_lok_save( WP_REST_Request $r ) {
 	}
 	$today = wp_date( 'Y-m-d' );
 	$max   = ( (int) wp_date( 'Y' ) + 2 ) . '-12-31';
-	$date  = function ( $s ) use ( $today, $max ) {
+	$date  = function ( $s, $min ) use ( $max ) {
 		$d = is_string( $s ) ? ewent_heu_date( $s ) : '';
-		return $d >= $today && $d <= $max ? $d : '';
+		return $d >= $min && $d <= $max ? $d : '';
 	};
 	$zeit = function ( $z ) {
 		$out = array();
@@ -783,94 +832,123 @@ function ewent_rest_lok_save( WP_REST_Request $r ) {
 		sort( $out );
 		return count( $out ) > 1 && ( '' === $out[0][1] || $out[0][1] > $out[1][0] || $out[0][1] < $out[0][0] ) ? null : $out;
 	};
-	$ur   = get_post_meta( $id, '_el_ur', true ) ?: array();
-	$sp   = get_post_meta( $id, '_el_sp', true ) ?: array();
-	$info = '';
-	$key  = 'woche';
-	switch ( $p['tun'] ?? '' ) {
-		case 'ok':
-			update_post_meta( $id, '_el_ok', $today );
-			break;
-		case 'woche':
-			$w = array();
-			for ( $i = 0; $i < 7; $i++ ) {
-				$z = $zeit( $p['w'][ $i ] ?? null );
-				if ( null === $z ) {
-					return ewent_lok_err( 'Bei ' . EWENT_LOK_WD[ $i ] . ' stimmen die Zeiten nicht.' );
-				}
-				$w[ $i ]  = $z;
-			}
-			if ( ! array_filter( $w ) ) {
-				return ewent_lok_err( 'So hättest du nie offen.' );
-			}
-			foreach ( EWENT_LOK_WD as $i => $l ) {
-				$info .= $l . ': ' . ewent_lok_text( $w[ $i ], true ) . "\n";
-			}
-			update_post_meta( $id, '_el_w', $w );
-			update_post_meta( $id, '_el_ok', $today );
-			break;
-		case 'tag':
-			$a = $date( $p['a'] ?? '' );
-			$z = empty( $p['zu'] ) ? $zeit( $p['z'] ?? null ) : array();
-			if ( ! $a || null === $z || ( empty( $p['zu'] ) && ! $z ) ) {
-				return ewent_lok_err( 'Bitte Tag und Zeiten prüfen.' );
-			}
-			$sp[ $a ] = $z;
-			$key      = $a;
-			$info     = ewent_lok_de( $a ) . ': ' . ewent_lok_text( $z, true );
-			break;
-		case 'urlaub':
-			$a = $date( $p['a'] ?? '' );
-			$b = $date( $p['b'] ?? '' );
-			if ( ! $a || ! $b || $b < $a ) {
-				return ewent_lok_err( 'Bitte Von und Bis prüfen.' );
-			}
-			$ur[] = array( $a, $b, '' );
-			$key  = $a . '_' . $b;
-			$info = 'Urlaub ' . ewent_lok_de( $a ) . ' bis ' . ewent_lok_de( $b );
-			break;
-		case 'kontakt':
-			$tel = is_string( $p['tel'] ?? null ) ? trim( $p['tel'] ) : '';
-			$web = is_string( $p['web'] ?? null ) ? preg_replace( '#^https?://(www\.)?|^www\.|/$#i', '', trim( $p['web'] ) ) : '';
-			if ( '' !== $tel && ! preg_match( '#^[\d\s+()/.-]{5,30}$#', $tel ) ) {
-				return ewent_lok_err( 'Bitte schau die Telefonnummer nochmal an.' );
-			}
-			if ( '' !== $web && ( strlen( $web ) > 120 || ! preg_match( '#^([\p{L}\d]([\p{L}\d-]*[\p{L}\d])?\.)+[a-z]{2,20}(/[^\s<>"\'@]*)?$#iu', $web ) ) ) {
-				return ewent_lok_err( 'Bitte schau die Website nochmal an, zum Beispiel deinlokal.at.' );
-			}
-			$tel = ewent_heu_tel( $tel );
-			update_post_meta( $id, '_el_tel', $tel );
-			update_post_meta( $id, '_el_web', $web );
-			$key  = 'kontakt';
-			$info = 'Telefon: ' . ( $tel ?: 'keines' ) . "\nWebsite: " . ( $web ?: 'keine' );
-			break;
-		case 'weg':
-			$k = (string) ( is_string( $p['k'] ?? null ) ? $p['k'] : '' );
-			if ( isset( $sp[ $k ] ) ) {
-				unset( $sp[ $k ] );
-			} else {
-				$ur = array_filter( $ur, function ( $u ) use ( $k ) { return $u[0] . '_' . $u[1] !== $k; } );
-			}
-			$key  = sanitize_text_field( $k );
-			$info = 'Gelöscht: ' . implode( ' bis ', array_map( 'ewent_lok_de', explode( '_', $key ) ) );
-			break;
-		default:
-			return ewent_lok_err( 'Das hat leider nicht geklappt. Bitte versuch es nochmal.' );
+	$str = function ( $k ) use ( $p ) { return is_string( $p[ $k ] ?? null ) ? sanitize_text_field( $p[ $k ] ) : ''; };
+
+	/* Zuerst alles prüfen, erst danach speichern. */
+	$w = array();
+	for ( $i = 0; $i < 7; $i++ ) {
+		$w[ $i ] = $zeit( $p['w'][ $i ] ?? null );
+		if ( null === $w[ $i ] ) {
+			return ewent_lok_err( 'Am ' . EWENT_LOK_WD[ $i ] . ' stimmen die Zeiten nicht.' );
+		}
 	}
-	$alt = wp_date( 'Y-m-d', time() - 7 * DAY_IN_SECONDS );
-	$ur  = array_values( array_filter( $ur, function ( $u ) use ( $alt ) { return $u[1] >= $alt; } ) );
-	$sp  = array_filter( $sp, function ( $d ) use ( $alt ) { return $d >= $alt; }, ARRAY_FILTER_USE_KEY );
+	if ( ! array_filter( $w ) ) {
+		return ewent_lok_err( 'So hättest du nie offen.' );
+	}
+	$f = 'w' === ( $p['f'] ?? null ) ? 'w' : ( is_array( $p['f'] ?? null ) ? $zeit( $p['f'] ) : '' );
+	if ( null === $f ) {
+		return ewent_lok_err( 'Bei den Feiertagen stimmen die Zeiten nicht.' );
+	}
+	$ur = array();
+	foreach ( array_slice( is_array( $p['ur'] ?? null ) ? $p['ur'] : array(), 0, 40 ) as $u ) {
+		$a = $date( $u[0] ?? '', wp_date( 'Y-m-d', time() - 400 * DAY_IN_SECONDS ) ); // Laufender Urlaub hat schon begonnen.
+		$b = $date( $u[1] ?? '', $today );
+		if ( ! $a || ! $b || $b < $a ) {
+			return ewent_lok_err( 'Beim Urlaub stimmen Von und Bis nicht.' );
+		}
+		$ur[ $a . $b ] = array( $a, $b, mb_substr( sanitize_text_field( is_string( $u[2] ?? null ) ? $u[2] : '' ), 0, 40 ) );
+	}
+	$alt = ewent_lok_row( $id );
+	$sp  = array_filter( $alt['sp'], function ( $d ) use ( $today ) { return $d < $today; }, ARRAY_FILTER_USE_KEY ); // Gestern gilt noch bis nach Mitternacht.
+	foreach ( array_slice( is_array( $p['sp'] ?? null ) ? $p['sp'] : array(), 0, 200 ) as $t ) {
+		$a = $date( $t[0] ?? '', $today );
+		$z = $zeit( $t[1] ?? null );
+		if ( ! $a || null === $z ) {
+			return ewent_lok_err( 'Bei einem einzelnen Tag stimmt etwas nicht.' );
+		}
+		$sp[ $a ] = $z;
+	}
+	$h   = $str( 'h' );
+	$tel = $str( 'tel' );
+	$web = preg_replace( '#^https?://(www\.)?|^www\.|/$#i', '', $str( 'web' ) );
+	if ( mb_strlen( $h ) > 160 ) {
+		return ewent_lok_err( 'Der Hinweis ist zu lang, höchstens 160 Zeichen.' );
+	}
+	if ( '' !== $tel && ! preg_match( '#^[\d\s+()/.-]{5,30}$#', $tel ) ) {
+		return ewent_lok_err( 'Bitte schau die Telefonnummer nochmal an.' );
+	}
+	if ( '' !== $web && ( strlen( $web ) > 120 || ! preg_match( '#^([\p{L}\d]([\p{L}\d-]*[\p{L}\d])?\.)+[a-z]{2,20}(/[^\s<>"\'@]*)?$#iu', $web ) ) ) {
+		return ewent_lok_err( 'Bitte schau die Website nochmal an, zum Beispiel deinlokal.at.' );
+	}
+	$art  = $str( 'k' );
+	$adr  = $str( 'adr' );
+	$ort  = $str( 'o' );
+	$mail = $str( 'mail' );
+	$malt = (string) get_post_meta( $id, '_el_mail', true );
+	if ( ! isset( EWENT_LOK_ARTEN[ $art ] ) ) {
+		return ewent_lok_err( 'Bitte wähl die Art aus.' );
+	}
+	if ( mb_strlen( $adr ) > 100 || ( '' === $adr && get_post_meta( $id, '_el_addr', true ) ) ) {
+		return ewent_lok_err( 'Bitte schau die Adresse nochmal an.' );
+	}
+	if ( $ort !== $alt['o'] && ! in_array( $ort, array_merge( ...array_values( array_map( 'array_keys', EWENT_LOK_ORTE ) ) ), true ) ) {
+		return ewent_lok_err( 'Bitte wähl den Ort aus.' );
+	}
+	$mneu = strtolower( $mail ) !== strtolower( $malt );
+	if ( $mneu && ( ! is_email( $mail ) || ewent_disposable_mail( $mail ) ) ) {
+		return ewent_lok_err( 'Bitte gib eine gültige E-Mail an.' );
+	}
+	if ( $mneu && ! ewent_lok_mail_neu( $id, $mail ) ) {
+		return ewent_lok_err( 'Die Mail an die neue Adresse ging nicht hinaus. Bitte versuch es später nochmal.', 500 );
+	}
+	$tel = ewent_heu_tel( $tel );
+	$ur  = array_values( $ur );
 	sort( $ur );
 	ksort( $sp );
-	if ( count( $ur ) > 40 || count( $sp ) > 200 ) {
-		return ewent_lok_err( 'Es sind schon zu viele Einträge da. Bitte lösch zuerst alte.' );
+
+	/* Was sich geändert hat, kommt gesammelt per Mail zu ewent. */
+	foreach ( EWENT_LOK_WD as $i => $l ) {
+		if ( $w[ $i ] !== $alt['w'][ $i ] ) {
+			ewent_lok_merk( $id, 'w' . $i, $l . ': ' . ewent_lok_text( $w[ $i ], true ) );
+		}
 	}
+	if ( $f !== $alt['f'] ) {
+		ewent_lok_merk( $id, 'feiertag', 'An Feiertagen: ' . ( 'w' === $f ? 'wie gewohnt' : ( is_array( $f ) ? ewent_lok_text( $f, true ) : 'bitte nachfragen' ) ) );
+	}
+	$liste = function ( $ur, $sp ) use ( $today ) {
+		$o = array();
+		foreach ( $ur as $u ) {
+			if ( $u[1] >= $today ) {
+				$o[ $u[0] . '_' . $u[1] ] = ( $u[2] ?: 'Urlaub' ) . ' ' . ewent_lok_de( $u[0] ) . ' bis ' . ewent_lok_de( $u[1] );
+			}
+		}
+		foreach ( $sp as $d => $z ) {
+			if ( $d >= $today ) {
+				$o[ $d ] = ewent_lok_de( $d ) . ': ' . ewent_lok_text( $z, true );
+			}
+		}
+		return $o;
+	};
+	$vor  = $liste( $alt['ur'], $alt['sp'] );
+	$nach = $liste( $ur, $sp );
+	foreach ( array_diff_key( $vor, $nach ) as $k => $t ) {
+		ewent_lok_merk( $id, $k, 'Gelöscht: ' . $t, true );
+	}
+	foreach ( array_diff_assoc( $nach, $vor ) as $k => $t ) {
+		ewent_lok_merk( $id, $k, $t );
+	}
+	foreach ( array( '_el_kind' => array( $art, 'Art' ), '_el_addr' => array( $adr, 'Adresse' ), '_el_town' => array( $ort, 'Ort' ), '_el_hint' => array( $h, 'Hinweis' ), '_el_tel' => array( $tel, 'Telefon' ), '_el_web' => array( $web, 'Website' ) ) as $k => $v ) {
+		if ( $v[0] !== (string) get_post_meta( $id, $k, true ) ) {
+			update_post_meta( $id, $k, wp_slash( $v[0] ) );
+			ewent_lok_merk( $id, $k, $v[1] . ': ' . ( $v[0] ?: 'gelöscht' ) );
+		}
+	}
+	update_post_meta( $id, '_el_w', $w );
+	update_post_meta( $id, '_el_f', $f );
 	update_post_meta( $id, '_el_ur', wp_slash( $ur ) );
 	update_post_meta( $id, '_el_sp', $sp );
+	update_post_meta( $id, '_el_ok', $today ); // Einmal speichern bestätigt alles.
 	update_post_meta( $id, '_el_edit', '1' );
 	ewent_lok_flush();
-	if ( $info ) {
-		ewent_lok_merk( $id, $key, $info, 'weg' === $p['tun'] );
-	}
 	return rest_ensure_response( array( 'ok' => true, 'x' => ewent_lok_wirt_data( $id ) ) );
 }
