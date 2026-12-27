@@ -687,6 +687,33 @@ function ewent_rest_lok_link( WP_REST_Request $r ) {
 	return rest_ensure_response( array( 'ok' => true ) );
 }
 
+/**
+ * Änderungen eines Lokals sammeln: eine Mail an ewent., sobald 20 Minuten nichts mehr geändert wurde.
+ * Je Eintrag zählt der letzte Stand. Was in dieser Zeit eingetragen und wieder gelöscht wurde, fällt weg.
+ */
+function ewent_lok_merk( $id, $key, $info, $weg = false ) {
+	$log = get_post_meta( $id, '_el_log', true ) ?: array();
+	$neu = $weg && ! empty( $log[ $key ]['neu'] );
+	unset( $log[ $key ] );
+	if ( ! $neu ) {
+		$log[ $key ] = array( 't' => $info, 'neu' => ! $weg );
+	}
+	update_post_meta( $id, '_el_log', wp_slash( $log ) );
+	wp_clear_scheduled_hook( 'ewent_lok_melden', array( $id ) );
+	if ( $log ) {
+		wp_schedule_single_event( time() + 20 * MINUTE_IN_SECONDS, 'ewent_lok_melden', array( $id ) );
+	}
+}
+add_action( 'ewent_lok_melden', function ( $id ) {
+	$log = get_post_meta( $id, '_el_log', true );
+	if ( ! $log || ! is_array( $log ) || 'publish' !== get_post_status( $id ) ) {
+		return;
+	}
+	delete_post_meta( $id, '_el_log' );
+	$name = html_entity_decode( get_the_title( $id ), ENT_QUOTES, 'UTF-8' );
+	wp_mail( ewent_notify_email(), 'Lokal geändert: ' . $name, "{$name} hat die Zeiten selbst geändert. Das ist schon online, du musst nichts tun.\n\n" . implode( "\n", wp_list_pluck( $log, 't' ) ) . "\n\n" . get_permalink( $id ) );
+} );
+
 function ewent_rest_lok_save( WP_REST_Request $r ) {
 	$p  = (array) $r->get_json_params();
 	$id = (int) ( $p['id'] ?? 0 );
@@ -719,6 +746,7 @@ function ewent_rest_lok_save( WP_REST_Request $r ) {
 	$ur   = get_post_meta( $id, '_el_ur', true ) ?: array();
 	$sp   = get_post_meta( $id, '_el_sp', true ) ?: array();
 	$info = '';
+	$key  = 'woche';
 	switch ( $p['tun'] ?? '' ) {
 		case 'ok':
 			update_post_meta( $id, '_el_ok', $today );
@@ -748,6 +776,7 @@ function ewent_rest_lok_save( WP_REST_Request $r ) {
 				return ewent_lok_err( 'Bitte Tag und Zeiten prüfen.' );
 			}
 			$sp[ $a ] = $z;
+			$key      = $a;
 			$info     = ewent_lok_de( $a ) . ': ' . ewent_lok_text( $z, (bool) $z );
 			break;
 		case 'urlaub':
@@ -757,6 +786,7 @@ function ewent_rest_lok_save( WP_REST_Request $r ) {
 				return ewent_lok_err( 'Bitte Von und Bis prüfen.' );
 			}
 			$ur[] = array( $a, $b, '' );
+			$key  = $a . '_' . $b;
 			$info = 'Urlaub ' . ewent_lok_de( $a ) . ' bis ' . ewent_lok_de( $b );
 			break;
 		case 'weg':
@@ -766,7 +796,8 @@ function ewent_rest_lok_save( WP_REST_Request $r ) {
 			} else {
 				$ur = array_filter( $ur, function ( $u ) use ( $k ) { return $u[0] . '_' . $u[1] !== $k; } );
 			}
-			$info = 'Gelöscht: ' . sanitize_text_field( $k );
+			$key  = sanitize_text_field( $k );
+			$info = 'Gelöscht: ' . implode( ' bis ', array_map( 'ewent_lok_de', explode( '_', $key ) ) );
 			break;
 		default:
 			return ewent_lok_err( 'Das hat leider nicht geklappt. Bitte versuch es nochmal.' );
@@ -784,8 +815,7 @@ function ewent_rest_lok_save( WP_REST_Request $r ) {
 	update_post_meta( $id, '_el_edit', '1' );
 	ewent_lok_flush();
 	if ( $info ) {
-		$name = html_entity_decode( get_the_title( $id ), ENT_QUOTES, 'UTF-8' );
-		wp_mail( ewent_notify_email(), 'Lokal geändert: ' . $name, "{$name} hat die Zeiten selbst geändert. Das ist schon online, du musst nichts tun.\n\n{$info}\n\n" . get_permalink( $id ) );
+		ewent_lok_merk( $id, $key, $info, 'weg' === $p['tun'] );
 	}
 	return rest_ensure_response( array( 'ok' => true, 'x' => ewent_lok_wirt_data( $id ) ) );
 }
