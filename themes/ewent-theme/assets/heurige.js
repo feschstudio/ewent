@@ -56,8 +56,9 @@ function we(){var x=wd(T),so=(7-x)%7,a=[];for(var i=Math.max(0,so-2);i<=so;i++)a
 function zeileWe(h,E){var o=E.filter(function(e){return at(h,e)}),g=[];o.forEach(function(e){var z=zeit(at(h,e).z,e)||OHNE,l=g[g.length-1];if(l&&l.z===z)l.d.push(e);else g.push({z:z,d:[e]})});
   var kz=function(x){return x.d.map(function(e){return WD[wd(e)]}).join('/')+' '+x.z},s=g.length>1?g.slice(1).map(kz).join(', '):o.length===1?'nur '+WL[wd(o[0])]:o.length===3?'Freitag bis Sonntag':WL[wd(o[0])]+' und '+WL[wd(o[1])],r=row(h,o[0]).replace(/<small>.*?<\/small>/,'<small>'+esc(s)+'</small>');
   return g.length>1?r.replace(/(<i[^>]*>).*?<\/i>/,function(m,p){return p+esc(kz(g[0]))+'</i>'}):r}
+function norm(s){s=String(s).toLowerCase();return s.normalize?s.normalize('NFD').replace(/[\u0300-\u036f’'.]/g,''):s}
 function liste(){
-  var q=S.q.trim().toLowerCase(),E=S.w?we():[S.d],d=S.w?S.d=E[0]:S.d,off=function(x){return E.some(function(e){return at(x,e)})},passt=function(x){return!q||(x.n+' '+x.o+' '+x.g).toLowerCase().indexOf(q)>-1};
+  var q=norm(S.q.trim()),E=S.w?we():[S.d],d=S.w?S.d=E[0]:S.d,off=function(x){return E.some(function(e){return at(x,e)})},passt=function(x){var n=norm(x.n+' '+x.o+' '+x.g);return q.split(/\s+/).every(function(w){return n.indexOf(w)>-1})};
   var von=S.d>=T&&diff(T,S.d)<21?T:S.d,h='';if(von!==T)h='<button type="button" data-d="'+T+'" aria-pressed="false"><small>Heute</small>'+D(T).getDate()+'</button>';
   for(var i=0;i<21;i++){var x=add(von,i);h+='<button type="button" data-d="'+x+'" aria-pressed="'+(E.indexOf(x)>-1)+'" aria-label="'+WL[wd(x)]+', '+kd(x)+'"><small>'+(x===T?'Heute':WD[wd(x)])+'</small>'+D(x).getDate()+'</button>'}
   $('#days').innerHTML=h;$('#dp').value=S.d;if($('#zul'))$('#zul').href=$('#zul').href.split('#')[0]+'#'+S.d;
@@ -71,11 +72,13 @@ function liste(){
   var l=pool.filter(function(x){return!S.o.length||S.o.indexOf(x.g)>-1});
   $('#hzc').textContent=l.length+' offen';$('#lfs').textContent=l.length?l.length+(l.length===1?' Heurigen':' Heurige')+' anzeigen':'Keine Treffer';
   $('#hzd').textContent=S.w?'Wochenende, '+(E[1]?(E[0].slice(5,7)===E[E.length-1].slice(5,7)?D(E[0]).getDate()+'.':kd(E[0]))+' – '+kd(E[E.length-1]):kd(E[0])):S.d===T?'Heute, '+kd(S.d):WL[wd(S.d)]+', '+kd(S.d);
-  var z=q&&!l.length?H.filter(function(x){return passt(x)&&(!S.o.length||S.o.indexOf(x.g)>-1)}):[],zn=z.length===1&&next(z[0],d);
+  /* Suche: auch wer da zu hat, darunter und mit dem nächsten Termin */
+  var z=q?H.filter(function(x){return passt(x)&&!off(x)}).map(function(x,i){return[(norm(x.n).indexOf(q)<0?1e4:0)+x.km,i,x]}).sort(function(a,b){return a[0]-b[0]||a[1]-b[1]}).map(function(a){return a[2]}):[];
   l=l.map(function(x,i){return[x.km,i,x]}).sort(function(a,b){return a[0]-b[0]||a[1]-b[1]}).map(function(a){return a[2]});
   /* Täler in fixer Reihenfolge, mit Standort oder gewähltem Ort das nächste Tal zuerst */
   var tl=TAL.slice();if(NAH.an()||S.o.length)tl.sort(function(a,b){var f=function(t){for(var i=0;i<l.length;i++)if(l[i].t===t)return i;return 999};return f(a)-f(b)});
-  $('#hzo').innerHTML=l.length?tl.map(function(t){var g=l.filter(function(x){return x.t===t});return g.length?'<section class="hzg">'+'<h3>'+t+'</h3>'+'<div class="hzr">'+g.map(function(x){return E[1]?zeileWe(x,E):row(x,d)}).join('')+'</div></section>':''}).join(''):'<div class="empty"><h3>'+(z.length===1?esc(z[0].n)+' hat zu':q&&!z.length?'Nichts gefunden':'Hier ist alles zu')+'</h3><p>'+(z.length===1?(zn?'Wieder ab '+WL[wd(zn[0])]+', '+kd(zn[0])+'.':'Aktuell ist kein weiterer Termin eingetragen.'):q&&!z.length?'Probier einen Ort oder einen anderen Namen.':'Wähl einen anderen Tag oder einen anderen Ort.')+'</p><div class="row2"><button type="button" class="btn ghost" id="hzr">'+(q?'Suche löschen':'Alle Orte zeigen')+'</button></div></div>';
+  $('#hzo').innerHTML=l.length?tl.map(function(t){var g=l.filter(function(x){return x.t===t});return g.length?'<section class="hzg">'+'<h3>'+t+'</h3>'+'<div class="hzr">'+g.map(function(x){return E[1]?zeileWe(x,E):row(x,d)}).join('')+'</div></section>':''}).join(''):z.length?'':'<div class="empty"><h3>'+(q?'Nichts gefunden':'Hier ist alles zu')+'</h3><p>'+(q?'Probier einen Ort oder einen anderen Namen.':'Wähl einen anderen Tag oder einen anderen Ort.')+'</p><div class="row2"><button type="button" class="btn ghost" id="hzr">'+(q?'Suche löschen':'Alle Orte zeigen')+'</button></div></div>';
+  if(z.length)$('#hzo').innerHTML+='<section class="hzg"><h3>'+(S.w?'Am Wochenende zu':d===T?'Heute zu':'An dem Tag zu')+'</h3><div class="hzr">'+z.map(function(x){return row(x,d)}).join('')+'</div></section>';
   var r=$('#hzr');if(r)r.onclick=function(){S.q='';$('#hq').value='';$('#hx').hidden=true;S.o=[];liste()};
   if(!liste.k)scrollTo(0,0);liste.k=1}
 /* Filterfenster wie auf der Startseite: Auswahl wirkt sofort auf die Liste dahinter */
