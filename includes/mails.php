@@ -148,8 +148,18 @@ add_filter( 'wpo_wcpdf_filename', function ( $n ) {
 
 /** Eine Buchung = eine Mail an ewent.: Die Standard-Mail „Neue Bestellung“ von WooCommerce entfällt, die Eckdaten stehen in „Paket gebucht“. */
 add_filter( 'woocommerce_email_enabled_new_order', '__return_false' );
-function ewent_order_intern( $order ) {
-	return 'Betrag: € ' . number_format( (float) $order->get_total(), 2, ',', '.' ) . ', ' . $order->get_payment_method_title()
-		. "\nKunde: " . trim( ( $order->get_billing_company() ? $order->get_billing_company() . ', ' : '' ) . $order->get_formatted_billing_full_name() ) . ', ' . $order->get_billing_email()
-		. "\nBestellung: " . $order->get_edit_order_url();
+function ewent_mail_intern( $order, $was, $wofuer, $todo, $url ) {
+	return ewent_mail(
+		ewent_notify_email(),
+		'Paket gebucht: ' . $was,
+		'Paket gebucht: ' . $was,
+		( $todo ? 'Zu tun: ' . $todo : 'Alles lief automatisch, du musst nichts tun.' )
+			. "\n\n" . $wofuer
+			. "\nBetrag: € " . number_format( (float) $order->get_total(), 2, ',', '.' ) . ', ' . $order->get_payment_method_title()
+			. "\nKunde: " . implode( ', ', array_filter( array( $order->get_billing_company(), trim( $order->get_formatted_billing_full_name() ), $order->get_billing_phone() ) ) )
+			. "\nE-Mail: " . $order->get_billing_email()
+			. "\n\n" . $order->get_edit_order_url()
+			. "\n\nZum Eintrag im WordPress:\n" . $url,
+		'Bestellung ansehen'
+	);
 }

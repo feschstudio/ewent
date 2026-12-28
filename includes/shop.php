@@ -291,11 +291,12 @@ function ewent_apply_order( $order_id ) {
 			ewent_purge_page_cache();
 		}
 		$did = true;
-		wp_mail(
-			ewent_notify_email(),
-			'Paket gebucht: ' . ucfirst( $pack ) . ' für ' . get_the_title( $eid ),
-			"Bestellung #{$order_id}: Paket " . ucfirst( $pack ) . " für „" . get_the_title( $eid ) . "“.\n" . ( 'premium' === $pack ? "\nPremium: bitte beim Veranstalter melden und den Social-Post abstimmen.\n" : '' ) . ( 'publish' === get_post_status( $eid ) ? '' : "\nNoch nicht online: Bitte prüfen und freigeben, es ist schon bezahlt.\n" ) . "\n" . ewent_order_intern( $order ) . "\nEvent: " . admin_url( 'post.php?post=' . $eid . '&action=edit' )
-		);
+		$titel = html_entity_decode( get_the_title( $eid ), ENT_QUOTES, 'UTF-8' );
+		$todo  = 'premium' === $pack ? 'Bitte beim Veranstalter melden und den Social-Post abstimmen.' : '';
+		if ( 'publish' !== get_post_status( $eid ) ) {
+			$todo = trim( $todo . ' Das Event ist noch nicht online: Bitte prüfen und freigeben, es ist schon bezahlt.' );
+		}
+		ewent_mail_intern( $order, ucfirst( $pack ) . ' für ' . $titel, 'Event: ' . $titel, $todo, admin_url( 'post.php?post=' . $eid . '&action=edit' ) );
 	}
 	if ( $did ) {
 		$order->update_meta_data( '_ewent_applied', 1 );
