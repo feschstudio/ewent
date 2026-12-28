@@ -39,6 +39,21 @@ if ( $hid && 'ewent_event' === get_post_type( $hid ) && 'publish' === get_post_s
 	return;
 endif;
 
+/* Pakete für ein Lokal: Einstieg von der Lokal-Seite, ohne Anmeldung */
+$lid = isset( $_GET['lokalpakete'] ) ? (int) $_GET['lokalpakete'] : 0;
+if ( $lid && ewent_lok_paid_on() && 'ewent_lokal' === get_post_type( $lid ) && 'publish' === get_post_status( $lid ) ) : ?>
+<section class="khead"><div class="wrap"><a class="back" href="<?php echo esc_url( get_permalink( $lid ) ); ?>"><span aria-hidden="true">←</span> Zum Lokal</a><h1>Mehr aus deinem Eintrag machen</h1><p><?php echo esc_html( get_the_title( $lid ) ); ?></p></div></section>
+<main class="wrap konto kin"><div class="pgrid khl">
+	<?php foreach ( ewent_lok_packs() as $k => $pk ) : $bis = (string) get_post_meta( $lid, $pk['meta'], true ); $an = $bis >= wp_date( 'Y-m-d' ); ?>
+	<form class="pack" method="post"><h3><?php echo esc_html( $pk['name'] ); ?></h3><div class="price">€ <?php echo (int) $pk['price']; ?></div><small class="psub">für <?php echo esc_html( $pk['zeit'] ); ?>, inkl. 20 % USt</small><ul><?php foreach ( $pk['li'] as $li ) : ?><li><?php echo esc_html( $li ); ?></li><?php endforeach; ?></ul><?php if ( $an ) : ?><p class="note">Aktiv bis <?php echo esc_html( ewent_lok_de( $bis ) ); ?></p><?php endif; ?><button class="btn block" name="ewent_lpack" value="<?php echo esc_attr( $k ); ?>"><?php echo esc_html( $pk['name'] . ( $an ? ' verlängern' : ' wählen' ) ); ?></button></form>
+	<?php endforeach; ?></div>
+	<p class="note" style="margin-top:20px">Endet von selbst, kein Abo. Top ist als Anzeige gekennzeichnet, höchstens drei Lokale stehen gleichzeitig oben. Zeiten ändern bleibt gratis.</p>
+</main>
+	<?php
+	get_footer();
+	return;
+endif;
+
 /* Von uns eingetragenes Event ergänzen: Adresse schicken, wir bestätigen, danach geht es im Konto weiter. */
 $cid = isset( $_GET['ergaenzen'] ) ? (int) $_GET['ergaenzen'] : 0;
 if ( $cid && 'ewent_event' === get_post_type( $cid ) && 'publish' === get_post_status( $cid ) && '1' === get_post_meta( $cid, '_ew_manual', true ) ) : ?>

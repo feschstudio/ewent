@@ -12,8 +12,8 @@ $map  = 'https://www.google.com/maps/search/?api=1&query=' . rawurlencode( $name
 $mode = ewent_lok_wirt_mode();
 $day  = function ( $d, $y = false ) { return wp_date( $y ? 'j. n. Y' : 'j. n.', strtotime( $d . ' 12:00' ) ); };
 $wd   = array( 'So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa' );
-$book = $x['p'] ? $m( '_el_book' ) : '';
-$menu = $x['p'] ? $m( '_el_menu' ) : '';
+$book = $x['q'] ? $m( '_el_book' ) : '';
+$menu = $x['q'] ? $m( '_el_menu' ) : '';
 $tl   = preg_replace( '/^0/', '+43', preg_replace( '/[^\d+]/', '', $tel ) );
 $mail = $m( '_el_mail' );
 $std  = array( 2 => $m( '_el_ok' ), 1 => $m( '_el_check' ), 0 => '' )[ $x['g'] ];
@@ -40,7 +40,7 @@ get_header(); ?>
 <div id="lkst" class="hstat zu"><b>Öffnungszeiten</b><span>Alle Zeiten findest du weiter unten.</span></div>
 <?php if ( 'alt' === $mode ) : ?><p class="hinw">Dein Link ist abgelaufen. Unten bekommst du einen neuen.</p><?php endif; ?>
 <div class="hsg"><div>
-<?php if ( $x['p'] && has_post_thumbnail() ) : ?><div class="lkh"><?php the_post_thumbnail( 'large' ); ?></div><?php endif; ?>
+<?php if ( $x['q'] && has_post_thumbnail() ) : ?><div class="lkh"><?php the_post_thumbnail( 'large' ); ?></div><?php endif; ?>
 <div class="hact"><?php if ( $book ) : ?><a class="btn"<?php echo is_email( $book ) ? '' : ' target="_blank" rel="noopener"'; ?> href="<?php echo esc_url( is_email( $book ) ? 'mailto:' . $book . '?subject=' . rawurlencode( 'Reservierung' ) . '&body=' . rawurlencode( "Hallo,\n\nich möchte gerne reservieren:\n\nTag:\nUhrzeit:\nPersonen:\nName:\nTelefon:\n" ) : $book ); ?>">Reservieren</a><?php endif; ?><?php if ( $tel ) : ?><a class="btn<?php echo $book ? ' ghost' : ''; ?>" href="tel:<?php echo esc_attr( $tl ); ?>">Anrufen</a><?php endif; ?><a class="btn ghost" target="_blank" rel="noopener" href="<?php echo esc_url( $map ); ?>">Anfahrt</a></div>
 <h2>Öffnungszeiten</h2><ul class="wt"><?php foreach ( EWENT_LOK_WD as $i => $l ) : ?><li data-w="<?php echo (int) $i; ?>"><?php echo esc_html( $l ); ?><span><?php echo esc_html( ewent_lok_text( $x['w'][ $i ], true ) ); ?></span></li><?php endforeach; ?><li>An Feiertagen<span><?php echo esc_html( 'w' === $x['f'] ? 'wie gewohnt' : ( is_array( $x['f'] ) ? ewent_lok_text( $x['f'], true ) : 'bitte nachfragen' ) ); ?></span></li></ul>
 <p class="lkv<?php echo 2 === $x['g'] ? '' : ' un'; ?>"><?php echo esc_html( 2 === $x['g'] ? 'Vom Lokal bestätigt am ' . $day( $std, true ) . '.' : ( 1 === $x['g'] ? 'Von uns geprüft am ' . $day( $std, true ) . '.' : 'Noch nicht bestätigt, bitte kurz anrufen.' ) ); ?></p>
@@ -49,7 +49,7 @@ get_header(); ?>
 <h2>Feiertage und Urlaub</h2><?php if ( $sp ) : ?><ul class="zl"><?php foreach ( $sp as $s ) : ?><li><b><?php echo esc_html( $s[1] ); ?></b><span><?php echo esc_html( $s[2] ); ?></span></li><?php endforeach; ?></ul><?php else : ?><p>Derzeit ist nichts eingetragen.</p><?php endif; ?>
 <h2>Gut zu wissen</h2><dl class="hdl"><div><dt>Adresse</dt><dd><?php echo esc_html( $addr ); ?></dd></div><?php if ( $tel ) : ?><div><dt>Telefon</dt><dd><?php echo esc_html( $tel ); ?></dd></div><?php endif; ?><?php if ( $web ) : ?><div><dt>Website</dt><dd><a href="<?php echo esc_url( 'https://' . $web ); ?>" target="_blank" rel="noopener"><?php echo esc_html( $web ); ?></a></dd></div><?php endif; ?><?php if ( $menu ) : ?><div><dt>Speisekarte</dt><dd><a href="<?php echo esc_url( $menu ); ?>" target="_blank" rel="noopener">Speisekarte ansehen</a></dd></div><?php endif; ?></dl>
 <?php if ( $m( '_el_osm' ) ) : ?><p class="hznote">Zeiten teilweise von <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">©&nbsp;OpenStreetMap</a></p><?php endif; ?>
-<?php if ( ewent_lok_public() ) : ?><details class="klapp" id="lkm"<?php echo 'alt' === $mode ? ' open' : ''; ?>><summary>Das ist dein Lokal?<svg class="pf" viewBox="0 0 14 8" aria-hidden="true"><path d="M1 1l6 6 6-6"/></svg></summary><div><?php if ( is_email( $mail ) ) : ?><p>Ändere deine Zeiten selbst, gratis. Der Link geht an <b><?php echo esc_html( ewent_lok_mask( $mail ) ); ?></b>.</p><button type="button" class="btn" id="lklink">Link schicken</button><p class="hznote" style="margin:14px 0 0">Andere Adresse? <a href="mailto:info@ewent.at?subject=<?php echo rawurlencode( 'Lokal: ' . $name ); ?>">Schreib uns</a>.</p><?php else : ?><p>Schreib uns, dann bekommst du gratis einen Link zum Ändern.</p><a class="btn" href="mailto:info@ewent.at?subject=<?php echo rawurlencode( 'Lokal: ' . $name ); ?>">Schreib uns</a><?php endif; ?></div></details><?php endif; ?>
+<?php if ( ewent_lok_public() ) : ?><details class="klapp" id="lkm"<?php echo 'alt' === $mode ? ' open' : ''; ?>><summary>Das ist dein Lokal?<svg class="pf" viewBox="0 0 14 8" aria-hidden="true"><path d="M1 1l6 6 6-6"/></svg></summary><div><?php if ( is_email( $mail ) ) : ?><p>Ändere deine Zeiten selbst, gratis. Der Link geht an <b><?php echo esc_html( ewent_lok_mask( $mail ) ); ?></b>.</p><button type="button" class="btn" id="lklink">Link schicken</button><p class="hznote" style="margin:14px 0 0">Andere Adresse? <a href="mailto:info@ewent.at?subject=<?php echo rawurlencode( 'Lokal: ' . $name ); ?>">Schreib uns</a>.</p><?php else : ?><p>Schreib uns, dann bekommst du gratis einen Link zum Ändern.</p><a class="btn" href="mailto:info@ewent.at?subject=<?php echo rawurlencode( 'Lokal: ' . $name ); ?>">Schreib uns</a><?php endif; ?><?php if ( ewent_lok_paid_on() ) : ?><p class="hznote" style="margin:14px 0 0">Mit Titelbild, Speisekarte und Reservieren-Button? <a href="<?php echo esc_url( ewent_lok_pack_url( $id ) ); ?>">Pakete ansehen</a></p><?php endif; ?></div></details><?php endif; ?>
 </div></div></main>
 <?php endif; ?>
 <?php get_footer(); ?>

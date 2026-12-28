@@ -232,7 +232,9 @@ function ewent_lok_row( $id ) {
 		'sp' => array_filter( is_array( $sp ) ? $sp : array(), function ( $d ) use ( $min ) { return $d >= $min; }, ARRAY_FILTER_USE_KEY ),
 		// 2 = vom Lokal bestätigt, 1 = von uns geprüft, 0 = noch unbestätigt
 		'g'  => $ok && $ok >= $alt ? 2 : ( $chk && $chk >= $alt ? 1 : 0 ),
+		// p = Top (Platz oben), q = Titelbild, Speisekarte und Reservieren (Plus oder Top)
 		'p'  => (string) $m( '_el_paid' ) >= wp_date( 'Y-m-d' ) ? 1 : 0,
+		'q'  => ewent_lok_extras( $id ) ? 1 : 0,
 		'xy' => ewent_koord( 'l', html_entity_decode( get_the_title( $id ), ENT_QUOTES, 'UTF-8' ), (string) $m( '_el_town' ) ),
 	);
 }
@@ -490,8 +492,9 @@ add_action( 'add_meta_boxes_ewent_lokal', function () {
 		}
 		echo '<p><label><b>Einzelne Tage</b><br>Eine Zeile pro Tag: <code>31.12.2026 | 11–14</code> oder <code>31.12.2026 | zu</code>.<br><textarea name="el_sp" rows="5" class="large-text code">' . esc_textarea( $t ) . '</textarea></label></p>';
 		echo '<h3>Stand der Angaben</h3><p><label><input type="checkbox" name="el_check" value="1"' . checked( (bool) $m( '_el_check' ), true, false ) . '> <b>Von uns geprüft</b>' . ( $m( '_el_check' ) ? ' am ' . esc_html( ewent_lok_de( $m( '_el_check' ) ) ) : '' ) . '</label></p><p><label><input type="checkbox" name="el_ok" value="1"' . checked( (bool) $m( '_el_ok' ), true, false ) . '> <b>Vom Lokal bestätigt</b>' . ( $m( '_el_ok' ) ? ' am ' . esc_html( ewent_lok_de( $m( '_el_ok' ) ) ) : '' ) . '</label></p><p><label><input type="checkbox" name="el_heute" value="1"> Datum auf heute setzen</label></p><p class="description">Beides gilt drei Monate, danach steht auf der Seite wieder „bitte kurz anrufen“.</p>';
-		echo '<h3>Hervorheben (bezahlt)</h3>';
-		$in( '_el_paid', 'Hervorgehoben bis', $m( '_el_paid' ), 'Leer = nicht hervorgehoben. Hervorgehobene stehen als Anzeige oben, mit Titelbild, Speisekarte und Reservierung.', 'date' );
+		echo '<h3>Pakete</h3>';
+		$in( '_el_plus', 'Plus bis', $m( '_el_plus' ), 'Titelbild, Speisekarte und Reservierung. Wird bei einem Kauf automatisch gesetzt.', 'date' );
+		$in( '_el_paid', 'Top bis', $m( '_el_paid' ), 'Wie Plus, dazu als Anzeige oben in der Liste. Wird bei einem Kauf automatisch gesetzt.', 'date' );
 		$in( '_el_book', 'Reservierung', $m( '_el_book' ), 'Link zur Online-Buchung oder eine E-Mail-Adresse.' );
 		$in( '_el_menu', 'Speisekarte', $m( '_el_menu' ), 'Link zur Speisekarte.' );
 		if ( 'publish' === $post->post_status && ewent_lok_public() ) {
@@ -516,6 +519,7 @@ add_action( 'save_post_ewent_lokal', function ( $id ) {
 	$set( '_el_mail', sanitize_email( $s( '_el_mail' ) ) );
 	$set( '_el_mail2', sanitize_email( $s( '_el_mail2' ) ) );
 	$set( '_el_web', preg_replace( '#^https?://(www\.)?|/$#i', '', $s( '_el_web' ) ) );
+	$set( '_el_plus', ewent_heu_date( $s( '_el_plus' ) ) );
 	$set( '_el_paid', ewent_heu_date( $s( '_el_paid' ) ) );
 	$set( '_el_book', is_email( $s( '_el_book' ) ) ? sanitize_email( $s( '_el_book' ) ) : esc_url_raw( $s( '_el_book' ) ) );
 	$set( '_el_menu', esc_url_raw( $s( '_el_menu' ) ) );
@@ -729,6 +733,11 @@ function ewent_lok_wirt_data( $id ) {
 	$x['mail'] = (string) get_post_meta( $id, '_el_mail', true );
 	$x['neu'] = (string) get_post_meta( $id, '_el_mailneu', true );
 	$x['orte'] = array_map( 'array_keys', EWENT_LOK_ORTE );
+	$x['book'] = (string) get_post_meta( $id, '_el_book', true );
+	$x['menu'] = (string) get_post_meta( $id, '_el_menu', true );
+	$x['bild'] = (string) get_the_post_thumbnail_url( $id, 'large' );
+	$x['kauf'] = ewent_lok_paid_on() ? ewent_lok_pack_url( $id ) : '';
+	$x['bis']  = array( (string) get_post_meta( $id, '_el_plus', true ), (string) get_post_meta( $id, '_el_paid', true ) );
 	return $x;
 }
 
@@ -894,6 +903,27 @@ function ewent_rest_lok_save( WP_REST_Request $r ) {
 	if ( $ort !== $alt['o'] && ! in_array( $ort, array_merge( ...array_values( array_map( 'array_keys', EWENT_LOK_ORTE ) ) ), true ) ) {
 		return ewent_lok_err( 'Bitte wähl den Ort aus.' );
 	}
+	/* Titelbild, Speisekarte und Reservierung nur mit Paket. Fehlen die Felder, bleibt alles, wie es ist. */
+	$ex   = ewent_lok_extras( $id ) && array_key_exists( 'book', $p );
+	$book = trim( $str( 'book' ) );
+	$menu = trim( $str( 'menu' ) );
+	$bild = is_string( $p['bild'] ?? null ) ? $p['bild'] : '';
+	if ( $ex ) {
+		foreach ( array( 'book' => 'Reservierung', 'menu' => 'Speisekarte' ) as $k => $l ) {
+			$v = $$k;
+			if ( '' === $v || ( 'book' === $k && is_email( $v ) ) ) {
+				continue;
+			}
+			$v = preg_match( '#^https?://#i', $v ) ? $v : 'https://' . $v;
+			if ( strlen( $v ) > 300 || ! filter_var( $v, FILTER_VALIDATE_URL ) || ! strpos( (string) wp_parse_url( $v, PHP_URL_HOST ), '.' ) ) {
+				return ewent_lok_err( 'Bitte schau den Link bei „' . $l . '“ nochmal an.' );
+			}
+			$$k = esc_url_raw( $v );
+		}
+		if ( '' !== $bild && 'weg' !== $bild && ! ewent_valid_submitted_image( $bild ) ) {
+			return ewent_lok_err( 'Das Bild passt nicht (JPG, PNG oder WebP, höchstens 4 MB).' );
+		}
+	}
 	$mneu = strtolower( $mail ) !== strtolower( $malt );
 	if ( $mneu && ( ! is_email( $mail ) || ewent_disposable_mail( $mail ) ) ) {
 		return ewent_lok_err( 'Bitte gib eine gültige E-Mail an.' );
@@ -941,6 +971,21 @@ function ewent_rest_lok_save( WP_REST_Request $r ) {
 		if ( $v[0] !== (string) get_post_meta( $id, $k, true ) ) {
 			update_post_meta( $id, $k, wp_slash( $v[0] ) );
 			ewent_lok_merk( $id, $k, $v[1] . ': ' . ( $v[0] ?: 'gelöscht' ) );
+		}
+	}
+	if ( $ex ) {
+		foreach ( array( '_el_book' => array( $book, 'Reservierung' ), '_el_menu' => array( $menu, 'Speisekarte' ) ) as $k => $v ) {
+			if ( $v[0] !== (string) get_post_meta( $id, $k, true ) ) {
+				update_post_meta( $id, $k, wp_slash( $v[0] ) );
+				ewent_lok_merk( $id, $k, $v[1] . ': ' . ( $v[0] ?: 'gelöscht' ) );
+			}
+		}
+		if ( 'weg' === $bild ) {
+			delete_post_thumbnail( $id );
+			ewent_lok_merk( $id, 'bild', 'Titelbild entfernt' );
+		} elseif ( '' !== $bild ) {
+			ewent_attach_submitted_image( $id, $bild, $alt['n'] );
+			ewent_lok_merk( $id, 'bild', 'Neues Titelbild' );
 		}
 	}
 	update_post_meta( $id, '_el_w', $w );

@@ -83,6 +83,11 @@ function ewent_settings_page() {
 					<td><label><input type="checkbox" name="ewent_paid_on" value="1" <?php checked( get_option( 'ewent_paid_on', '' ), '1' ); ?>> <b>Plus und Top verkaufen</b></label><br><label><input type="checkbox" name="ewent_premium_on" value="1" <?php checked( get_option( 'ewent_premium_on', '' ), '1' ); ?>> Premium auch verkaufen (sonst steht dort „Demnächst verfügbar“)</label>
 					<p class="description"><?php echo ewent_shop_active() ? 'An: Ticket-Button und mehrtägige Events brauchen Plus, am Ende des Formulars und auf jeder Event-Seite wird Top angeboten. Events von vor dem Einschalten bleiben, wie sie sind. Aus: Startaktion, alles gratis. Vorher eine Testbestellung mit Stripe machen.' : 'WooCommerce ist nicht aktiv, deshalb wirkt der Schalter nicht.'; ?></p></td>
 				</tr>
+				<tr>
+					<th>Pakete für Lokale</th>
+					<td><label><input type="checkbox" name="ewent_lok_paid_on" value="1" <?php checked( get_option( 'ewent_lok_paid_on', '' ), '1' ); ?>> <b>Plus und Top für Lokale verkaufen</b></label>
+					<p class="description">Plus: € 49 für 1 Jahr. Top: € 19 für 1 Monat. Endet von selbst, eine Woche davor bekommt das Lokal eine Mail.</p></td>
+				</tr>
 				<?php if ( function_exists( 'ewent_newsletter_settings_rows' ) ) { ewent_newsletter_settings_rows(); } ?>
 			</table>
 			<?php submit_button(); ?>
