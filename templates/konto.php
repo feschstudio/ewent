@@ -128,7 +128,7 @@ $file = function ( $name, $id, $label ) {
 <?php if ( $loks ) : ?>
 <h2 class="kpast kfirst"><?php echo count( $loks ) > 1 ? 'Meine Lokale' : 'Mein Lokal'; ?></h2>
 <?php foreach ( $loks as $l ) : $st = ewent_lok_stand( $l->ID ); ?>
-<div class="kev klok"><div class="kl1"><span class="kpic"><?php echo ewent_lok_bild( $st['k'] ); // phpcs:ignore ?></span><span class="kt"><b><?php echo esc_html( get_the_title( $l ) ); ?></b><small><?php echo esc_html( $st['k'] . ' · ' . $st['o'] ); ?></small><small><?php echo esc_html( $st['heute'] ); ?></small></span><span class="kst<?php echo $st['ok'] ? '' : ' wait'; ?>"><?php echo esc_html( $st['stand'] ); ?></span></div><div class="nav"><a class="btn" href="<?php echo esc_url( ewent_lok_link( $l->ID, 1 ) ); ?>"><?php echo $st['ok'] ? 'Bearbeiten' : 'Zeiten prüfen'; ?></a><a class="btn ghost" href="<?php echo esc_url( get_permalink( $l ) ); ?>">Zur Seite</a></div></div>
+<div class="kev klok"><div class="kl1"><span class="kpic"><?php echo ewent_lok_bild( $st['k'] ); // phpcs:ignore ?></span><span class="kt"><b><?php echo esc_html( get_the_title( $l ) ); ?></b><small><?php echo esc_html( $st['k'] . ' · ' . $st['o'] ); ?></small><small><?php echo esc_html( $st['heute'] ); ?></small></span><span class="kst<?php echo $st['ok'] ? '' : ' wait'; ?>"><?php echo esc_html( $st['stand'] ); ?></span></div><div class="nav"><a class="btn" href="<?php echo esc_url( ewent_lok_link( $l->ID, 1 ) ); ?>"><?php echo $st['ok'] ? 'Bearbeiten' : 'Zeiten prüfen'; ?></a><a class="btn ghost" href="<?php echo esc_url( get_permalink( $l ) ); ?>">Zur Seite</a></div><?php if ( ewent_lok_paid_on() ) : $top = (string) get_post_meta( $l->ID, '_el_paid', true ) >= $today; ?><a class="kheb" href="<?php echo esc_url( ewent_lok_pack_url( $l->ID ) ); ?>"><?php if ( ewent_lok_extras( $l->ID ) ) : ?><?php echo $top ? 'Top' : 'Plus'; ?> aktiv <span>bis <?php echo esc_html( ewent_lok_de( (string) get_post_meta( $l->ID, $top ? '_el_paid' : '_el_plus', true ) ) ); ?></span><?php else : ?>Titelbild und Reservieren <span>ab € <?php echo (int) min( wp_list_pluck( ewent_lok_packs(), 'price' ) ); ?></span><?php endif; ?></a><?php endif; ?></div>
 <?php endforeach; ?>
 <div class="khd"><h2 class="kpast">Meine Events</h2><a class="btn" href="<?php echo esc_url( home_url( '/#submit' ) ); ?>">Neues Event eintragen</a></div>
 <?php endif;
@@ -156,7 +156,7 @@ foreach ( array( '' => $now, 'Vergangen' => $past ) as $group => $list ) :
 		$await = ! $live && ewent_paid_on() ? $m( '_ew_await' ) : '';
 		$state = $await ? 'Zahlung offen' : ( ! $live ? 'In Prüfung' : ( $next ? 'Online' : 'Vorbei' ) );
 		?>
-	<details class="kev"<?php echo $open === $id ? ' open' : ''; ?>>
+	<?php $hp = $live && $next && ewent_paid_on() ? ewent_highlight_packs( $id ) : array(); ?><div class="kevw<?php echo $hp ? ' mit' : ''; ?>"><details class="kev"<?php echo $open === $id ? ' open' : ''; ?>>
 		<summary><span class="kpic"><?php echo has_post_thumbnail( $id ) ? get_the_post_thumbnail( $id, 'thumbnail', array( 'alt' => '' ) ) : ewent_motif( $m( '_ew_cat' ) ); // phpcs:ignore ?></span><span class="kt"><b><?php echo esc_html( $ev->post_title ); ?></b><small><?php echo esc_html( $when ); ?></small><small><?php echo esc_html( $m( '_ew_town' ) ); ?></small></span><span class="kst<?php echo ! $live ? ' wait' : ( $next ? '' : ' over' ); ?>"><?php echo esc_html( $state . ( 'free' !== $tier ? ' · ' . $tiers[ $tier ] : '' ) ); ?></span></summary>
 		<?php if ( '1' === $m( '_ew_manual' ) ) : ?>
 		<div class="kbody"><p class="note">Dieses Event haben wir eingetragen. Änderungen schickst du uns per Mail.</p><div class="nav"><a class="btn" href="mailto:info@ewent.at?subject=<?php echo rawurlencode( 'Änderung: ' . html_entity_decode( $ev->post_title, ENT_QUOTES, 'UTF-8' ) ); ?>">Mail schreiben</a><?php if ( $live ) : ?><a class="btn ghost" href="<?php echo esc_url( get_permalink( $id ) ); ?>">Ansehen</a><?php endif; ?></div></div>
@@ -211,7 +211,7 @@ foreach ( array( '' => $now, 'Vergangen' => $past ) as $group => $list ) :
 			<?php endif; endif; ?>
 		</form>
 		<?php endif; ?>
-	</details>
+	</details><?php if ( $hp ) : ?><a class="kheb" href="<?php echo esc_url( add_query_arg( 'hervorheben', $id, ewent_account_url() ) ); ?>">Hervorheben <span><?php echo count( $hp ) > 1 ? 'ab ' : ''; ?>€ <?php echo (int) max( 0, ewent_pack_prices()[ $hp[0] ] - ewent_pack_prices()[ $tier ] ); ?></span></a><?php endif; ?></div>
 	<?php endforeach; ?>
 <?php endforeach; ?>
 </main>

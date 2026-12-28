@@ -243,7 +243,7 @@ function ewent_rest_submit( WP_REST_Request $r ) {
 		// Falls die Zahlung unterbrochen wird: Der Link führt 24 Stunden lang direkt zur Kasse.
 		ewent_mail( $mail, 'Dein Event auf ewent.: ' . $title, 'Fast fertig', "Hallo,\n\n„{$title}“ ist bei uns eingegangen. " . ( $need ? 'Nach der Zahlung geht es online.' : 'Nach der Zahlung wird es hervorgehoben.' ) . "\n\nPaket: " . ucfirst( $pack ) . ', € ' . ewent_pack_prices()[ $pack ] . " inkl. 20 % USt\nHier geht es zur Kasse (24 Stunden gültig):\n" . ewent_pay_url( $id, $pack ) . "\n\nSchon bezahlt? Dann passt alles. Bearbeiten kannst du dein Event hier:\n" . home_url( '/konto/' ), 'Zur Kasse' );
 	}
-	return rest_ensure_response( array( 'ok' => true, 'live' => $live, 'pay' => $pay ) );
+	return rest_ensure_response( array( 'ok' => true, 'live' => $live, 'pay' => $pay, 'id' => $live ? $id : 0 ) );
 }
 
 function ewent_rest_claim( WP_REST_Request $r ) {

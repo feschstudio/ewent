@@ -89,7 +89,7 @@ function liste(){var d=S.d,t=um(),hb=halbtag(d),f=feiertag(d)||hb;
   var rg=function(x){return x.km+(bei(x,d,t).n<=30?1e4:0)};
   var r=o.filter(function(x){return a.indexOf(x)<0}).map(function(x,i){return[rg(x),i,x]}).sort(function(p,q){return p[0]-q[0]||p[1]-q[1]}).map(function(p){return p[2]});
   var out='';
-  if(a.length){var C=window.EWFARBEN?window.EWFARBEN(a.map(function(y){return y.k}),TON):['b','r','n'];out+='<div class="lkas">'+a.map(function(x,i){var e=bei(x,d,t);return'<a class="lka" href="'+esc(x.u)+'">'+illu(x.k,C[i])+'<span class="lkx"><small class="anz">Anzeige</small>'+name(x)+wo(x)+'<i>'+(e.q[1]?'bis '+uhr(e.q[1])+' Uhr':'Ende offen')+'</i></span><svg class="p" viewBox="0 0 12 20" aria-hidden="true"><path d="M2 2L10 10L2 18"/></svg></a>'}).join('')+'</div>'}
+  if(a.length){var C=window.EWFARBEN?window.EWFARBEN(a.map(function(y){return y.k}),TON):['b','r','n'];out+='<div class="lkas">'+a.map(function(x,i){var e=bei(x,d,t);return'<a class="lka" href="'+esc(x.u)+'">'+illu(x.k,C[i])+'<span class="lkx"><small class="anz">Anzeige</small>'+name(x)+wo(x)+'<i>'+(e.q[1]?'bis '+uhr(e.q[1])+' Uhr':'Ende offen')+'</i></span><svg class="p" viewBox="0 0 12 20" aria-hidden="true"><path d="M2 2L10 10L2 18"/></svg></a>'}).join('')+'</div>'+(X.kauf?'<p class="auchhier"><a href="'+esc(X.kauf)+'">Auch hier stehen?</a></p>':'')}
   if(r.length)out+='<div class="hzr lkl">'+r.map(zeile).join('')+'</div>';
   /* Suche: auch wer gerade zu hat, darunter und mit der nächsten Öffnung */
   var such=S.q.trim(),zu=such?da.filter(function(x){return art(x)&&o.indexOf(x)<0}).sort(function(p,q){return treffer(p)-treffer(q)||p.km-q.km}):[];

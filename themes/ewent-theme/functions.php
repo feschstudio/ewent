@@ -3,7 +3,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'EWENT_THEME_VERSION', '0.23.1' );
+define( 'EWENT_THEME_VERSION', '0.24.0' );
 
 add_action( 'after_setup_theme', function () {
 	add_theme_support( 'title-tag' );
@@ -73,6 +73,8 @@ function ewent_theme_data() {
 			'top'  => ewent_top_titles(),
 			'paid' => function_exists( 'ewent_paid_on' ) && ewent_paid_on(),
 			'prem' => function_exists( 'ewent_packs_on' ) && in_array( 'premium', ewent_packs_on(), true ),
+			'lokp' => function_exists( 'ewent_lok_paid_on' ) && ewent_lok_paid_on() ? array_values( ewent_lok_packs() ) : array(),
+			'lokl' => (string) get_post_type_archive_link( 'ewent_lokal' ),
 			'ts'   => ( function_exists( 'ewent_turnstile_on' ) && ewent_turnstile_on() ) ? EWENT_TURNSTILE_SITE : '',
 		),
 		'events' => $events,
@@ -144,6 +146,7 @@ function ewent_lok_enqueue( $u ) {
 		$d['card'] = ewent_lok_card_data( ewent_heu_show() );
 	} elseif ( is_post_type_archive( 'ewent_lokal' ) ) {
 		$d['list'] = array_map( 'ewent_lok_js', ewent_lokale() );
+		$d['kauf'] = ewent_lok_paid_on() ? home_url( '/#lokalpakete' ) : '';
 	} elseif ( is_singular( 'ewent_lokal' ) ) {
 		$id = get_queried_object_id();
 		if ( 'ja' === ewent_lok_wirt_mode() ) {

@@ -1002,3 +1002,14 @@ details.lko p{margin:8px 0;color:var(--muted);font-size:16px;line-height:1.4}
 .woocommerce-order-received ul.order_details li strong{margin-top:4px;font-size:17px;font-weight:600;color:var(--ink)}
 .woocommerce-order-received table.shop_table,.woocommerce-order-received address{border:0!important;border-radius:var(--r)!important;background:var(--card);padding:8px 12px!important}
 .woocommerce-order-received address{padding:20px 24px!important;font-style:normal}
+/* Dezente Wege zu den Paketen */
+.auchhier{margin:10px 0 0;font-size:15px;text-align:right}
+.auchhier a{display:inline-flex;align-items:center;min-height:44px;color:var(--muted);text-underline-offset:3px}
+.leise{margin-top:18px}
+.plok{margin:44px 0 16px;font-size:26px}
+@media(min-width:700px){.pg2{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}}
+.kevw{margin-bottom:12px;border-radius:24px;background:var(--card)}
+.kevw .kev{margin:0}
+.kheb{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:50px;margin:0 20px;border-top:1px solid var(--line);color:var(--accent);font-size:16px;font-weight:600;text-decoration:none}
+.kheb span{color:var(--muted);font-weight:400}
+.kheb:hover{text-decoration:underline;text-underline-offset:3px}

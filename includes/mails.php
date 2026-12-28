@@ -163,3 +163,15 @@ function ewent_mail_intern( $order, $was, $wofuer, $todo, $url ) {
 		'Bestellung ansehen'
 	);
 }
+
+/** Shop-Mails gehen sonst nur als HTML hinaus. Eine Nur-Text-Fassung gehört dazu, Spamfilter schauen auch darauf. */
+add_action( 'phpmailer_init', function ( $m ) {
+	if ( 'text/html' !== $m->ContentType || '' !== trim( (string) $m->AltBody ) || false === strpos( $m->Body, 'ewent-logo-donau-hell.png' ) ) { // phpcs:ignore
+		return;
+	}
+	$t = preg_replace( '#<head.*?</head>#si', '', $m->Body ); // phpcs:ignore
+	$t = preg_replace( '#<a [^>]*href="(https?://[^"]+)"[^>]*>(?:\s*<img[^>]*>\s*|(.*?))</a>#si', '$2 $1', $t );
+	$t = preg_replace( '#</(p|div|tr|table)>|<br\s*/?>#i', "\n", $t );
+	$t = html_entity_decode( wp_strip_all_tags( str_replace( '</td><td', '</td> <td', $t ) ), ENT_QUOTES, 'UTF-8' );
+	$m->AltBody = trim( preg_replace( "/\n\s*\n+/", "\n\n", preg_replace( '/[ \t]+/', ' ', $t ) ) ); // phpcs:ignore
+}, 100 );
