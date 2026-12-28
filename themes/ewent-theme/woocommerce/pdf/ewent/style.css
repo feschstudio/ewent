@@ -1,0 +1,29 @@
+@font-face { font-family: 'FunnelDisplay'; font-weight: normal; src: url(<?php echo esc_url( __DIR__ ); ?>/fonts/display-500.ttf) format('truetype'); }
+@font-face { font-family: 'FunnelSans'; font-weight: normal; src: url(<?php echo esc_url( __DIR__ ); ?>/fonts/sans-400.ttf) format('truetype'); }
+@font-face { font-family: 'FunnelSans'; font-weight: bold; src: url(<?php echo esc_url( __DIR__ ); ?>/fonts/sans-600.ttf) format('truetype'); }
+@page { margin: 0; }
+body { margin: 0; color: #0B1457; background: #fff; font-family: 'FunnelSans', sans-serif; font-size: 10pt; line-height: 1.15; }
+.r { padding: 0 20mm; }
+.logo { padding-top: 16mm; }
+.logo img { width: 33mm; }
+.sky { width: 210mm; margin: 0; }
+.sky img { width: 210mm; display: block; }
+h1 { margin: 0; font-family: 'FunnelDisplay', sans-serif; font-weight: normal; font-size: 30pt; line-height: 1; letter-spacing: -1pt; }
+table { width: 100%; border-collapse: collapse; }
+td, th { padding: 0; vertical-align: top; text-align: left; font-weight: normal; }
+.kopf { margin-top: 13mm; }
+.kopf .an { width: 95mm; }
+.kopf .d td { padding-bottom: 1mm; }
+.kopf .d td.l { width: 32mm; }
+.l, .n { color: #545C8C; }
+.pos { margin-top: 15mm; }
+.pos th { padding-bottom: 2.5mm; border-bottom: 0.5mm solid #1B39E0; color: #545C8C; }
+.pos td { padding: 4mm 0; border-bottom: 0.2mm solid #C9D4F7; }
+.pos b { font-size: 11.5pt; }
+.re { text-align: right !important; white-space: nowrap; }
+.sum { width: 80mm; margin: 4mm 0 0 90mm; }
+.sum td { padding: 1mm 0; }
+.sum .g td { padding-top: 3mm; font-family: 'FunnelDisplay', sans-serif; font-size: 19pt; line-height: 1; letter-spacing: -0.5pt; }
+.bez { margin-top: 14mm; padding: 5mm 6mm; border-radius: 5mm; background: #EAF0FF; }
+.fuss { position: fixed; left: 20mm; right: 20mm; bottom: 20mm; height: 14mm; font-size: 8.5pt; line-height: 1.15; }
+.fuss td { width: 33%; color: #545C8C; }

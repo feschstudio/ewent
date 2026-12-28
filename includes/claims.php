@@ -52,7 +52,7 @@ add_action( 'admin_post_ewent_claim_decide', function () {
 		update_post_meta( $eid, '_ew_manual', '0' );
 		update_post_meta( $eid, '_ew_from_us', '1' );
 		update_post_meta( $id, '_ew_claim_state', 'bestätigt' );
-		wp_mail( $mail, 'Dein Event auf ewent.: ' . $title, "Hallo,\n\ndu kannst „{$title}“ jetzt selbst ergänzen. Dafür meldest du dich hier mit deiner E-Mail an (du bekommst einen Link, ein Passwort brauchst du nicht):\n\n" . home_url( '/konto/' ) . "\n\newent. by fesch." );
+		ewent_mail( $mail, 'Dein Event auf ewent.: ' . $title, 'Du kannst loslegen', "Hallo,\n\ndu kannst „{$title}“ jetzt selbst ergänzen. Dafür meldest du dich hier mit deiner E-Mail an (du bekommst einen Link, ein Passwort brauchst du nicht):\n\n" . home_url( '/konto/' ), 'Anmelden' );
 	} elseif ( 'reject' === $do ) {
 		update_post_meta( $id, '_ew_claim_state', 'abgelehnt' );
 	}

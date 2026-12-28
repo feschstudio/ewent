@@ -996,3 +996,9 @@ details.lko p{margin:8px 0;color:var(--muted);font-size:16px;line-height:1.4}
 .wc-block-checkout .wc-block-components-button.wc-block-components-checkout-place-order-button:hover{background:var(--accent-dark)}
 .wc-block-components-text-input input,.wc-blocks-components-select .wc-blocks-components-select__container{border-radius:14px!important}
 .woocommerce-order-received .page h2{margin:36px 0 14px;font-size:26px}
+.woocommerce-order-received ul.order_details{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:16px;margin:24px 0 0;padding:22px 24px;border-radius:var(--r);background:var(--card);list-style:none}
+.woocommerce-order-received ul.order_details::before,.woocommerce-order-received ul.order_details::after{display:none}
+.woocommerce-order-received ul.order_details li{float:none;margin:0;padding:0;border:0;font-size:14px;text-transform:none;color:var(--muted)}
+.woocommerce-order-received ul.order_details li strong{margin-top:4px;font-size:17px;font-weight:600;color:var(--ink)}
+.woocommerce-order-received table.shop_table,.woocommerce-order-received address{border:0!important;border-radius:var(--r)!important;background:var(--card);padding:8px 12px!important}
+.woocommerce-order-received address{padding:20px 24px!important;font-style:normal}

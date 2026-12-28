@@ -670,13 +670,13 @@ function ewent_lok_mail_neu( $id, $neu ) {
 		return false;
 	}
 	$exp = time() + 3 * DAY_IN_SECONDS;
-	if ( ! wp_mail( $neu, 'Neue E-Mail bestätigen: ' . $name, "Hallo,\n\ndiese Adresse soll ab jetzt für „{$name}“ auf ewent.at gelten. Tippe zum Bestätigen auf den Link:\n\n" . add_query_arg( 'mailneu', $exp . '-' . ewent_lok_mailsig( $id, $exp, $neu ), get_permalink( $id ) ) . "\n\nEr gilt drei Tage. Bis dahin bleibt die bisherige Adresse.\n\nDu hast das nicht angefordert? Dann lösch diese Mail einfach, es ändert sich nichts.\n\newent. by fesch." ) ) {
+	if ( ! ewent_mail( $neu, 'Neue E-Mail bestätigen: ' . $name, 'Neue E-Mail bestätigen', "Hallo,\n\ndiese Adresse soll ab jetzt für „{$name}“ auf ewent.at gelten. Tippe zum Bestätigen auf den Link:\n\n" . add_query_arg( 'mailneu', $exp . '-' . ewent_lok_mailsig( $id, $exp, $neu ), get_permalink( $id ) ) . "\n\nEr gilt drei Tage. Bis dahin bleibt die bisherige Adresse.\n\nDu hast das nicht angefordert? Dann lösch diese Mail einfach, es ändert sich nichts.", 'E-Mail bestätigen' ) ) {
 		return false;
 	}
 	set_transient( 'ewent_lok_mailneu_' . $id, $n + 1, DAY_IN_SECONDS );
 	update_post_meta( $id, '_el_mailneu', $neu );
 	if ( is_email( $alt ) ) {
-		wp_mail( $alt, 'E-Mail wird geändert: ' . $name, "Hallo,\n\nfür „{$name}“ auf ewent.at wurde eine neue E-Mail eingetragen: {$neu}\n\nSie gilt, sobald sie dort bestätigt wird. Warst du das nicht? Dann schreib uns bitte gleich an info@ewent.at.\n\newent. by fesch." );
+		ewent_mail( $alt, 'E-Mail wird geändert: ' . $name, 'E-Mail wird geändert', "Hallo,\n\nfür „{$name}“ auf ewent.at wurde eine neue E-Mail eingetragen: {$neu}\n\nSie gilt, sobald sie dort bestätigt wird. Warst du das nicht? Dann schreib uns bitte gleich an info@ewent.at." );
 	}
 	return true;
 }
@@ -776,7 +776,7 @@ function ewent_rest_lok_link( WP_REST_Request $r ) {
 		return ewent_lok_err( 'Heute haben wir schon mehrere Links geschickt. Schau bitte auch im Spam nach oder schreib an info@ewent.at.', 429 );
 	}
 	$name = html_entity_decode( get_the_title( $id ), ENT_QUOTES, 'UTF-8' );
-	$sent = wp_mail( $mail, 'Deine Öffnungszeiten auf ewent.', "Hallo,\n\nmit diesem Link bearbeitest du die Öffnungszeiten von „{$name}“ auf ewent.at. Du brauchst kein Passwort:\n\n" . ewent_lok_link( $id, 7 ) . "\n\nDer Link gilt 7 Tage. Änderungen sind sofort online.\n\nMachst du auch Events? In deinem Konto siehst du alles zusammen: " . ewent_account_url() . "\n\nDu hast das nicht angefordert? Dann kannst du diese Mail einfach löschen, es ändert sich nichts.\n\newent. ist der Veranstaltungskalender für die Region Krems.\ninfo@ewent.at" );
+	$sent = ewent_mail( $mail, 'Deine Öffnungszeiten auf ewent.', 'Deine Öffnungszeiten', "Hallo,\n\nmit diesem Link bearbeitest du die Öffnungszeiten von „{$name}“ auf ewent.at. Du brauchst kein Passwort:\n\n" . ewent_lok_link( $id, 7 ) . "\n\nDer Link gilt 7 Tage. Änderungen sind sofort online.\n\nMachst du auch Events? In deinem Konto siehst du alles zusammen: " . ewent_account_url() . "\n\nDu hast das nicht angefordert? Dann kannst du diese Mail einfach löschen, es ändert sich nichts.\n\newent. ist der Veranstaltungskalender für die Region Krems.", 'Zeiten bearbeiten' );
 	if ( ! $sent ) {
 		return ewent_lok_err( 'Die Mail ging leider nicht hinaus. Bitte versuch es später nochmal.', 500 );
 	}

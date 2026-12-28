@@ -109,7 +109,7 @@ add_action( 'rest_api_init', function () {
 				$token = wp_generate_password( 40, false, false );
 				set_transient( 'ewent_tok_' . hash( 'sha256', $token ), $mail, 15 * MINUTE_IN_SECONDS );
 				$url = add_query_arg( 'ewent_login', $token, ewent_account_url() );
-				wp_mail( $mail, 'Dein Login bei ewent.', "Hallo,\n\nmit diesem Link meldest du dich bei ewent. an (gilt 15 Minuten, nur einmal verwendbar):\n\n{$url}\n\nWenn du das nicht angefordert hast, kannst du diese Mail ignorieren.\n\newent. by fesch." );
+				ewent_mail( $mail, 'Dein Login bei ewent.', 'Dein Login', "Hallo,\n\nmit diesem Link meldest du dich bei ewent. an (gilt 15 Minuten, nur einmal verwendbar):\n\n{$url}\n\nWenn du das nicht angefordert hast, kannst du diese Mail ignorieren.", 'Anmelden' );
 			}
 			return rest_ensure_response( array( 'ok' => true ) );
 		},
