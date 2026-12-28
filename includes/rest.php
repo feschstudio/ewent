@@ -147,6 +147,9 @@ function ewent_rest_submit( WP_REST_Request $r ) {
 	}
 	$pack = sanitize_text_field( $p['pack'] ?? 'free' );
 	$pack = in_array( $pack, array( 'free', 'plus', 'top', 'premium' ), true ) ? $pack : 'free';
+	if ( 'premium' === $pack && ! in_array( 'premium', ewent_packs_on(), true ) ) {
+		$pack = 'free'; // wird gerade nicht verkauft
+	}
 	$tier = 'free'; // das Paket kommt erst mit der Zahlung
 	$paid = ewent_paid_on();
 	if ( ! $paid ) {

@@ -26,7 +26,7 @@
     {id:'free',name:'Gratis',price:0,live:1,desc:PAID?'':'Startaktion: inklusive Ticket-Link und mehrtägigen Events.',from:'Höhepunkte',items:['Eintrag in der Liste','Eigene Event-Seite','Teilen, Kalender und Karte','Bearbeiten im Kundenkonto']},
     {id:'plus',name:'Plus',price:19,live:PAID,from:'Alles vom Gratis-Eintrag',items:['Ticket-Button zu deinem Ticket- oder Anmelde-Link','Mehrtägige Events']},
     {id:'top',name:'Top',price:49,hot:1,live:PAID,from:'Alles aus Plus',items:['Hervorgehoben in der Liste','Top-Platzierung Startseite']},
-    {id:'premium',name:'Premium',price:89,live:PAID,from:'Alles aus Top',items:['Newsletter-Erwähnung','Social-Post von ewent.','Wir melden uns persönlich und besprechen die Inhalte mit dir']}
+    {id:'premium',name:'Premium',price:89,live:PAID&&!!C.prem,from:'Alles aus Top',items:['Newsletter-Erwähnung','Social-Post von ewent.','Wir melden uns persönlich und besprechen die Inhalte mit dir']}
   ];
 
 
@@ -257,7 +257,7 @@
       (e.link?'<a class="btn block" target="_blank" rel="noopener nofollow" href="'+esc(e.link)+'">Tickets / Anmeldung</a>':'')+
       '<div class="dact"><button class="btn ghost" id="d_share" type="button">Teilen</button><a class="btn ghost" id="d_cal" data-kal rel="nofollow" href="'+esc((e.url||'')+((e.url||'').indexOf('?')<0?'?':'&')+'kalender='+iso(e.date)+'-'+(e.t||'00:00').replace(':',''))+'">Kalender</a><a class="btn ghost" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(e.place+', '+e.town)+'">Anfahrt</a></div>'+
       (more.length?'<div class="agrp"><span class="label">Mehr von '+esc(e.org)+'</span>'+more.map(function(x,i){return '<button class="wk" data-mi="'+x.i+'"><span class="wkpic art c-'+farben(more.map(kind),TONE)[i]+'" style="background:var(--bg)"><svg viewBox="90 10 166 165" aria-hidden="true"><path d="'+MOTIF[kind(x)]+'"/></svg></span><span><b>'+esc(x.title)+'</b><small>'+short(x.date)+' · '+x.t+' Uhr</small></span></button>'}).join('')+'</div>':'')+
-      (e.tier!=='premium'?'<div class="mine"><p><b>Du willst dieses Event hervorheben?</b>Mit Top oder Premium sehen es mehr Leute.</p><a class="btn ghost" href="/konto/?hervorheben='+(+e.id)+'">Hier mehr</a></div>':'')+
+      (e.tier!=='premium'&&(e.tier!=='top'||C.prem)?'<div class="mine"><p><b>Du willst dieses Event hervorheben?</b>Mit Top'+(C.prem?' oder Premium':'')+' sehen es mehr Leute.</p><a class="btn ghost" href="/konto/?hervorheben='+(+e.id)+'">Hier mehr</a></div>':'')+
       '<p class="small">'+(e.image&&(e.credit||e.org)?'Bild: © '+esc(e.credit||e.org)+'. ':'')+'Angaben ohne Gewähr, im Zweifel gilt die Auskunft vom Veranstalter.</p></div>';
     $('#dx').onclick=function(){closeScrim('#detailScrim')};
     var shareIc=$('#d_shareic');$('#d_share').onclick=shareIc.onclick=function(){var b=this,txt=e.title+' · '+lbl(e.date);if(navigator.share){navigator.share({url:e.url||location.href}).catch(function(){})}else{try{navigator.clipboard.writeText(txt+' '+(e.url||location.href))}catch(x){}if(b.id==='d_share'){b.textContent='Kopiert';setTimeout(function(){b.textContent='Teilen'},1600)}}};
@@ -266,14 +266,14 @@
   }
 
   function packHTML(p){
-    return '<div class="pack'+(p.hot?' hot':'')+(p.live?'':' soon')+'"><div class="row"><h3>'+p.name+'</h3>'+(p.hot&&p.live?'<span class="badge">Beliebt</span>':'')+'</div>'+
+    return '<div class="pack'+(p.hot?' hot':'')+(p.live?'':' soon')+'"><div class="row"><h3>'+p.name+'</h3>'+(p.hot&&p.live?'<span class="badge">Empfohlen</span>':'')+'</div>'+
       '<div class="price">'+'€ '+p.price+'</div><small class="psub">'+'pro Event'+'</small>'+(p.desc?'<p class="pdesc">'+esc(p.desc)+'</p>':'')+'<div class="from"><span>'+p.from+'</span></div><ul>'+p.items.map(function(i){return '<li>'+esc(i)+'</li>'}).join('')+'</ul>'+
       (!p.live?'<button class="btn ghost block" disabled>Demnächst verfügbar</button>':'<button class="btn ghost block" data-pack="'+p.id+'">'+(p.price?p.name+' wählen':'Gratis eintragen')+'</button>')+'</div>';
   }
   /* Gratis braucht keine eigene Box: Was immer dabei ist, steht als Zeile über den Paketen. */
   (function(){var g=PACKS[0],b=$('#packGrid');b.insertAdjacentHTML('beforebegin','<div class="pfree"><h3>Gratis immer dabei</h3><ul>'+g.items.map(function(i){return '<li>'+esc(i)+'</li>'}).join('')+'</ul>'+(g.desc?'<p>Zum Start auch gratis: Ticket-Link und mehrtägige Events.</p>':'')+'</div>');b.innerHTML=PACKS.slice(1).map(packHTML).join('');
     /* Am Handy steht nur Name und Preis da, der Rest klappt beim Antippen auf */
-    [].forEach.call(b.querySelectorAll('.pack'),function(k,i){var p=PACKS[i+1];k.classList.add('kl');k.insertAdjacentHTML('afterbegin','<button type="button" class="auf" aria-expanded="false"><b>'+p.name+'</b><span>€ '+p.price+' pro Event</span><svg class="pf" viewBox="0 0 14 8" aria-hidden="true"><path d="M1 1l6 6 6-6"/></svg></button>');
+    [].forEach.call(b.querySelectorAll('.pack'),function(k,i){var p=PACKS[i+1];k.classList.add('kl');k.insertAdjacentHTML('afterbegin','<button type="button" class="auf" aria-expanded="false"><b>'+p.name+'</b><span>'+(PAID&&!p.live?'Demnächst':'€ '+p.price+' pro Event')+'</span><svg class="pf" viewBox="0 0 14 8" aria-hidden="true"><path d="M1 1l6 6 6-6"/></svg></button>');
       k.firstChild.onclick=function(){this.setAttribute('aria-expanded',k.classList.toggle('offen'))}})})();
 
   /* Eintragen: eine Frage pro Schritt, am Ende ein Überblick */
@@ -285,7 +285,7 @@
   function paket(){if(!PAID)form.pack='free';else if(braucht().length){if(form.pack==='free')form.pack='plus'}else if(form.pack==='plus')form.pack='free'}
   function openSubmit(pack){
     if(!form||step==='done'){form={title:'',date:'',time:'',place:'',town:'',cat:'',tend:'',desc:'',price:'',paid:null,link:'',org:'',credit:'',mail:'',tel:'',pack:'free',img:'',fly:'',until:''};step=ST[0]}
-    if(pack&&PAID&&pk(pack))form.pack=pack;back2='';renderForm();openScrim('#submitScrim');window.ewentTrack&&ewentTrack('submit_start')}
+    if(pack&&PAID&&pk(pack)&&pk(pack).live)form.pack=pack;back2='';renderForm();openScrim('#submitScrim');window.ewentTrack&&ewentTrack('submit_start')}
   function pFmt(r){r=(r||'').replace(/[^\d,]/g,'');return !r||/^0+(,0*)?$/.test(r)?'Frei':'€ '+r}
   document.addEventListener('input',function(ev){var t=ev.target;if(t.classList&&t.classList.contains('pin')){var v=t.value.replace(/[.]/g,',').replace(/[^\d,]/g,'');var i=v.indexOf(',');if(i>=0)v=v.slice(0,i+1)+v.slice(i+1).replace(/,/g,'').slice(0,2);t.value=v}});
   function val(id){var el=$('#'+id);return el?el.value.trim():''}
@@ -335,7 +335,7 @@
   function pic1(key,t){return '<div class="uplp"><img src="'+form[key]+'" alt="Vorschau"><b>'+t+'</b><button type="button" class="btn ghost" data-rm="'+key+'">Entfernen</button></div>'}
   var Q={
     /* Verkauf am Schluss: Pflicht nur mit Ticket-Button oder mehreren Tagen, sonst ein Angebot. */
-    pack:function(){paket();var n=braucht(),L=n.length?['plus','top','premium']:['free','top','premium'],T={free:'Normaler Eintrag, alles Wichtige ist drin.',plus:'Mit '+n.join(' und ').replace('mehrere Tage','mehreren Tagen')+'.',top:'Ganz oben auf der Startseite und in der Liste hervorgehoben.',premium:'Wie Top, dazu Newsletter und Social-Post von ewent.'};
+    pack:function(){paket();var n=braucht(),L=(n.length?['plus','top','premium']:['free','top','premium']).filter(function(id){return pk(id).live}),T={free:'Normaler Eintrag, alles Wichtige ist drin.',plus:'Mit '+n.join(' und ').replace('mehrere Tage','mehreren Tagen')+'.',top:'Ganz oben auf der Startseite und in der Liste hervorgehoben.',premium:'Wie Top, dazu Newsletter und Social-Post von ewent.'};
       return [n.length?'Dein Event braucht Plus':'Soll dein Event herausstechen?',(n.length?'<p class="note">'+(n.length>1?'Mehrere Tage und Ticket-Button gibt':n[0]==='Ticket-Button'?'Den Ticket-Button gibt':'Mehrtägige Events gibt')+' es ab Plus. Du zahlst einmal pro Event.</p>':'<p class="note">Gratis passt immer. Mit Top sehen es mehr Leute.</p>')+
       '<div class="opt">'+L.map(function(id){var p=pk(id);return '<button type="button" data-p="'+id+'" aria-pressed="'+(form.pack===id)+'"><span><b>'+p.name+'</b><small>'+T[id]+'</small></span><span class="p">'+(p.price?'€ '+p.price:'€ 0')+'</span></button>'}).join('')+'</div>'+
       (n.length?'<button type="button" class="qplus" data-gratis><i aria-hidden="true">×</i><span>Doch gratis eintragen<small>'+(form.until?'Dann nur am '+fmtD(form.date):'')+(form.until&&form.link?' und ohne':form.link?'Dann ohne':'')+(form.link?' Ticket-Button':'')+'</small></span></button>':'')+'<p class="note">Preise pro Event, inkl. 20 % USt.</p>']},

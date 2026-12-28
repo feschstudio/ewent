@@ -28,7 +28,8 @@ if ( $hid && 'ewent_event' === get_post_type( $hid ) && 'publish' === get_post_s
 	?>
 <section class="khead"><div class="wrap"><a class="back" href="<?php echo esc_url( get_permalink( $hid ) ); ?>"><span aria-hidden="true">←</span> Zum Event</a><h1>Heb dein Event hervor</h1><p><?php echo esc_html( get_the_title( $hid ) ); ?></p></div></section>
 <main class="wrap konto kin"><div class="pgrid khl">
-	<?php foreach ( $what as $k => $li ) : if ( ewent_pack_rank( $k ) <= ewent_pack_rank( $cur ) ) { continue; } ?>
+	<?php $hp = ewent_highlight_packs( $hid ); if ( ! $hp ) : ?><p>Dein Event ist schon hervorgehoben. Mehr geht gerade nicht.</p><?php endif; ?>
+	<?php foreach ( $what as $k => $li ) : if ( ! in_array( $k, $hp, true ) ) { continue; } ?>
 	<?php $anfrage = 'mailto:info@ewent.at?subject=' . rawurlencode( $tiers[ $k ] . ' für: ' . html_entity_decode( get_the_title( $hid ), ENT_QUOTES, 'UTF-8' ) ) . '&body=' . rawurlencode( "Hallo ewent.,\n\nich möchte dieses Event mit " . $tiers[ $k ] . " hervorheben:\n" . get_permalink( $hid ) . "\n\nName:\nRechnungsadresse:\n" ); ?><form class="pack" method="post"><h3><?php echo esc_html( $tiers[ $k ] ); ?></h3><div class="price">€ <?php echo (int) max( 0, $pr[ $k ] - $pr[ $cur ] ); ?></div><small class="psub">pro Event, inkl. 20 % USt</small><ul><?php foreach ( $li as $x ) : ?><li><?php echo esc_html( $x ); ?></li><?php endforeach; ?></ul><?php if ( ewent_paid_on() ) : ?><button class="btn block" name="ewent_hl" value="<?php echo esc_attr( $k ); ?>"><?php echo esc_html( $tiers[ $k ] ); ?> wählen</button><?php else : ?><a class="btn block" href="<?php echo esc_attr( $anfrage ); ?>"><?php echo esc_html( $tiers[ $k ] ); ?> anfragen</a><?php endif; ?></form>
 	<?php endforeach; ?></div>
 	<p class="note" style="margin-top:20px">Hervorgehobene Events sind als Anzeige gekennzeichnet. <?php echo ewent_paid_on() ? 'Bezahlen kannst du an der Kasse.' : 'Schick uns einfach die Anfrage per Mail, wir melden uns bei dir.'; ?> Nur etwas ändern? <a href="<?php echo esc_url( ewent_account_url() ); ?>">Hier anmelden</a>.</p>
@@ -183,7 +184,7 @@ foreach ( array( '' => $now, 'Vergangen' => $past ) as $group => $list ) :
 				$pr    = ewent_pack_prices();
 				$offer = array();
 				foreach ( $names as $k => $nm ) {
-					if ( ewent_pack_rank( $k ) > ewent_pack_rank( $tier ) ) {
+					if ( in_array( $k, ewent_packs_on(), true ) && ewent_pack_rank( $k ) > ewent_pack_rank( $tier ) ) {
 						$offer[ $k ] = $nm . ' · € ' . max( 0, $pr[ $k ] - $pr[ $tier ] );
 					}
 				}

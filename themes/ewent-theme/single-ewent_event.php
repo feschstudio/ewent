@@ -64,8 +64,8 @@ while ( have_posts() ) :
   <?php if ( ! $over && 'premium' !== $tier ) :
 	$ours = '1' === $m( '_ew_manual' );
 	$mine = $ours ? add_query_arg( 'ergaenzen', $id, home_url( '/konto/' ) ) : home_url( '/konto/' ); ?>
-  <details class="klapp"><summary>Das ist dein Event?<svg class="pf" viewBox="0 0 14 8" aria-hidden="true"><path d="M1 1l6 6 6-6"/></svg></summary><div><p>Ergänze den Eintrag oder heb ihn hervor, damit ihn mehr Leute sehen.</p>
-	<div class="nav"><a class="btn" href="<?php echo esc_url( add_query_arg( 'hervorheben', $id, home_url( '/konto/' ) ) ); ?>">Hier mehr</a><a class="btn ghost" href="<?php echo esc_url( $mine ); ?>">Ergänzen</a></div></div></details>
+  <details class="klapp"><summary>Das ist dein Event?<svg class="pf" viewBox="0 0 14 8" aria-hidden="true"><path d="M1 1l6 6 6-6"/></svg></summary><div><p><?php echo ewent_highlight_packs( $id ) ? 'Ergänze den Eintrag oder heb ihn hervor, damit ihn mehr Leute sehen.' : 'Hier kannst du den Eintrag ergänzen.'; ?></p>
+	<div class="nav"><?php if ( ewent_highlight_packs( $id ) ) : ?><a class="btn" href="<?php echo esc_url( add_query_arg( 'hervorheben', $id, home_url( '/konto/' ) ) ); ?>">Hier mehr</a><?php endif; ?><a class="btn ghost" href="<?php echo esc_url( $mine ); ?>">Ergänzen</a></div></div></details>
   <?php endif; ?>
   <p class="small">Angaben ohne Gewähr, im Zweifel gilt die Auskunft vom Veranstalter.</p>
 </main>

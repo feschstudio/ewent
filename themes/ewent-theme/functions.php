@@ -3,7 +3,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'EWENT_THEME_VERSION', '0.20.2' );
+define( 'EWENT_THEME_VERSION', '0.21.0' );
 
 add_action( 'after_setup_theme', function () {
 	add_theme_support( 'title-tag' );
@@ -72,6 +72,7 @@ function ewent_theme_data() {
 			'bald' => array_values( ewent_regions_bald() ),
 			'top'  => ewent_top_titles(),
 			'paid' => function_exists( 'ewent_paid_on' ) && ewent_paid_on(),
+			'prem' => function_exists( 'ewent_packs_on' ) && in_array( 'premium', ewent_packs_on(), true ),
 			'ts'   => ( function_exists( 'ewent_turnstile_on' ) && ewent_turnstile_on() ) ? EWENT_TURNSTILE_SITE : '',
 		),
 		'events' => $events,
