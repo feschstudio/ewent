@@ -150,7 +150,7 @@ function ewent_lok_apply_order( $order_id ) {
 		if ( is_email( $mail ) ) {
 			ewent_mail( $mail, $pk['name'] . ' für ' . $name . ' ist aktiv', $pk['name'] . ' ist aktiv', "Hallo,\n\n{$pk['name']} für „{$name}“ ist bis " . ewent_lok_de( $bis ) . " aktiv.\n\nTitelbild, Speisekarte und Reservierung trägst du hier ein (Link gilt 30 Tage):\n" . ewent_lok_link( $id, 30 ) . "\n\nEs verlängert sich nichts von selbst.", 'Jetzt eintragen' );
 		}
-		wp_mail( ewent_notify_email(), 'Paket gebucht: ' . $pk['name'] . ' für ' . $name, "Bestellung #{$order_id}: {$pk['name']} für „{$name}“, aktiv bis " . ewent_lok_de( $bis ) . ".\n" . ( is_email( $mail ) ? '' : "\nKeine E-Mail hinterlegt: Bitte dem Lokal den Link zum Bearbeiten schicken (" . $order->get_billing_email() . ").\n" ) . "\n" . admin_url( 'post.php?post=' . $id . '&action=edit' ) );
+		wp_mail( ewent_notify_email(), 'Paket gebucht: ' . $pk['name'] . ' für ' . $name, "Bestellung #{$order_id}: {$pk['name']} für „{$name}“, aktiv bis " . ewent_lok_de( $bis ) . ".\n" . ( is_email( $mail ) ? '' : "\nKeine E-Mail hinterlegt: Bitte dem Lokal den Link zum Bearbeiten schicken (" . $order->get_billing_email() . ").\n" ) . "\n" . ewent_order_intern( $order ) . "\nLokal: " . admin_url( 'post.php?post=' . $id . '&action=edit' ) );
 	}
 	if ( $did ) {
 		$order->update_meta_data( '_ewent_lapplied', 1 );

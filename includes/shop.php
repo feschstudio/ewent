@@ -294,7 +294,7 @@ function ewent_apply_order( $order_id ) {
 		wp_mail(
 			ewent_notify_email(),
 			'Paket gebucht: ' . ucfirst( $pack ) . ' für ' . get_the_title( $eid ),
-			"Bestellung #{$order_id}: Paket " . ucfirst( $pack ) . " für „" . get_the_title( $eid ) . "“.\n" . ( 'premium' === $pack ? "\nPremium: bitte beim Veranstalter melden und den Social-Post abstimmen.\n" : '' ) . ( 'publish' === get_post_status( $eid ) ? '' : "\nNoch nicht online: Bitte prüfen und freigeben, es ist schon bezahlt.\n" ) . "\nEvent: " . admin_url( 'post.php?post=' . $eid . '&action=edit' )
+			"Bestellung #{$order_id}: Paket " . ucfirst( $pack ) . " für „" . get_the_title( $eid ) . "“.\n" . ( 'premium' === $pack ? "\nPremium: bitte beim Veranstalter melden und den Social-Post abstimmen.\n" : '' ) . ( 'publish' === get_post_status( $eid ) ? '' : "\nNoch nicht online: Bitte prüfen und freigeben, es ist schon bezahlt.\n" ) . "\n" . ewent_order_intern( $order ) . "\nEvent: " . admin_url( 'post.php?post=' . $eid . '&action=edit' )
 		);
 	}
 	if ( $did ) {

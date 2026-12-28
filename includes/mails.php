@@ -145,3 +145,11 @@ add_filter( 'woocommerce_thankyou_order_received_text', function ( $t, $order ) 
 add_filter( 'wpo_wcpdf_filename', function ( $n ) {
 	return preg_replace( '/^invoices?-/', 'Rechnung-', (string) $n );
 } );
+
+/** Eine Buchung = eine Mail an ewent.: Die Standard-Mail „Neue Bestellung“ von WooCommerce entfällt, die Eckdaten stehen in „Paket gebucht“. */
+add_filter( 'woocommerce_email_enabled_new_order', '__return_false' );
+function ewent_order_intern( $order ) {
+	return 'Betrag: € ' . number_format( (float) $order->get_total(), 2, ',', '.' ) . ', ' . $order->get_payment_method_title()
+		. "\nKunde: " . trim( ( $order->get_billing_company() ? $order->get_billing_company() . ', ' : '' ) . $order->get_formatted_billing_full_name() ) . ', ' . $order->get_billing_email()
+		. "\nBestellung: " . $order->get_edit_order_url();
+}
