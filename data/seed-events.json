@@ -2872,5 +2872,119 @@
   "price": "Preis laut Veranstalter",
   "org": "Landjugend Gedersdorf",
   "desc": "Die Landjugend Gedersdorf lädt zum Neujahrsempfang nach Theiß."
+ },
+ {
+  "title": "Prickelnde Wei(h)nachten",
+  "dates": [
+   [
+    "2026-12-28",
+    "10:00"
+   ],
+   [
+    "2026-12-29",
+    "10:00"
+   ],
+   [
+    "2026-12-30",
+    "10:00"
+   ],
+   [
+    "2026-12-31",
+    "10:00"
+   ],
+   [
+    "2027-01-01",
+    "10:00"
+   ],
+   [
+    "2027-01-02",
+    "10:00"
+   ],
+   [
+    "2027-01-03",
+    "10:00"
+   ],
+   [
+    "2027-01-04",
+    "10:00"
+   ],
+   [
+    "2027-01-05",
+    "10:00"
+   ],
+   [
+    "2027-01-06",
+    "10:00"
+   ],
+   [
+    "2027-01-07",
+    "10:00"
+   ],
+   [
+    "2027-01-08",
+    "10:00"
+   ],
+   [
+    "2027-01-09",
+    "10:00"
+   ],
+   [
+    "2027-01-10",
+    "10:00"
+   ]
+  ],
+  "place": "Steininger Loisium Weinwelt, Loisium Allee 1",
+  "town": "Langenlois",
+  "cat": "Wein",
+  "price": "€ 17,50",
+  "org": "Steininger Loisium Weinwelt",
+  "desc": "Weihnachtlich geschmückter Kellerrundgang mit Lichtobjekten, winterlicher Inszenierung im Gärdom und Wintergetränken in der Vinothek. Kinder 7–14 Jahre € 9, unter 7 gratis.",
+  "credit": "© Steininger Weinwelt",
+  "image": "images/prickelnde-weihnachten-loisium.jpg"
+ },
+ {
+  "title": "Steakhouse Clubbing – große Jubiläumsfeier",
+  "dates": [
+   [
+    "2027-01-05",
+    "20:15"
+   ]
+  ],
+  "place": "Beef & Burger, St. Pöltner Straße 12",
+  "town": "Herzogenburg",
+  "cat": "Musik",
+  "price": "Preis laut Veranstalter",
+  "org": "Beef & Burger Herzogenburg",
+  "desc": "Das Beef & Burger feiert den sechsten Geburtstag mit einem Clubbing ab 18 Jahren. DJ Beathunter legt auf."
+ },
+ {
+  "title": "Kindermaskenball Ossarn",
+  "dates": [
+   [
+    "2027-02-06",
+    "14:00"
+   ]
+  ],
+  "place": "FF-Haus Ossarn, Ossarner Hauptstraße 31",
+  "town": "Herzogenburg",
+  "cat": "Familie",
+  "price": "Preis laut Veranstalter",
+  "org": "FF Ossarn",
+  "desc": "Faschingsnachmittag für Kinder im Feuerwehrhaus Ossarn."
+ },
+ {
+  "title": "Pensionistenball",
+  "dates": [
+   [
+    "2027-02-08",
+    "14:00"
+   ]
+  ],
+  "place": "Volksheim, Auring 29",
+  "town": "Herzogenburg",
+  "cat": "Kultur",
+  "price": "Freiwillige Spende",
+  "org": "Stadtgemeinde Herzogenburg (Kalendereintrag)",
+  "desc": "Tanznachmittag mit Livemusik von The Spotlights."
  }
 ]
