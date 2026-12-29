@@ -348,6 +348,13 @@ function ewent_seo_meta() {
 }
 add_action( 'wp_head', 'ewent_seo_meta', 2 );
 
+/** Google Search Console: Bestätigung der Inhaberschaft (nur auf der Startseite nötig). */
+add_action( 'wp_head', function () {
+	if ( is_front_page() ) {
+		echo '<meta name="google-site-verification" content="HVAy-hizdppBXXr9bbDUJBaIyv0ItmBfLhfPemG0q40" />' . "\n";
+	}
+}, 1 );
+
 /** Benutzernamen nicht öffentlich zeigen: keine Autoren in der Sitemap, Autorenseiten und ?author=1 enden in „nicht gefunden“. */
 add_filter( 'wp_sitemaps_add_provider', function ( $provider, $name ) {
 	return 'users' === $name ? false : $provider;

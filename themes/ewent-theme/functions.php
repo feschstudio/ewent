@@ -3,7 +3,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'EWENT_THEME_VERSION', '0.24.6' );
+define( 'EWENT_THEME_VERSION', '0.24.7' );
 
 add_action( 'after_setup_theme', function () {
 	add_theme_support( 'title-tag' );
