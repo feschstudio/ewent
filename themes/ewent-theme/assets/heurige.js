@@ -26,7 +26,7 @@ function zeit(z,d){if(!z)return'';var N={Mo:1,Di:2,Mi:3,Do:4,Fr:5,Sa:6,So:0},w=w
     var days=[];if(m[1].indexOf('–')>-1){var q=m[1].split('–'),x=N[q[0]],e=N[q[1]];for(var k=0;k<7;k++){days.push(x);if(x===e)break;x=(x+1)%7}}else m[1].split('/').forEach(function(t){if(t==='Feiertag'){if(ft)fh=m[2]}else if(t==='Wochenende')days.push(6,0);else days.push(N[t])});
     if(days.indexOf(w)>-1)hit=m[2]});
   var o=(ft&&fh)||hit||base||z;return/nachfragen|Mittagstisch/.test(o)?(o.indexOf('Uhrzeit')===0?'':z):o}
-var OHNE='Uhrzeit beim Betrieb';
+var OHNE='Öffnungszeit nicht bekannt';
 function bis(b,d){return b.b===d?(d===T?'nur noch heute':'letzter Tag'):(b.w&&b.w[0]!=='-'?b.w+' ':'')+'bis '+kd(b.b)+(b.w[0]==='-'?', '+b.w.slice(1)+' geschlossen':'')}
 var NAH=window.EWNAH;
 function weit(l,p){l.forEach(function(x){x.km=NAH.km(p,x.xy)});return l}
