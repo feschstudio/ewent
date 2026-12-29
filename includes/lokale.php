@@ -16,7 +16,7 @@ const EWENT_LOK_WD    = array( 1 => 'Montag', 2 => 'Dienstag', 3 => 'Mittwoch', 
 const EWENT_LOK_ORTE = array(
 	'Krems & Mautern' => array( 'Krems' => 'Krems an der Donau', 'Stein' => 'Krems an der Donau', 'Mautern' => 'Mautern an der Donau', 'Egelsee' => 'Krems an der Donau', 'Gneixendorf' => 'Krems an der Donau', 'Hollenburg' => 'Krems an der Donau', 'Lerchenfeld' => 'Krems an der Donau', 'Rehberg' => 'Krems an der Donau', 'Thallern' => 'Krems an der Donau', 'Angern' => 'Krems an der Donau' ),
 	'Wachau'          => array( 'Dürnstein' => 'Dürnstein', 'Unterloiben' => 'Dürnstein', 'Oberloiben' => 'Dürnstein', 'Weißenkirchen' => 'Weißenkirchen in der Wachau', 'Joching' => 'Weißenkirchen in der Wachau', 'Wösendorf' => 'Weißenkirchen in der Wachau', 'St. Michael' => 'Weißenkirchen in der Wachau', 'Spitz' => 'Spitz', 'Rossatzbach' => 'Rossatz-Arnsdorf', 'Rossatz' => 'Rossatz-Arnsdorf', 'Rührsdorf' => 'Rossatz-Arnsdorf', 'Mitterarnsdorf' => 'Rossatz-Arnsdorf' ),
-	'Kremstal'        => array( 'Furth' => 'Furth bei Göttweig', 'Palt' => 'Furth bei Göttweig', 'Klein-Wien' => 'Furth bei Göttweig', 'Paudorf' => 'Paudorf', 'Rohrendorf' => 'Rohrendorf bei Krems', 'Gedersdorf' => 'Gedersdorf', 'Senftenberg' => 'Senftenberg', 'Imbach' => 'Senftenberg', 'Stratzing' => 'Stratzing', 'Lengenfeld' => 'Lengenfeld' ),
+	'Kremstal'        => array( 'Furth' => 'Furth bei Göttweig', 'Palt' => 'Furth bei Göttweig', 'Klein-Wien' => 'Furth bei Göttweig', 'Paudorf' => 'Paudorf', 'Tiefenfucha' => 'Paudorf', 'Rohrendorf' => 'Rohrendorf bei Krems', 'Gedersdorf' => 'Gedersdorf', 'Senftenberg' => 'Senftenberg', 'Imbach' => 'Senftenberg', 'Stratzing' => 'Stratzing', 'Lengenfeld' => 'Lengenfeld' ),
 	'Kamptal'         => array( 'Langenlois' => 'Langenlois', 'Zöbing' => 'Langenlois', 'Schiltern' => 'Langenlois', 'Gobelsburg' => 'Langenlois', 'Schönberg' => 'Schönberg am Kamp', 'Straß' => 'Straß im Straßertale', 'Elsarn' => 'Straß im Straßertale', 'Hadersdorf' => 'Hadersdorf-Kammern', 'Grafenegg' => 'Grafenegg', 'Haitzendorf' => 'Grafenegg' ),
 	'Traisental'      => array( 'Traismauer' => 'Traismauer', 'Wagram ob der Traisen' => 'Traismauer', 'Herzogenburg' => 'Herzogenburg', 'Inzersdorf' => 'Inzersdorf-Getzersdorf', 'Statzendorf' => 'Statzendorf', 'Wölbling' => 'Wölbling', 'Nußdorf ob der Traisen' => 'Nußdorf ob der Traisen' ),
 );
@@ -375,6 +375,25 @@ function ewent_lok_trais_start() {
 	delete_transient( 'ewent_lokale' );
 }
 add_action( 'init', 'ewent_lok_trais_start', 21 );
+
+/** Nachträge: kleine Zusatzlisten, die nach einem Update einmal eingelesen werden (Nummer = Option). */
+function ewent_lok_nachtrag_start() {
+	foreach ( array( 1 ) as $n ) {
+		if ( get_option( 'ewent_lok_nachtrag_' . $n ) ) {
+			continue;
+		}
+		$f = EWENT_DIR . 'data/lokale-nachtrag-' . $n . '.json';
+		if ( ! is_readable( $f ) ) {
+			continue;
+		}
+		$r = ewent_lok_import( (string) file_get_contents( $f ) );
+		if ( ! $r['err'] ) {
+			update_option( 'ewent_lok_nachtrag_' . $n, 1, false );
+		}
+		delete_transient( 'ewent_lokale' );
+	}
+}
+add_action( 'init', 'ewent_lok_nachtrag_start', 22 );
 add_action( 'trashed_post', function ( $id ) {
 	if ( 'ewent_lokal' === get_post_type( $id ) ) {
 		ewent_lok_flush();
