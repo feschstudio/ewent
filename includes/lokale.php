@@ -407,15 +407,6 @@ add_action( 'deleted_post', function ( $id, $p = null ) {
 add_action( 'update_option_ewent_lok_on', 'ewent_lok_flush' );
 add_action( 'add_option_ewent_lok_on', 'ewent_lok_flush' );
 
-/* ------------------------------------------------------------------
- * Mitgelieferte Liste (verschlüsselt, weil das Repo öffentlich ist und E-Mail-Adressen enthält)
- * ------------------------------------------------------------------ */
-
-function ewent_lok_pack_file() {
-	$f = glob( EWENT_DIR . 'data/lokale-*.enc' );
-	return $f ? end( $f ) : '';
-}
-
 /** Legt fehlende Lokale an und frischt unveränderte auf. Was von Hand oder vom Wirt geändert wurde, bleibt. */
 function ewent_lok_import( $json ) {
 	$res = array( 'new' => 0, 'upd' => 0, 'keep' => 0, 'err' => array() );
@@ -483,33 +474,14 @@ function ewent_lok_page() {
 		if ( isset( $_POST['save'] ) ) {
 			update_option( 'ewent_lok_on', empty( $_POST['on'] ) ? '' : '1' );
 			$note = '<div class="notice notice-success"><p>Gespeichert.</p></div>';
-		} elseif ( isset( $_POST['pack'] ) ) {
-			$code = preg_replace( '/[^A-Za-z0-9]/', '', sanitize_text_field( wp_unslash( $_POST['code'] ?? '' ) ) ) ?: (string) get_option( 'ewent_lok_code', '' );
-			$json = $code ? ewent_heu_unpack( $code, ewent_lok_pack_file() ) : '';
-			if ( ! $json ) {
-				$note = '<div class="notice notice-error"><p>Der Code stimmt nicht. Bitte nochmal prüfen.</p></div>';
-			} else {
-				update_option( 'ewent_lok_code', $code, false );
-				$r    = ewent_lok_import( $json );
-				$note = '<div class="notice notice-success"><p>' . esc_html( $r['new'] . ' Lokale neu, ' . $r['upd'] . ' aufgefrischt' . ( $r['keep'] ? ', ' . $r['keep'] . ' unverändert gelassen, weil sie schon bearbeitet wurden' : '' ) . '.' ) . '</p>' . ( $r['err'] ? '<p>' . esc_html( implode( ' ', $r['err'] ) ) . '</p>' : '' ) . '</div>';
-			}
 		}
 	}
 	$l    = ewent_lokale();
 	$g    = array_count_values( array_column( $l, 'g' ) );
-	$code = '' !== (string) get_option( 'ewent_lok_code', '' );
 	?>
 	<div class="wrap"><h1>Wer hat offen?</h1><?php echo $note; // phpcs:ignore ?>
-	<?php if ( ewent_lok_pack_file() ) : ?>
-	<form method="post" action="<?php echo esc_url( admin_url( 'edit.php?post_type=ewent_event&page=ewent-lokale' ) ); ?>" style="margin:16px 0 24px;padding:20px;background:#fff;border-left:4px solid #1B39E0"><?php wp_nonce_field( 'ewent_lok', 'ewent_lok_nonce' ); ?>
-	<h2 style="margin-top:0">1. Lokale importieren</h2>
-	<p><?php echo $l ? 'Die Lokale sind importiert. Ein weiterer Klick ergänzt neue und fehlende, deine Änderungen und die der Wirte bleiben.' : 'Ein Klick importiert alle Lokale aus Krems, der Wachau, dem Kremstal und dem Kamptal. Sichtbar wird für Besucher noch nichts.'; ?></p>
-	<p id="ewpack-c"<?php echo $code ? ' hidden' : ''; ?>><label>Code<br><input type="text" name="code" class="regular-text" autocomplete="off" autocapitalize="off" spellcheck="false"></label></p>
-	<button type="submit" name="pack" value="1" class="button <?php echo $l ? '' : 'button-primary'; ?>" style="min-height:52px;padding:6px 26px;font-size:17px">Alle Lokale importieren</button></form>
-	<script>(function f(){if(!f.on){f.on=1;addEventListener('hashchange',f)}var m=location.hash.match(/code=([A-Za-z0-9]+)/);if(!m)return;document.querySelector('[name=code]').value=m[1];document.getElementById('ewpack-c').hidden=true;history.replaceState(null,'',location.pathname+location.search)})();</script>
-	<?php endif; ?>
 	<form method="post" style="margin:0 0 24px;padding:20px;background:#fff;border-left:4px solid #1B39E0"><?php wp_nonce_field( 'ewent_lok', 'ewent_lok_nonce' ); ?>
-	<h2 style="margin-top:0">2. Auf der Website zeigen</h2>
+	<h2 style="margin-top:0">Auf der Website zeigen</h2>
 	<p><label><input type="checkbox" name="on" value="1" <?php checked( ewent_lok_public() ); ?>> <b>Lokale für alle Besucher zeigen</b></label></p>
 	<p>Vor dem Einschalten siehst nur du die Lokale, wenn du hier angemeldet bist<?php if ( $l ) : ?>: <a href="<?php echo esc_url( get_post_type_archive_link( 'ewent_lokal' ) ); ?>" target="_blank">Vorschau ansehen</a><?php endif; ?>.</p>
 	<button type="submit" name="save" value="1" class="button button-primary" style="min-height:44px;padding:4px 22px">Speichern</button></form>

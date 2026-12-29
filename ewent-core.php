@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: ewent core
- * Description: Veranstaltungskalender Region Krems (ewent. by fesch.): Events, Freigabe, Übernahme-Anfragen, Einreichen, Grundbefüllung.
- * Version: 0.24.8
+ * Description: Veranstaltungskalender Region Krems (ewent. by fesch.): Events, Freigabe, Übernahme-Anfragen, Einreichen.
+ * Version: 0.24.9
  * Author: fesch.
  * Text Domain: ewent-core
  * Requires PHP: 7.4
@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'EWENT_VERSION', '0.24.8' );
+define( 'EWENT_VERSION', '0.24.9' );
 define( 'EWENT_DIR', plugin_dir_path( __FILE__ ) );
 define( 'EWENT_URL', plugin_dir_url( __FILE__ ) );
 

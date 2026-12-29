@@ -315,16 +315,7 @@ function ewent_rest_newsletter( WP_REST_Request $r ) {
 		$ok     = ewent_brevo_subscribe( $mail, $interests, $source );
 		return is_wp_error( $ok ) ? $ok : rest_ensure_response( array( 'ok' => true, 'doi' => true ) );
 	}
-	$list = get_option( 'ewent_newsletter', array() );
-	if ( ! is_array( $list ) ) {
-		$list = array();
-	}
-	if ( ! isset( $list[ $mail ] ) ) {
-		$list[ $mail ] = array( 'at' => current_time( 'mysql' ), 'confirmed' => 0 );
-		update_option( 'ewent_newsletter', $list, false );
-		wp_mail( ewent_notify_email(), 'Newsletter-Anmeldung', "Neue Anmeldung: {$mail}" );
-	}
-	return rest_ensure_response( array( 'ok' => true ) );
+	return new WP_Error( 'ewent_newsletter_off', 'Der Newsletter ist gerade nicht verfügbar.', array( 'status' => 503 ) );
 }
 
 /**

@@ -37,11 +37,9 @@ function ewent_occurrences( $args = array() ) {
 	if ( ! isset( $mem[ $key ] ) ) {
 		$hit = get_transient( $key );
 		if ( false === $hit ) {
-			$t0  = microtime( true );
 			$hit = ewent_occurrences_build( $base );
 			// Aenderungen leeren den Cache ueber ewent_occ_ver, die Laufzeit ist nur das Sicherheitsnetz.
 			set_transient( $key, $hit, 12 * HOUR_IN_SECONDS );
-			update_option( 'ewent_occ_ms', (int) round( ( microtime( true ) - $t0 ) * 1000 ), false );
 		}
 		$mem[ $key ] = $hit;
 	}
