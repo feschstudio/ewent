@@ -40,7 +40,9 @@ function zeiten(x,d){var z=tag(x,d).z,j=d===T&&jetzt(x);return j&&z.indexOf(j)<0
 function neben(x,d){if(d!==T)return'';var s=spaeter(x);return jetzt(x)?'':s?'öffnet um '+uhr(s[0])+' Uhr':'heute schon geschlossen'}
 /* Bestätigte Lokale tragen nur ein kleines Häkchen, gereiht wird nach Entfernung */
 var NAH=window.EWNAH;
-function name(x){return'<b>'+esc(x.n)+(x.g===2?'&nbsp;<svg class="ok" viewBox="0 0 20 20" role="img" aria-label="Vom Lokal bestätigt"><circle cx="10" cy="10" r="10"/><path d="M5.800 10.300L8.800 13.200L14.300 7.200"/></svg>':'')+'</b>'}
+var HERZ='<svg class="hf" viewBox="0 0 20 20" role="img" aria-label="Besucherliebling"><path d="M10 17.500s-7-4.400-7-9.300C3 5.700 4.800 4 6.900 4c1.300 0 2.400.7 3.100 1.700C10.700 4.700 11.800 4 13.100 4 15.200 4 17 5.700 17 8.200c0 4.900-7 9.300-7 9.300z"/></svg>';
+L.forEach(function(x){x.z=Math.random()});
+function name(x){return'<b>'+esc(x.n)+(x.h?'&nbsp;'+HERZ:'')+'</b>'}
 function wo(x){return'<span>'+esc(x.k+' · '+x.o+(NAH.an()?' · '+NAH.text(x.km):''))+'</span>'}
 function weit(l,p){l.forEach(function(x){x.km=NAH.km(p,x.xy)});return l}
 function row(x,d){var t=tag(x,d),j=d===T&&jetzt(x),z=zeiten(x,d),n=!z.length&&t.f;
@@ -86,7 +88,7 @@ function liste(){var d=S.d,t=um(),hb=halbtag(d),f=feiertag(d)||hb;
   pillen((eig?[]:[['w',wn]]).concat(S.k?[['k',ARTEN.filter(function(q){return q[0]===S.k})[0][1].split(' & ')[0]]]:[],S.o.map(function(o){return['o:'+o,o]})));
   $('#lkd').textContent=S.u?(d===T?'Heute':WL[wd(d)]+', '+kd(d))+', '+uhr(t)+' Uhr':'Jetzt gerade';$('#lkc').textContent=o.length+' offen';$('#lfs').textContent=o.length?o.length+(o.length===1?' Lokal':' Lokale')+' anzeigen':'Keine Treffer';
   /* Das Nächste zuerst. Wer in der nächsten halben Stunde zusperrt, steht ganz unten. */
-  var rg=function(x){return x.km+(bei(x,d,t).n<=30?1e4:0)};
+  var nah=NAH.an(),rg=function(x){return(nah?x.km:x.h?x.z:100+x.z)+(bei(x,d,t).n<=30?1e4:0)};
   var r=o.filter(function(x){return a.indexOf(x)<0}).map(function(x,i){return[rg(x),i,x]}).sort(function(p,q){return p[0]-q[0]||p[1]-q[1]}).map(function(p){return p[2]});
   var out='';
   if(a.length){var C=window.EWFARBEN?window.EWFARBEN(a.map(function(y){return y.k}),TON):['b','r','n'];out+='<div class="lkas">'+a.map(function(x,i){var e=bei(x,d,t);return'<a class="lka" href="'+esc(x.u)+'">'+illu(x.k,C[i])+'<span class="lkx"><small class="anz">Anzeige</small>'+name(x)+wo(x)+'<i>'+(e.q[1]?'bis '+uhr(e.q[1])+' Uhr':'Ende offen')+'</i></span><svg class="p" viewBox="0 0 12 20" aria-hidden="true"><path d="M2 2L10 10L2 18"/></svg></a>'}).join('')+'</div>'+(X.kauf?'<p class="auchhier"><a href="'+esc(X.kauf)+'">Auch hier stehen?</a></p>':'')}
@@ -98,6 +100,7 @@ function liste(){var d=S.d,t=um(),hb=halbtag(d),f=feiertag(d)||hb;
     if(!such)for(i=min(t)-min(t)%60+60;i<min(t)+1440&&!nx;i+=60){var nd=i<1440?d:add(d,1),nt=('0'+Math.floor(i%1440/60)).slice(-2)+':00';if(L.some(function(x){return passt(x)&&art(x)&&bei(x,nd,nt)}))nx='<button type="button" class="btn" data-hin="'+nd+' '+nt+'">'+(nd===T?'Heute':nd===add(T,1)?'Morgen':WL[wd(nd)])+' um '+uhr(nt)+' Uhr ansehen</button>'}
     out='<div class="empty"><h3>'+(such?'Nichts gefunden':'Da ist alles geschlossen')+'</h3><p>'+(such?'Probier einen anderen Namen oder Ort.':'Wähl eine andere Uhrzeit oder einen anderen Tag.')+'</p><div class="row2">'+(nx||'<button type="button" class="btn ghost" id="lkr">Alle zeigen</button>')+'</div></div>'}
   if(ohne.length&&!such)out+='<details class="all lko"><summary>'+ohne.length+' Lokale, deren '+(hb?'Zeiten für '+(hb==='Silvester'?hb:'den Heiligen Abend'):'Feiertagszeiten')+' wir nicht kennen</summary><p>'+(hb?'Viele schließen an dem Tag früher.':f+' ist ein Feiertag.')+' Ruf dort am besten kurz an.</p><div class="hzr">'+ohne.map(function(x){return'<a class="hz" href="'+esc(x.u)+'"><div><b>'+esc(x.n)+'</b></div><div><span>'+esc(x.k+' · '+x.o)+'</span></div></a>'}).join('')+'</div></details>';
+  if(r.some(function(x){return x.h}))out+='<p class="lkleg">'+HERZ.replace(' role="img" aria-label="Besucherliebling"',' aria-hidden="true"')+' Besucherlieblinge</p>';
   $('#lko').innerHTML=out;var b=$('#lkr');if(b)b.onclick=function(){S.k='';S.q='';S.o=[];$('#hq').value='';$('#hx').hidden=true;liste()};
   b=$('[data-hin]');if(b)b.onclick=function(){var q=this.dataset.hin.split(' ');S.d=q[0];S.u=q[1];liste();mitte()};
   if(!liste.k){mitte();scrollTo(0,0)}liste.k=1}

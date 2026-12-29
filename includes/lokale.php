@@ -235,6 +235,8 @@ function ewent_lok_row( $id ) {
 		// p = Top (Platz oben), q = Titelbild, Speisekarte und Reservieren (Plus oder Top)
 		'p'  => (string) $m( '_el_paid' ) >= wp_date( 'Y-m-d' ) ? 1 : 0,
 		'q'  => ewent_lok_extras( $id ) ? 1 : 0,
+		// h = Besucherliebling (Herz, steht ohne Standort oben)
+		'h'  => '1' === (string) $m( '_el_fav' ) ? 1 : 0,
 		'xy' => ewent_koord( 'l', html_entity_decode( get_the_title( $id ), ENT_QUOTES, 'UTF-8' ), (string) $m( '_el_town' ) ),
 	);
 }
@@ -328,6 +330,31 @@ function ewent_lok_flush() {
 	}
 }
 add_action( 'save_post_ewent_lokal', 'ewent_lok_flush', 99 );
+
+/**
+ * Besucherlieblinge, einmalig gesetzt (Stand 29.12.2026). Danach nur noch über das Häkchen im Lokal.
+ */
+function ewent_lok_fav_start() {
+	if ( get_option( 'ewent_lok_fav_v1' ) ) {
+		return;
+	}
+	$norm = function ( $t ) {
+		return preg_replace( '/[^a-z0-9]/', '', strtolower( remove_accents( (string) $t ) ) );
+	};
+	$fav  = array_map( $norm, array( 'Hofmeisterei Hirtzberger', 'Salzstadl', 'Wellen.Spiel', 'Poldi Fitzka', '2Stein', 'Café Wilhelm', 'Schwarze Kuchl', 'Gasthaus Jell', 'Markt.Spiel', 'Stadtcafé Ulrich', 'Landhaus Bacher', 'Wachauerstube Loiben', 'Veit Bar', 'Bar Centrale', 'Heurigenhof Bründlmayer' ) );
+	$ids  = get_posts( array( 'post_type' => 'ewent_lokal', 'post_status' => 'any', 'numberposts' => -1, 'fields' => 'ids' ) );
+	if ( ! $ids ) {
+		return;
+	}
+	foreach ( $ids as $id ) {
+		if ( in_array( $norm( get_the_title( $id ) ), $fav, true ) ) {
+			update_post_meta( $id, '_el_fav', '1' );
+		}
+	}
+	update_option( 'ewent_lok_fav_v1', 1, false );
+	delete_transient( 'ewent_lokale' );
+}
+add_action( 'init', 'ewent_lok_fav_start', 20 );
 add_action( 'trashed_post', function ( $id ) {
 	if ( 'ewent_lokal' === get_post_type( $id ) ) {
 		ewent_lok_flush();
@@ -491,6 +518,7 @@ add_action( 'add_meta_boxes_ewent_lokal', function () {
 			$t .= ewent_lok_de( $d ) . ' | ' . ewent_lok_text( $z ) . "\n";
 		}
 		echo '<p><label><b>Einzelne Tage</b><br>Eine Zeile pro Tag: <code>31.12.2026 | 11–14</code> oder <code>31.12.2026 | zu</code>.<br><textarea name="el_sp" rows="5" class="large-text code">' . esc_textarea( $t ) . '</textarea></label></p>';
+		echo '<h3>Reihung</h3><p><label><input type="checkbox" name="el_fav" value="1"' . checked( '1' === (string) $m( '_el_fav' ), true, false ) . '> <b>Besucherliebling</b> (Herz in der Liste, steht ohne Standort oben. Alle anderen werden bei jedem Aufruf neu gemischt.)</label></p>';
 		echo '<h3>Stand der Angaben</h3><p><label><input type="checkbox" name="el_check" value="1"' . checked( (bool) $m( '_el_check' ), true, false ) . '> <b>Von uns geprüft</b>' . ( $m( '_el_check' ) ? ' am ' . esc_html( ewent_lok_de( $m( '_el_check' ) ) ) : '' ) . '</label></p><p><label><input type="checkbox" name="el_ok" value="1"' . checked( (bool) $m( '_el_ok' ), true, false ) . '> <b>Vom Lokal bestätigt</b>' . ( $m( '_el_ok' ) ? ' am ' . esc_html( ewent_lok_de( $m( '_el_ok' ) ) ) : '' ) . '</label></p><p><label><input type="checkbox" name="el_heute" value="1"> Datum auf heute setzen</label></p><p class="description">Beides gilt drei Monate, danach steht auf der Seite wieder „bitte kurz anrufen“.</p>';
 		echo '<h3>Pakete</h3>';
 		$in( '_el_plus', 'Plus bis', $m( '_el_plus' ), 'Titelbild, Speisekarte und Reservierung. Wird bei einem Kauf automatisch gesetzt.', 'date' );
@@ -576,6 +604,7 @@ add_action( 'save_post_ewent_lokal', function ( $id ) {
 		$alt = (string) get_post_meta( $id, $k, true );
 		$set( $k, empty( $p[ $n ] ) ? '' : ( $alt && empty( $p['el_heute'] ) ? $alt : wp_date( 'Y-m-d' ) ) );
 	}
+	$set( '_el_fav', empty( $p['el_fav'] ) ? '' : '1' );
 	$set( '_el_edit', '1' );
 	if ( $bad ) {
 		set_transient( 'ewent_lok_bad_' . get_current_user_id(), $bad, 60 );

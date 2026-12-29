@@ -927,6 +927,9 @@ details.lko p{margin:8px 0;color:var(--muted);font-size:16px;line-height:1.4}
 @keyframes nahp{to{opacity:.25}}
 @media(prefers-reduced-motion:reduce){.chip.nah[aria-busy] svg{animation:none;opacity:.5}}
 .hz .ok,.lkx .ok{width:16px;height:16px;vertical-align:-1px;fill:var(--accent)}
+.hz .hf,.lkx .hf{width:15px;height:15px;vertical-align:-2px;fill:var(--rose-dark)}
+.lkleg{display:flex;align-items:center;gap:6px;margin:28px 0 0;font-size:14px;color:var(--ink)}
+.lkleg .hf{width:15px;height:15px;fill:var(--rose-dark)}
 .hz .ok path,.lkx .ok path{fill:none;stroke:#fff;stroke-width:2.200;stroke-linecap:round;stroke-linejoin:round}
 .cb p b{font-size:19px;letter-spacing:-.01em}
 /* Konto: Lokale und Events zusammen */
