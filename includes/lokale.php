@@ -356,6 +356,25 @@ function ewent_lok_fav_start() {
 	delete_transient( 'ewent_lokale' );
 }
 add_action( 'init', 'ewent_lok_fav_start', 20 );
+/**
+ * Lokale im Traisental, einmalig angelegt (Stand 29.12.2026, Zeiten aus Tourismusportalen und Websites, nicht „von uns geprüft“).
+ * Danach nur noch von Hand im WordPress; bereits bearbeitete Lokale bleiben unberührt.
+ */
+function ewent_lok_trais_start() {
+	if ( get_option( 'ewent_lok_trais_v1' ) ) {
+		return;
+	}
+	$f = EWENT_DIR . 'data/lokale-traisental.json';
+	if ( ! is_readable( $f ) ) {
+		return;
+	}
+	$r = ewent_lok_import( (string) file_get_contents( $f ) );
+	if ( ! $r['err'] ) {
+		update_option( 'ewent_lok_trais_v1', 1, false );
+	}
+	delete_transient( 'ewent_lokale' );
+}
+add_action( 'init', 'ewent_lok_trais_start', 21 );
 add_action( 'trashed_post', function ( $id ) {
 	if ( 'ewent_lokal' === get_post_type( $id ) ) {
 		ewent_lok_flush();

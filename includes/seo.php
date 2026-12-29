@@ -283,7 +283,7 @@ function ewent_seo_meta() {
 		$desc = html_entity_decode( get_the_title( $pid ), ENT_QUOTES, 'UTF-8' ) . ' in ' . get_post_meta( $pid, '_eh_town', true ) . ' (' . get_post_meta( $pid, '_eh_valley', true ) . '): Wann ist ausg’steckt? Alle Termine, Uhrzeiten, Adresse und Anfahrt.';
 	} elseif ( is_post_type_archive( 'ewent_lokal' ) ) {
 		$url  = get_post_type_archive_link( 'ewent_lokal' );
-		$desc = 'Welches Lokal hat jetzt offen? Öffnungszeiten von Restaurants, Cafés und Bars in Krems, Wachau, Kremstal und Kamptal, für jetzt oder jede andere Uhrzeit, auch an Feiertagen.';
+		$desc = 'Welches Lokal hat jetzt offen? Öffnungszeiten von Restaurants, Cafés und Bars in Krems, Wachau, Kremstal, Kamptal und Traisental, für jetzt oder jede andere Uhrzeit, auch an Feiertagen.';
 		echo '<link rel="canonical" href="' . esc_url( $url ) . '">' . "\n";
 	} elseif ( is_singular( 'ewent_lokal' ) ) {
 		$pid  = get_queried_object_id();

@@ -1,0 +1,155 @@
+{
+ "stand": "2026-12-29",
+ "l": [
+  {
+   "n": "Donaurestaurant Traismauer",
+   "k": "Restaurant",
+   "o": "Traismauer",
+   "a": "Donaustraße 64",
+   "t": "02783 8400",
+   "m": "office@donau-restaurant.at",
+   "u": "https://www.donau-restaurant.at",
+   "h": "Saison ab 3. März 2027. Zeiten ändern sich je nach Monat (im Sommer ab 9 Uhr), bitte auf der Website nachsehen.",
+   "osm": 0,
+   "q": "",
+   "w": [
+    "zu",
+    "zu",
+    "11:00–15:00",
+    "11:00–15:00",
+    "11:00–19:30",
+    "11:00–19:30",
+    "11:00–17:00"
+   ],
+   "f": "",
+   "ur": [
+    [
+     "2026-12-21",
+     "2027-03-02",
+     "Winterpause, Saisonstart 3. März 2027"
+    ]
+   ],
+   "sp": []
+  },
+  {
+   "n": "Landgasthof Huber",
+   "k": "Restaurant",
+   "o": "Wagram ob der Traisen",
+   "a": "Wachaustraße 43",
+   "t": "02783 8481",
+   "m": "",
+   "u": "https://www.landgasthof-huber.at",
+   "h": "Küchenzeiten.",
+   "osm": 0,
+   "q": "",
+   "w": [
+    "zu",
+    "zu",
+    "11:00–22:00",
+    "11:00–22:00",
+    "11:00–22:00",
+    "11:00–22:00",
+    "11:00–21:00"
+   ],
+   "f": "",
+   "ur": [],
+   "sp": []
+  },
+  {
+   "n": "Gasthaus Mahlzig",
+   "k": "Restaurant",
+   "o": "Herzogenburg",
+   "a": "St. Pöltner Straße 118",
+   "t": "02782 20701",
+   "m": "",
+   "u": "",
+   "h": "Küchenzeiten nicht bekannt, bitte vorher anrufen.",
+   "osm": 0,
+   "q": "",
+   "w": [
+    "11:00–24:00",
+    "11:00–24:00",
+    "11:00–24:00",
+    "11:00–24:00",
+    "11:00–24:00",
+    "zu",
+    "zu"
+   ],
+   "f": "",
+   "ur": [],
+   "sp": []
+  },
+  {
+   "n": "Beef & Burger Steakhouse",
+   "k": "Restaurant",
+   "o": "Herzogenburg",
+   "a": "St. Pöltner Straße 12",
+   "t": "0664 9114701",
+   "m": "",
+   "u": "",
+   "h": "Küchenzeiten.",
+   "osm": 0,
+   "q": "",
+   "w": [
+    "zu",
+    "zu",
+    "17:00–22:00",
+    "17:00–22:00",
+    "17:00–22:00",
+    "11:00–15:00, 17:00–22:00",
+    "11:00–15:00"
+   ],
+   "f": "11:00–15:00",
+   "ur": [],
+   "sp": []
+  },
+  {
+   "n": "Café Zeitlos",
+   "k": "Café",
+   "o": "Herzogenburg",
+   "a": "Rathausplatz 5",
+   "t": "0664 1296266",
+   "m": "",
+   "u": "",
+   "h": "Zeiten laut Verzeichnis, bitte vorher anrufen.",
+   "osm": 0,
+   "q": "",
+   "w": [
+    "08:00–24:00",
+    "08:00–24:00",
+    "08:00–24:00",
+    "08:00–24:00",
+    "08:00–24:00",
+    "08:00–24:00",
+    "09:00–14:00"
+   ],
+   "f": "",
+   "ur": [],
+   "sp": []
+  },
+  {
+   "n": "Herbert's Café",
+   "k": "Café",
+   "o": "Traismauer",
+   "a": "Wiener Straße 4",
+   "t": "02783 20047",
+   "m": "",
+   "u": "https://www.cafe-herberts.at",
+   "h": "",
+   "osm": 0,
+   "q": "",
+   "w": [
+    "07:00–23:00",
+    "07:00–23:00",
+    "07:00–23:00",
+    "07:00–14:00",
+    "07:00–23:00",
+    "07:00–14:00",
+    "zu"
+   ],
+   "f": "zu",
+   "ur": [],
+   "sp": []
+  }
+ ]
+}
