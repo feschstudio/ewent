@@ -87,6 +87,7 @@ function ewent_settings_page() {
 		</form>
 		<?php if ( function_exists( 'ewent_newsletter_settings_tools' ) ) { ewent_newsletter_settings_tools(); } ?>
 		<?php if ( function_exists( 'ewent_speed_settings_tools' ) ) { ewent_speed_settings_tools(); } ?>
+		<?php if ( function_exists( 'ewent_events_settings_tools' ) ) { ewent_events_settings_tools(); } ?>
 		<hr>
 		<h2>E-Mail testen</h2>
 		<?php
